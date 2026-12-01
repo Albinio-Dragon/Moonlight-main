@@ -266,7 +266,7 @@
 	name = "Knotted (Oral)"
 	desc = "My mouth is full..."
 	icon_state = "knotted"
-	icon = 'modular_twilight_axis/icons/roguetown/misc/screen_alert.dmi'
+	icon = 'modular_twilight_axis/icons/mob/screen_alert.dmi'
 
 /atom/movable/screen/alert/status_effect/knot_tied/Click()
 	..()
