@@ -1,8 +1,6 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "an" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/town/basement)
 "aG" = (
@@ -27,7 +25,6 @@
 "cH" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/infernal/imp{
 	faction = list("fae");
-	del_on_deaggro = 599400
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
@@ -149,7 +146,6 @@
 /obj/structure/flora/roguegrass,
 /obj/structure/flora/roguegrass,
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/town/basement)
@@ -305,18 +301,12 @@
 /area/rogue/under/town/basement)
 "ua" = (
 /obj/structure/flora/roguegrass,
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing
 /turf/open/floor/rogue/grassyel,
 /area/rogue/under/town/basement)
 "up" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
-	},
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/basement)
 "vj" = (
@@ -340,7 +330,7 @@
 /area/rogue/under/town/basement)
 "vV" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler{
-	del_on_deaggro = 599400;
+	;
 	faction = list("fae")
 	},
 /turf/open/floor/rogue/dirt,
@@ -442,7 +432,7 @@
 "zz" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/infernal/hellhound{
 	faction = list("fae");
-	del_on_deaggro = 599400
+
 	},
 /turf/open/floor/rogue/volcanic,
 /area/rogue/under/town/basement)
@@ -539,7 +529,7 @@
 /obj/structure/flora/newleaf,
 /obj/structure/flora/newleaf,
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler{
-	del_on_deaggro = 599400;
+	;
 	faction = list("fae")
 	},
 /turf/open/floor/rogue/grassred,
@@ -562,9 +552,7 @@
 	},
 /area/rogue/under/town/basement)
 "Gu" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing
 /turf/open/water/swamp,
 /area/rogue/under/town/basement)
 "Gz" = (
@@ -572,7 +560,7 @@
 /area/rogue/under/town/basement)
 "GM" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler{
-	del_on_deaggro = 599400;
+	;
 	faction = list("fae")
 	},
 /turf/open/floor/rogue/cobblerock,
@@ -583,9 +571,7 @@
 /area/rogue/under/town/basement)
 "Hl" = (
 /obj/structure/flora/roguegrass,
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite
 /turf/open/floor/rogue/grassred,
 /area/rogue/under/town/basement)
 "HG" = (
@@ -597,9 +583,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/basement)
 "HN" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite
 /turf/open/floor/rogue/grassyel,
 /area/rogue/under/town/basement)
 "HR" = (
@@ -624,9 +608,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
 "In" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/basement)
 "Iq" = (
@@ -643,9 +625,7 @@
 /area/rogue/under/town/basement)
 "Jm" = (
 /obj/structure/flora/roguegrass/water/reeds,
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing
 /turf/open/water/swamp,
 /area/rogue/under/town/basement)
 "JK" = (
@@ -681,9 +661,7 @@
 /turf/open/floor/rogue/volcanic,
 /area/rogue/under/town/basement)
 "Mk" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/basement)
 "Mv" = (
@@ -728,9 +706,7 @@
 /area/rogue/under/town/basement)
 "Oa" = (
 /obj/structure/flora/roguegrass,
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/town/basement)
 "Ot" = (
@@ -750,9 +726,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/town/basement)
 "OP" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
 "Pt" = (
@@ -797,7 +771,7 @@
 /area/rogue/under/town/basement)
 "QQ" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler{
-	del_on_deaggro = 599400;
+	;
 	faction = list("fae")
 	},
 /turf/open/floor/rogue/naturalstone,
@@ -807,9 +781,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/town/basement)
 "Rm" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/town/basement)
 "RG" = (
@@ -905,7 +877,7 @@
 /area/rogue/under/town/basement)
 "Vf" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler{
-	del_on_deaggro = 599400;
+	;
 	faction = list("fae")
 	},
 /turf/open/floor/rogue/cobble/mossy,
@@ -946,14 +918,12 @@
 "Xj" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/infernal/imp{
 	faction = list("fae");
-	del_on_deaggro = 599400
+
 	},
 /turf/open/floor/rogue/volcanic,
 /area/rogue/under/town/basement)
 "XF" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing{
-	del_on_deaggro = 599400
-	},
+/mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/town/basement)
 "XH" = (
@@ -986,7 +956,7 @@
 /area/rogue/under/town/basement)
 "Zx" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler{
-	del_on_deaggro = 599400;
+	;
 	faction = list("fae")
 	},
 /turf/open/floor/rogue/grassred,
@@ -1005,7 +975,7 @@
 "ZV" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/infernal/hellhound{
 	faction = list("fae");
-	del_on_deaggro = 599400
+
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
