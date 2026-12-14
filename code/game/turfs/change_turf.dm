@@ -137,6 +137,18 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	if(!(flags & CHANGETURF_DEFER_CHANGE))
 		W.AfterChange(flags)
 
+	// --- ПРОВЕРКА ПАДЕНИЯ ПРИ СМЕНЕ ТАЙЛА ---
+	if(istype(W, /turf/open/transparent/openspace))
+		for(var/atom/movable/AM in W)
+			if(!AM.zfalling)
+				W.zFall(AM)
+		var/turf/above = get_turf_above_ztraits(W)
+		if(above)
+			for(var/atom/movable/AM in above)
+				if(!AM.zfalling)
+					above.zFall(AM)
+	// --- КОНЕЦ ВСТАВКИ ---
+
 	W.blueprint_data = old_bp
 
 	W.primary_area = oldPA
