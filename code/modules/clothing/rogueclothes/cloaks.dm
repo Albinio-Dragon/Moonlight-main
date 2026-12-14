@@ -101,7 +101,7 @@
 		..()
 		return
 	var/the_time = world.time
-	var/design = tgui_input_list(user, "Select a design.","Tabard Design", null|list("No changes!", "None", "Symbol", "Split", "Quadrants", "Boxes", "Diamonds"))
+	var/design = tgui_input_list(user, "Select a design.","Tabard Design", null|list("No changes!", "None", "Symbol", "Split", "Quadrants", "Boxes", "Dorpels"))
 	if(!design)
 		return
 	if(world.time > (the_time + 30 SECONDS))
@@ -143,7 +143,7 @@
 			detail_tag = "_quad"
 		if("Boxes")
 			detail_tag = "_box"
-		if("Diamonds")
+		if("Dorpels")
 			detail_tag = "_dim"
 	boobed_detail = !symbol_chosen
 	color = colors_to_pick[colorone]
@@ -1617,7 +1617,7 @@
 	var/active_item = FALSE
 
 /obj/item/clothing/neck/roguetown/blkknight/get_examine_highlight_status()
-	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ALARMING, HERESYDESC_MATTHIOS_ICON)
+	return (..() || list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ALARMING, HERESYDESC_MATTHIOS_ICON))
 
 /obj/item/clothing/neck/roguetown/blkknight/equipped(mob/living/user, slot)
 	. = ..()
@@ -1806,7 +1806,7 @@
 	AddComponent(/datum/component/cursed_item, TRAIT_HORDE, "CLOAK", "RENDERED ASUNDER")
 
 /obj/item/clothing/cloak/graggar/get_examine_highlight_status()
-	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ALARMING, HERESYDESC_GRAGGAR_MISC)
+	return (..() || list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ALARMING, HERESYDESC_GRAGGAR_MISC))
 
 /obj/item/clothing/cloak/graggar/heavy
 	name = "vicious halfcloak"
@@ -1860,7 +1860,7 @@
 	boobed = FALSE
 	flags_inv = HIDECROTCH|HIDEBOOB
 	slot_flags = ITEM_SLOT_CLOAK|ITEM_SLOT_ARMOR
-	sleeved = 'icons/roguetown/clothing/onmob/cloaks.dmi'
+	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_cloaks.dmi' // TA EDIT
 	nodismemsleeves = TRUE
 	color = CLOTHING_WHITE
 	detail_tag = "_detail"
