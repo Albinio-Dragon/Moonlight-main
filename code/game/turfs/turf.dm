@@ -256,9 +256,15 @@
 
 /turf/proc/multiz_turf_del(turf/T, dir)
 	reassess_stack()
+	if(dir == DOWN)
+		for(var/atom/movable/AM in contents)
+			zFall(AM)
 
 /turf/proc/multiz_turf_new(turf/T, dir)
 	reassess_stack()
+	if(dir == DOWN)
+		for(var/atom/movable/AM in contents)
+			zFall(AM)
 
 /proc/get_turf_below_ztraits(turf/T)
 	if(!T)
@@ -708,10 +714,11 @@
 /turf/proc/acid_melt()
 	return
 
-/turf/handle_fall(mob/faller, forced)
+/turf/handle_fall(mob/faller, forced, silent = FALSE)
 	if(!forced)
 		return
-	playsound(src, "bodyfall", 100, TRUE)
+	if(!silent)
+		playsound(src, "bodyfall", 100, TRUE)
 	if(!faller.mind)
 		faller.drop_all_held_items()
 

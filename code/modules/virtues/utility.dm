@@ -48,9 +48,7 @@ GLOBAL_LIST_EMPTY(fey_vessels)
 			recipient.mind?.special_items[choice] = extra_choices[choice]
 	if(HAS_TRAIT(recipient, TRAIT_OUTLAW))
 		return
-	var/already_has_income = !isnull(SStreasury.noble_incomes[recipient])
-	SStreasury.noble_incomes[recipient] = (SStreasury.noble_incomes[recipient] || 0) + 15
-	SStreasury.grant_estate_income(recipient, 15, !already_has_income)
+	SSeconomy.register_estate(recipient, NOBLE_RANK_GENTRY)
 
 #define NOTABLE_RESIDENCY "Residency"
 #define NOTABLE_SHREWD "Shrewd Lyfestyle"
@@ -59,8 +57,8 @@ GLOBAL_LIST_EMPTY(fey_vessels)
 	name = "Well Off"
 	desc = "Fate or effort had blessed my lyfe with spoils, natural or earned."
 	ui_fa_icon = "coins"
-	max_choices = 2
-	choice_costs = list(0, 8)
+	max_choices = 1
+	choice_costs = list(0)
 	stackable = FALSE
 	extra_choices = list(	//These are so individually bespoke it's not even worth assoc listing them, all are snowflaked in the application proc instead.
 		NOTABLE_SHREWD,
@@ -72,8 +70,6 @@ GLOBAL_LIST_EMPTY(fey_vessels)
 	)
 
 /datum/virtue/utility/notable/apply_to_human(mob/living/carbon/human/recipient)
-	if(!triumph_check(recipient))
-		return
 	for(var/choice in picked_choices)
 		switch(choice)
 			if(NOTABLE_SHREWD)
@@ -484,9 +480,14 @@ GLOBAL_LIST_EMPTY(fey_vessels)
 // DEVOTION NOTE - it'll be touching this later to add a bit more to it to justify the statnuke n its presence as a virtue over the quirk form. do not remove
 /datum/virtue/utility/feytouched
 	name = "Feybound"
+	// TA EDIT - ORIGINAL:
+	/*
 	desc = "A vessel or creation of the Mossmother, or perhaps a puppet of the past. You are sympathetic to the hag's cause. Your connection to the fey allows you to offer lux or bloated leechticks and traverse the roots, or pure lux to gain the bog's blessing, though your mortal form is frail (-1 INT, -2 STR). The hag is aware of you; your lux is corrupted. You may know of old events, but as the decades lengthen, so does your recollection of them fade. Choice between Pactbound (can receive 30 points of boons; not choosable by certain antags like lyckers) or Vessel (the hag can possess you; use the verb in the RoleUnique tab to toggle)."
+	*/
+	// ORIGINAL END
+	desc = "A vessel or creation of the Mossmother, or perhaps a puppet of the past. You are sympathetic to the hag's cause. Your connection to the fey allows you to offer lux or bloated leechticks and traverse the roots, or pure lux to gain the bog's blessing. The hag is aware of you; your lux is corrupted. You may know of old events, but as the decades lengthen, so does your recollection of them fade. You are limited when getting boons and can be vessel (the hag can possess you; use the verb in the RoleUnique tab to toggle)."
 	ui_fa_icon = "ghost"
-	added_stats = list(STATKEY_INT = -1, STATKEY_STR = -2)
+	// TA REMOVAL: added_stats = list(STATKEY_INT = -1, STATKEY_STR = -2)
 	added_traits = list(TRAIT_FEYBOUND)
 	added_skills = list(list(/datum/skill/misc/medicine, 1, 4),
 						list(/datum/skill/craft/alchemy, 1, 4)
@@ -497,6 +498,8 @@ GLOBAL_LIST_EMPTY(fey_vessels)
 	..() // Apply traits, stats, and languages first
 	if(!recipient.mind)
 		return
+	// TA EDIT - ORIGINAL - We deletes feytouched, but makes feybound really useful, cuz it's sucks... Why vessel is even plus?:
+	/*
 	var/list/choices = list(
 		"Pactbound" = "In exchange for your service, you've received some of the hag's power. You gain a 30 point budget and can be given boons - but not cursed.",
 		"Vessel" = "Shirking personal power, you are bound much more tightly to service. The hag can possess you at will, allowing them to speak and act through you."
@@ -532,7 +535,13 @@ GLOBAL_LIST_EMPTY(fey_vessels)
 			hag_message = "A familiar rhythm pulses in the roots... [recipient.real_name], a pactbound, is walking the lands this week."
 	else
 		hag_message = "A familiar rhythm pulses in the roots... [recipient.real_name] is walking the lands this week."
-
+	*/
+	// ORIGINAL END
+	GLOB.fey_vessels[recipient] = TRUE
+	var/hag_message = "A familiar rhythm pulses in the roots... [recipient.real_name], a feybound, is walking the lands this week."
+	add_verb(recipient, /mob/living/carbon/human/proc/toggle_vessel)
+	recipient.extra_boon_budget = 120
+	// TA EDIT END
 	for(var/mob/living/hag_mob in GLOB.active_hags)
 		var/datum/mind/hag_mind = hag_mob.mind
 		if(!hag_mind)

@@ -566,7 +566,7 @@
 	if(!A)
 		return
 	// TA Add start - SOUNDBREAKER
-	if(used_intent.is_attack_swing() && !(istype(used_intent, /datum/intent/unarmed/shove)))
+	if(used_intent?.is_attack_swing() && !(istype(used_intent, /datum/intent/unarmed/shove)))
 		if(try_consume_attack_effects(src, A, zone_selected, W))
 			atkswinging = null
 			return
@@ -574,7 +574,7 @@
 	if(W)
 		W.melee_attack_chain(src, A, params)
 	else
-		if(ismob(A))
+		if(ismob(A) && used_intent)
 			var/adf = used_intent.clickcd
 			if(istype(rmb_intent, /datum/rmb_intent/aimed))
 				adf = round(adf * CLICK_CD_MOD_AIMED)
@@ -985,21 +985,9 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 		last_dir_change = world.time
 		sprinted_tiles = 0
 		if(length(buckled_mobs))
-			face_atom_buckled_mobs(A)
-
-/mob/living/proc/face_atom_buckled_mobs(atom/A)
-	for(var/mob/mob in buckled_mobs)
-		mob.setDir(dir)
-	var/datum/component/riding/riding_datum = LoadComponent(/datum/component/riding)
-	riding_datum.handle_vehicle_layer()
-	riding_datum.handle_vehicle_offsets()
-
-/mob/living/carbon/human/face_atom_buckled_mobs(atom/A)
-	for(var/mob/mob in buckled_mobs)
-		mob.setDir(dir)
-	var/datum/component/riding/human/riding_datum = LoadComponent(/datum/component/riding/human)
-	riding_datum.handle_vehicle_layer()
-	riding_datum.handle_vehicle_offsets()
+			var/datum/component/riding/riding_datum = GetComponent(/datum/component/riding)
+			riding_datum?.handle_vehicle_layer()
+			riding_datum?.handle_vehicle_offsets()
 
 //debug
 /atom/movable/screen/proc/scale_to(x1,y1)
