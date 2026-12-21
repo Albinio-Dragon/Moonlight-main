@@ -118,7 +118,7 @@
 		),
 		//enables thieves' cant when worn on neck
 		"Gilded Amulet of Matthios" = list(
-			path = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gilded,
+			path = /obj/item/clothing/neck/roguetown/psicross/inhumen/mgilded,
 			m_cooldown = 1 MINUTES,
 			m_devotion = 50,
 			m_rank = SKILL_LEVEL_NONE,
@@ -285,7 +285,7 @@
 	H.put_in_hands(I)
 
 	if(lines && lines.len)
-		H.say(pick(lines), language = /datum/language/common)
+		H.say(H.regionalize_miracle_invocation(pick(lines)), language = /datum/language/common) // TA EDIT
 
 	// APPLY DEVOTION COST
 	if(devotion_cost > 0)
