@@ -47,7 +47,10 @@
 /proc/get_table_surface(location)
 	if(!location)
 		return null
-	return (locate(/obj/structure/table) in location) || (locate(/obj/structure/flora/roguetree/stump) in location)
+	var/obj/structure/table/T = locate(/obj/structure/table) in location
+	if(T)
+		return T
+	return locate(/obj/structure/flora/roguetree/stump) in location
 
 /obj/structure/table/get_mechanics_examine(mob/user)
 	. = ..()

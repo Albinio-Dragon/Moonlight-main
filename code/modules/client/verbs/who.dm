@@ -1,27 +1,34 @@
-
 /client/verb/who()
 	set name = "Whom"
 	set category = "OOC"
 
 	var/msg = ""
-
 	var/list/Lines = list()
-
 	var/wled = 0
+
+	// ============================================================
+	// АДМИНСКАЯ ВЕТКА (holder != null)
+	// Админ видит всё: ckey, fakekey, статус, real_name, роль, WL.
+	// Для анонимных игроков в лобби добавляется "(as AnonName)".
+	// ============================================================
 	if(holder)
 		to_chat(src, span_info("Loading Whom, please wait..."))
-//		if (check_rights(R_ADMIN,0) )//If they have +ADMIN and are a ghost they can see players IC names and statuses.
-//			var/mob/dead/observer/G = src.mob
-//			if(!G.started_as_observer)//If you aghost to do this, KorPhaeron will deadmin you in your sleep.
-//				log_admin("[key_name(usr)] checked advanced who in-round")
+		if(check_rights(R_ADMIN, 0))
+			var/mob/dead/observer/G = src.mob
+			if(!G.started_as_observer)
+				log_admin("[key_name(usr)] checked advanced who in-round")
 		for(var/client/C in GLOB.clients)
 			var/entry = "<span class='info'>\t[C.key]"
 			if(C.holder && C.holder.fakekey)
 				entry += " <i>(as [C.holder.fakekey])</i>"
-			if (isnewplayer(C.mob))
+			if(isnewplayer(C.mob))
 				entry += " - <font color='darkgray'><b>In Lobby</b></font>"
-				/*if(C.ckey in GLOB.anonymize)
-					entry += " (as [get_fake_key(C.ckey)])"*/
+				// ---- ПОДМЕНА ДЛЯ АДМИНА ----
+				// Если игрок включил анонимность — показываем
+				// реальный ckey + "(as AnonName)" в скобках.
+				if(C.prefs && C.prefs.anonymize)
+					entry += " (as [get_fake_key(C.ckey)])"
+				// -----------------------------
 			else
 				if(ishuman(C.mob))
 					var/mob/living/carbon/human/H = C.mob
@@ -43,57 +50,47 @@
 				if(C.mob.mind)
 					if(C.mob.mind.special_role)
 						entry += " - <b><font color='red'>[C.mob.mind.special_role]</font></b>"
-//			entry += " [ADMIN_QUE(C.mob)]"
-			entry += " ([CheckIPCountry(C.address)])"
+			entry += " [ADMIN_QUE(C.mob)]"
+			// entry += " ([CheckIPCountry(C.address)])" // намеренно закомментировано
 			if(C.whitelisted())
 				wled++
 				entry += "(WL)"
 			entry += "</span>"
 			Lines += entry
-/*		else//If they don't have +ADMIN
-			for(var/client/C in GLOB.clients)
-//				var/WL = FALSE
-				if(C.whitelisted())
-					wled++
-//					WL = TRUE
-//				if(C.holder)
-//					continue
-//				var/usedkey = C.ckey
-//				if(C.ckey in GLOB.anonymize)
-//					usedkey = get_fake_key(C.ckey)
-/*				if(WL)
-					Lines += span_biginfo("[C.key][hidden ? " (as [get_fake_key(C.ckey)])" : ""]")
-				else
-					Lines += span_info("[C.key][hidden ? " (as [get_fake_key(C.ckey)])" : ""]")*/
-				var/entry = span_info("[usedkey]")
-				entry += " ([CheckIPCountry(C.address)])"
-				Lines += entry*/
+
+	// ============================================================
+	// НЕ-АДМИНСКАЯ ВЕТКА (holder == null)
+	// Не-админы видят ТОЛЬКО ckey или анонимный псевдоним.
+	// Никакой IC-информации, статуса, роли и страны не выводится.
+	// Подмена на псевдоним — в блоке "ПОДМЕНА НИКА ДЛЯ НЕ-АДМИНОВ".
+	// Админы в этот список не попадают (см. continue) —
+	// для них есть отдельный verb "Adminwho".
+	// ============================================================
 	else
 		for(var/client/C in GLOB.clients)
-//			var/WL = FALSE
+			var/WL = FALSE
 			if(C.whitelisted())
 				wled++
-//				WL = TRUE
-//			if(C.holder)
-//				continue
+				WL = TRUE
+			if(C.holder)
+				continue // админов в общий список не показываем
+			// ---- ПОДМЕНА НИКА ДЛЯ НЕ-АДМИНОВ ----
 			var/usedkey = C.key
-			/*if(C.ckey in GLOB.anonymize)
-				usedkey = get_fake_key(C.ckey)*/
-/*			if(WL)
+			if(C.prefs && C.prefs.anonymize)
+				usedkey = get_fake_key(C.ckey)
+			// -------------------------------------
+			if(WL)
 				Lines += span_biginfo("[usedkey]")
 			else
-				Lines += span_info("[usedkey]")*/
-			Lines += span_info("[usedkey]")
-//	if(holder && check_rights(R_ADMIN,0)) //thius is the part where admins see the lines but nobody else
+				Lines += span_info("[usedkey]")
+
 	for(var/line in sortList(Lines))
 		msg += "[line]\n"
-//#else
-//	for(var/line in sortList(Lines))
-//		msg += "[line]\n"
 	msg += "<b>Players at the table:</b> [length(Lines)]"
 	if(holder)
 		msg += "<br><b>Whitelisted players:</b> [wled]"
 	to_chat(src, msg)
+
 
 /client/verb/adminwho()
 	set category = "Admin.Admin"
@@ -133,4 +130,3 @@
 		msg += span_info("You can send an adminhelp even if no admins are listed.")
 		// TA EDIT END
 	to_chat(src, msg)
-

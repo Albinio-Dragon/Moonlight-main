@@ -27,6 +27,23 @@ GLOBAL_VAR(king_throne)
 	if(active_rite?.contester == M)
 		active_rite.cancel_counter_claim()
 
+/// Жёстко фиксирует позу пристёгнутого моба: направление = направление трона
+/// Вызывается и при пристёгивании, и периодически из process().
+/obj/structure/roguethrone/proc/enforce_buckled_pose(mob/living/M)
+	if(QDELETED(M) || !(M in buckled_mobs))
+		return
+	// направление — строго как у трона, независимо от того, как пристёгся
+	if(M.dir != dir)
+		M.setDir(dir)
+	// возвращаем оффсеты — гир снова садится ровно
+	M.set_mob_offsets("bed_buckle", _x = 0, _y = 8)
+
+/obj/structure/roguethrone/proc/enforce_all_buckled_poses()
+	if(!length(buckled_mobs))
+		return
+	for(var/mob/living/M as anything in buckled_mobs)
+		enforce_buckled_pose(M)
+
 /obj/structure/roguethrone/Initialize(mapload)
 	. = ..()
 	become_hearing_sensitive()
@@ -47,6 +64,7 @@ GLOBAL_VAR(king_throne)
 
 /obj/structure/roguethrone/process()
 	process_rite_announcements()
+	enforce_all_buckled_poses()
 	. = ..()
 
 /obj/structure/roguethrone/proc/process_rite_announcements()

@@ -57,8 +57,8 @@ GLOBAL_LIST_EMPTY(fey_vessels)
 	name = "Well Off"
 	desc = "Fate or effort had blessed my lyfe with spoils, natural or earned."
 	ui_fa_icon = "coins"
-	max_choices = 2
-	choice_costs = list(0, 8)
+	max_choices = 1
+	choice_costs = list(0)
 	stackable = FALSE
 	extra_choices = list(	//These are so individually bespoke it's not even worth assoc listing them, all are snowflaked in the application proc instead.
 		NOTABLE_SHREWD,
@@ -70,8 +70,6 @@ GLOBAL_LIST_EMPTY(fey_vessels)
 	)
 
 /datum/virtue/utility/notable/apply_to_human(mob/living/carbon/human/recipient)
-	if(!triumph_check(recipient))
-		return
 	for(var/choice in picked_choices)
 		switch(choice)
 			if(NOTABLE_SHREWD)

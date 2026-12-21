@@ -139,12 +139,17 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 
 	// --- ПРОВЕРКА ПАДЕНИЯ ПРИ СМЕНЕ ТАЙЛА ---
 	if(istype(W, /turf/open/transparent/openspace))
-		for(var/atom/movable/AM in W)
+		// Всё, что было на разрушенном труфе — падает вниз принудительно,
+		// т.к. опенспейс обязан пропускать вниз.
+		for(var/atom/movable/AM as anything in W)
 			if(!AM.zfalling)
-				W.zFall(AM)
+				W.zFall(AM, force = TRUE)
+
+		// А вот то, что НАД новым опенспейсом — проверяем через обычный zFall,
+		// чтобы закрытые труфы сверху (стены/потолки) не пропускали падение.
 		var/turf/above = get_turf_above_ztraits(W)
 		if(above)
-			for(var/atom/movable/AM in above)
+			for(var/atom/movable/AM as anything in above)
 				if(!AM.zfalling)
 					above.zFall(AM)
 	// --- КОНЕЦ ВСТАВКИ ---

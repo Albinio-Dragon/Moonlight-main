@@ -36,7 +36,7 @@ SUBSYSTEM_DEF(droning)
 
 	if(!area_player || !listener)
 		return
-	
+
 	if(!skip_main)
 		if(SSticker.current_state >= GAME_STATE_FINISHED) //stop drones in round end
 			return
@@ -77,7 +77,7 @@ SUBSYSTEM_DEF(droning)
 				used_sound = list('sound/music/spice.ogg', 100)
 			//our music for real
 			area_player.droning_sound_current = used_sound
-			
+
 	//last phase!
 	if(listener?.mob.cmode)
 		last_phase(area_player, listener, shouldskip = TRUE)
@@ -85,15 +85,15 @@ SUBSYSTEM_DEF(droning)
 		last_phase(area_player, listener, shouldskip = FALSE)
 
 /datum/controller/subsystem/droning/proc/play_combat_music(music = null, client/dreamer)
-	if(!music || !dreamer)
+	if(!music || QDELETED(dreamer))
 		return
 
 	var/frenq = 1
 
-	if(HAS_TRAIT(dreamer.mob, TRAIT_DRUQK))
+	if(dreamer.mob && HAS_TRAIT(dreamer.mob, TRAIT_DRUQK))
 		frenq = -1
 
-	if(ishuman(dreamer.mob))
+	if(dreamer.mob && ishuman(dreamer.mob))
 		var/mob/living/carbon/human/H = dreamer.mob
 		if(H.has_status_effect(/datum/status_effect/buff/moondust))
 			frenq = 2
@@ -102,34 +102,44 @@ SUBSYSTEM_DEF(droning)
 
 	//kill the previous droning sound
 	kill_droning(dreamer)
-	var/sound/combat_music = sound(pick(music), repeat = TRUE, wait = 0, channel = CHANNEL_BUZZ, volume = (dreamer?.prefs.musicvol)*1.2)
+	if(QDELETED(dreamer))   // kill_droning не yield'ит, но на всякий случай
+		return
+
+	var/musicvol = dreamer?.prefs?.musicvol
+	if(isnull(musicvol))
+		musicvol = 100      // или дефолт из prefs, если он есть в твоей базе
+
+	var/sound/combat_music = sound(pick(music), repeat = TRUE, wait = 0, channel = CHANNEL_BUZZ, volume = musicvol * 1.2)
 	combat_music.status = SOUND_STREAM
 	combat_music.frequency = frenq
-	if(!HAS_TRAIT(dreamer.mob, TRAIT_DRUQK))
+	if(!dreamer.mob || !HAS_TRAIT(dreamer.mob, TRAIT_DRUQK))
 		combat_music.pitch = 1 / combat_music.frequency
 	SEND_SOUND(dreamer, combat_music)
 	dreamer.droning_sound = combat_music
 	dreamer.last_droning_sound = combat_music.file
 
 /datum/controller/subsystem/droning/proc/last_phase(area/area_player, client/listener, shouldskip = FALSE)
-	if(!area_player || !listener)
+	if(QDELETED(area_player) || QDELETED(listener))
 		return
 	if(!listener?.droning_sound)
 		shouldskip = TRUE
 	if(listener?.mob.cmode)
 		shouldskip = TRUE
+
 	if(listener && listener.prefs && listener.prefs.stopdroning)
 		if(listener.droning_sound)
 			var/sound/sound_killer = sound()
 			sound_killer.channel = listener.droning_sound.channel
 			sound_killer.volume = listener.prefs.musicvol
-
 			while(sound_killer.volume > 0)
+				if(QDELETED(listener))          // <-- проверка после yield
+					return
 				sound_killer.volume = max(sound_killer.volume - 5, 0)
 				sound_killer.status = SOUND_UPDATE
 				SEND_SOUND(listener, sound_killer)
 				sleep(1)
-
+		if(QDELETED(listener))                  // <-- и перед записями
+			return
 		listener.droning_sound = null
 		listener.last_droning_sound = null
 		return
@@ -137,7 +147,6 @@ SUBSYSTEM_DEF(droning)
 	if(shouldskip)
 		var/sound/droning = sound(pick(area_player.droning_sound_current), area_player.droning_repeat, area_player.droning_wait, area_player.droning_channel, listener?.prefs.musicvol)
 		droning.status = SOUND_STREAM
-
 
 		if(HAS_TRAIT(listener.mob, TRAIT_PSYCHOSIS))
 			droning.file = 'sound/music/asunderedmind.ogg'
@@ -152,12 +161,16 @@ SUBSYSTEM_DEF(droning)
 		sound_killer.channel = listener.droning_sound.channel
 		sound_killer.volume = listener.prefs.musicvol
 		while(sound_killer.volume > 0)
+			if(QDELETED(listener))              // <-- после yield
+				return
 			if(sound_killer.volume <= 0)
 				break
 			sound_killer.volume = max(sound_killer.volume - 5, 0)
 			sound_killer.status = SOUND_UPDATE
 			SEND_SOUND(listener, sound_killer)
 			stoplag(1)
+		if(QDELETED(listener))                  // <-- и перед записями
+			return
 		listener.droning_sound = null
 		listener.last_droning_sound = null
 		var/sound/droning = sound(pick(area_player.droning_sound_current), area_player.droning_repeat, area_player.droning_wait, area_player.droning_channel, listener?.prefs.musicvol)

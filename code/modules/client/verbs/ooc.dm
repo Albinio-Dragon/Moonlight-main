@@ -74,8 +74,6 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	return default_color // TA EDIT END
 
 
-//client/verb/ooc(msg as text)
-
 /client/verb/ooc(msg as text)
 	set name = "OOC"
 	set category = "OOC"
@@ -137,6 +135,13 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	mob.log_talk(raw_msg, LOG_OOC)
 
 	var/keyname = key
+	// ---- ПОДМЕНА НИКА (АНОНИМИЗАЦИЯ) ----
+	// Если у отправителя включён prefs.anonymize — подменяем keyname
+	// на стабильный псевдоним из /proc/get_fake_key (datacore.dm).
+	// Админы увидят "Anon (realckey)" — см. real_key ниже.
+	if(prefs?.anonymize)
+		keyname = get_fake_key(ckey) || key
+	// ------------------------------------
 	// var/badge = donator_chat_badge(ckey) // TA EDIT
 	//The linkify span classes and linkify=TRUE below make ooc text get clickable chat href links if you pass in something resembling a url
 	var/color2use = prefs.voice_color
@@ -174,23 +179,6 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		else
 			msg_to_send = base_msg
 		to_chat(C, msg_to_send, type = MESSAGE_TYPE_OOC)
-
-//				if(!holder.fakekey || C.holder)
-//					if(check_rights_for(src, R_ADMIN))
-//						to_chat(C, "<span class='adminooc'><EM>[keyname]:</EM> <span class='message linkify'>[msg]</span></span></font>")
-//					else
-//						to_chat(C, span_adminobserverooc("<EM>[keyname]:</EM> <span class='message linkify'>[msg]</span>"))
-//				else
-//					if(GLOB.OOC_COLOR)
-//						to_chat(C, "<font color='[GLOB.OOC_COLOR]'><b><EM>[keyname]:</EM> <span class='message linkify'>[msg]</span></b></font>")
-//					else
-//						to_chat(C, span_ooc("<EM>[keyname]:</EM> <span class='message linkify'>[msg]</span>"))
-
-//			else if(!(key in C.prefs.ignoring))
-//				if(GLOB.OOC_COLOR)
-//					to_chat(C, "<font color='[GLOB.OOC_COLOR]'><b><EM>[keyname]:</EM> <span class='message linkify'>[msg]</span></b></font>")
-//				else
-//					to_chat(C, span_ooc("<EM>[keyname]:</EM> <span class='message linkify'>[msg]</span>"))
 
 
 /client/proc/lobbyooc(msg as text)
@@ -251,6 +239,10 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	mob.log_talk(raw_msg, LOG_OOC)
 
 	var/keyname = key
+	// ---- ПОДМЕНА НИКА (АНОНИМИЗАЦИЯ) ----
+	if(prefs?.anonymize)
+		keyname = get_fake_key(ckey) || key
+	// ------------------------------------
 	// var/badge = donator_chat_badge(ckey) // TA EDIT
 	//The linkify span classes and linkify=TRUE below make ooc text get clickable chat href links if you pass in something resembling a url
 	var/color2use = prefs.voice_color
@@ -332,14 +324,13 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	set desc = "Use a random anonymized handle or show your real ckey in Lobby OOC."
 	if(!mob)
 		return
-	// Flip preference
+	// ---- TA EDIT: только prefs, без GLOB.anonymize ----
+	// GLOB.anonymize не объявлен в проекте; источник истины — prefs.anonymize.
+	// Его читают ooc(), lobbyooc() и who().
 	prefs.anonymize = !prefs.anonymize
-	if(prefs.anonymize)
-		GLOB.anonymize |= ckey
-	else
-		GLOB.anonymize -= ckey
 	prefs.save_preferences()
 	to_chat(src, span_notice("OOC Anonymize is now [prefs.anonymize ? "ENABLED (your handle will be randomized)" : "DISABLED (your ckey will be shown)"]."))
+	// ---------------------------------------------------
 
 //Checks admin notice
 /client/verb/admin_notice()

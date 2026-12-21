@@ -36,7 +36,7 @@
 	return TRUE
 
 /proc/resident_manuscript_place_resident_in_tavern(mob/living/carbon/human/recipient)
-	if(!HAS_TRAIT(recipient, TRAIT_RESIDENT) || resident_manuscript_uses_dun_world_tavern_filter())
+	if(!HAS_TRAIT(recipient, TRAIT_RESIDENT))
 		return
 	if(!resident_manuscript_uses_resident_tavern_spawn() || !resident_manuscript_is_resident_tavern_role(recipient))
 		return
@@ -63,3 +63,4 @@
 		var/turf/spawn_loc = pick(possible_spawns)
 		recipient.forceMove(spawn_loc)
 		to_chat(recipient, span_notice("Как житель города, вы оказываетесь в местной таверне."))
+		return

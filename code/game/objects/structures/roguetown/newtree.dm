@@ -400,6 +400,19 @@
 		register_seasonal_flora(mapload)
 	update_icon()
 
+/obj/structure/flora/newbranch/obj_destruction(damage_flag)
+	var/turf/T = get_turf(src)
+	var/was_platform = (obj_flags & BLOCK_Z_OUT_DOWN)
+	if(was_platform)
+		obj_flags &= ~BLOCK_Z_OUT_DOWN
+		if(istype(T, /turf/open/transparent/openspace))
+			T.platform_atom_count = max(0, T.platform_atom_count - 1)
+	. = ..()
+	if(was_platform && istype(T, /turf/open/transparent/openspace))
+		for(var/atom/movable/AM as anything in T)
+			if(!AM.zfalling)
+				T.zFall(AM)
+
 /obj/structure/flora/newbranch/connector
 	icon_state = "branch-extend"
 

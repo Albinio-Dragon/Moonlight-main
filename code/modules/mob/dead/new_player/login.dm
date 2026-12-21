@@ -10,12 +10,17 @@
 	if(!..())
 		return
 
+	if(QDELETED(src))
+		return
+
 	if(client)
 		client.update_ooc_verb_visibility()
 		ui_interact(src)
 
 	sight |= SEE_TURFS
 
+	if(QDELETED(src))
+		return
 	addtimer(CALLBACK(src, PROC_REF(do_after_login)), 4 SECONDS)
 
 	if(client)
@@ -23,7 +28,7 @@
 
 /mob/dead/new_player/proc/do_after_login()
 	PRIVATE_PROC(TRUE)
-	if(!client)
+	if(QDELETED(src) || !client)
 		return
 
 	var/motd = global.config.motd

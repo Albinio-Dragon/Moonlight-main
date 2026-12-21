@@ -566,7 +566,7 @@
 	if(!A)
 		return
 	// TA Add start - SOUNDBREAKER
-	if(used_intent.is_attack_swing() && !(istype(used_intent, /datum/intent/unarmed/shove)))
+	if(used_intent?.is_attack_swing() && !(istype(used_intent, /datum/intent/unarmed/shove)))
 		if(try_consume_attack_effects(src, A, zone_selected, W))
 			atkswinging = null
 			return
@@ -574,7 +574,7 @@
 	if(W)
 		W.melee_attack_chain(src, A, params)
 	else
-		if(ismob(A))
+		if(ismob(A) && used_intent)
 			var/adf = used_intent.clickcd
 			if(istype(rmb_intent, /datum/rmb_intent/aimed))
 				adf = round(adf * CLICK_CD_MOD_AIMED)
