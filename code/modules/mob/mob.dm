@@ -481,12 +481,11 @@ GLOBAL_VAR_INIT(mobids, 1)
 	* [this byond forum post](https://secure.byond.com/forum/?post=1326139&page=2#comment8198716)
 	* for why this isn't atom/verb/examine()
 	*/
-/mob/verb/examinate(atom/A as mob|obj|turf in view()) //It used to be oview(12), but I can't really say why
+/mob/verb/examinate(atom/A as mob|obj|turf in view())
 	set name = "Examine"
 	set hidden = 1
 
 	if(isturf(A) && !(sight & SEE_TURFS) && !(A in view(client ? client.view : world.view, src)))
-		// shift-click catcher may issue examinate() calls for out-of-sight turfs
 		return
 
 	if(is_blind(src))
@@ -496,6 +495,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 	if(isliving(src) && stat != DEAD)
 		var/message = "[src] looks at"
 		var/target = "\the [A]"
+		var/examine_zone = null
+		var/mob/living/examine_target = null
 		if(!isturf(A))
 			if(A == src)
 				message = "[src] looks over"
@@ -505,14 +506,40 @@ GLOBAL_VAR_INIT(mobids, 1)
 			else if(A.loc?.loc == src)
 				message = "[src] looks into"
 				target = "[src.p_their()] [A.loc.name]"
-			else if(isliving(A) && src.cmode)
+			else if(isliving(A) && A != src)
 				var/mob/living/T = A
-				if(!iscarbon(T))
-					target = "\the [T.name]'s [T.simple_limb_hit(zone_selected)]"
-				if(iscarbon(T) && T != src)
-					target = "[T]'s [parse_zone(zone_selected)]"
+				if(src.cmode)
+					if(!iscarbon(T))
+						target = "\the [T.name]'s [T.simple_limb_hit(zone_selected)]"
+					else
+						target = "[T]'s [parse_zone(zone_selected)]"
+				examine_zone = get_examine_zone_name(T, src)
+				examine_target = T
 			if(m_intent != MOVE_INTENT_SNEAK)
-				visible_message(span_emote("[message] [target]."))
+				if(examine_zone && examine_target)
+					var/standard_log = "[message] [target]."
+
+					// Чат третьим + self_message наблюдателю; цель исключена
+					visible_message(
+						span_emote(standard_log),
+						self_message = span_emote("You look at [examine_target]'s [examine_zone]."),
+						ignored_mobs = list(examine_target)
+					)
+
+					// Пузырь над наблюдателем для третьих — напрямую, со стандартным текстом
+					for(var/mob/M in get_hearers_in_view(DEFAULT_MESSAGE_RANGE, src))
+						if(M == src || M == examine_target)
+							continue
+						if(!M.client || !M.can_see_runechat(src))
+							continue
+						M.create_chat_message(src, raw_message = standard_log, spans = list("emote"))
+
+					// Цели — чат + пузырь (пузырь только если у цели есть клиент)
+					examine_target.show_message(span_emote("[src] examines your [examine_zone]."), MSG_VISUAL)
+					if(examine_target.client)
+						examine_target.create_chat_message(src, raw_message = "[src] examines your [examine_zone].", spans = list("emote"))
+				else
+					visible_message(span_emote("[message] [target]."))
 
 	if(client)
 		LAZYINITLIST(client.recent_examines)
@@ -523,7 +550,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 			if(length(more))
 				to_chat(src, client.prefs.no_examine_blocks ? more.Join("\n") : examine_block(more.Join("\n")))
 				return
-		client.recent_examines[ref_to_atom] = world.time // set to when we last normal examine'd them
+		client.recent_examines[ref_to_atom] = world.time
 		addtimer(CALLBACK(src, PROC_REF(clear_from_recent_examines), ref_to_atom), RECENT_EXAMINE_MAX_WINDOW)
 
 	var/list/result = A.examine(src)
@@ -534,7 +561,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 			for(var/line in mechanics_result)
 				mech_lines += "<span class='smallnotice'> - </span>[line]"
 			var/mechanics_result_str = "<details><summary><span class='smallnotice'>Mechanics</span></summary>[mech_lines.Join("<br>")]</details>"
-			result[result.len] += mechanics_result_str // append to last line so the join doesn't insert a blank line before the dropdown
+			result[result.len] += mechanics_result_str
 
 		var/obj/item/O = A
 		if(can_transmute(src) && isitem(A) && length(O.materia))
@@ -543,10 +570,71 @@ GLOBAL_VAR_INIT(mobids, 1)
 				var/datum/materia_aspect/aspect = path
 				materia_lines += "<span class='info'> - </span><span data-component=\"TooltipHTML\" data-html=\"[html_encode(aspect::desc)]\" class=\"tooltip info\">[aspect::name]</span>"
 			var/materia_result_str = "<details><summary><span class='smallnotice'>Prima Materia</span></summary>[materia_lines.Join("<br>")]</details>"
-			result[result.len] += materia_result_str // append to last line so the join doesn't insert a blank line before the dropdown
+			result[result.len] += materia_result_str
 		to_chat(src, usr.client.prefs.no_examine_blocks ? result.Join("\n") : examine_block(result.Join("\n")))
 
 	SEND_SIGNAL(src, COMSIG_MOB_EXAMINATE, A)
+
+
+
+/**
+ * Определяет отображаемое имя зоны тела, которую осматривает наблюдатель.
+ * Учитывает положение наблюдателя относительно направления цели (спереди/сзади/сбоку).
+ */
+/proc/get_examine_zone_name(mob/living/target, mob/observer)
+	var/zone = observer.zone_selected
+	var/rel_dir = get_dir(target, observer)
+	var/target_dir = target.dir
+	var/is_front = (rel_dir == target_dir)
+	var/is_back = (rel_dir == turn(target_dir, 180))
+
+	// Кисти/ступни уходят на уровень выше — к руке/ноге
+	switch(zone)
+		if(BODY_ZONE_PRECISE_L_HAND)
+			zone = BODY_ZONE_L_ARM
+		if(BODY_ZONE_PRECISE_R_HAND)
+			zone = BODY_ZONE_R_ARM
+		if(BODY_ZONE_PRECISE_L_FOOT)
+			zone = BODY_ZONE_L_LEG
+		if(BODY_ZONE_PRECISE_R_FOOT)
+			zone = BODY_ZONE_R_LEG
+
+	switch(zone)
+		if(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_SKULL, BODY_ZONE_PRECISE_EARS, BODY_ZONE_PRECISE_NOSE, BODY_ZONE_PRECISE_MOUTH, BODY_ZONE_PRECISE_NECK)
+			if(is_front)
+				return "face"
+			if(is_back)
+				return "back of the head"
+			return "head"
+		if(BODY_ZONE_PRECISE_L_EYE, BODY_ZONE_PRECISE_R_EYE)
+			return "eyes"
+		if(BODY_ZONE_CHEST)
+			if(is_front)
+				return "chest"
+			if(is_back)
+				return "back"
+			return "torso"
+		if(BODY_ZONE_PRECISE_STOMACH)
+			if(is_front)
+				return "belly"
+			if(is_back)
+				return "back"
+			return "torso"
+		if(BODY_ZONE_PRECISE_GROIN)
+			if(is_front)
+				return "groin"
+			if(is_back)
+				return "butt"
+			return "pelvis"
+		if(BODY_ZONE_L_ARM)
+			return "left arm"
+		if(BODY_ZONE_R_ARM)
+			return "right arm"
+		if(BODY_ZONE_L_LEG)
+			return "left leg"
+		if(BODY_ZONE_R_LEG)
+			return "right leg"
+	return "body"
 
 /mob/proc/clear_from_recent_examines(ref_to_clear)
 	SIGNAL_HANDLER
