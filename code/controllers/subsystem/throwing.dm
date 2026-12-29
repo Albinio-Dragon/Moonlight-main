@@ -223,7 +223,12 @@ SUBSYSTEM_DEF(throwing)
 			finalize()
 			return
 
-		AM.Move(step, get_dir(AM, step), DELAY_TO_GLIDE_SIZE(1 / speed))
+		var/step_dir = get_dir(AM, step)
+		if(ISDIAGONALDIR(step_dir))
+			AM.set_glide_size(DELAY_TO_GLIDE_SIZE(1 / speed))
+			AM.step_true_diagonal(step)
+		else
+			AM.Move(step, step_dir, DELAY_TO_GLIDE_SIZE(1 / speed))
 
 		if (!AM.throwing) // we hit something during our move
 			finalize(hit = TRUE)

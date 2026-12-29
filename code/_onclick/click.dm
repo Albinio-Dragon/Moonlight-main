@@ -1055,6 +1055,10 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 				active_item.cycle_altgrip(src, delta_y > 0 ? 1 : -1)
 				return
 	if(modifiers["shift"])
+		if(z_look_depth)
+			if(delta_y)
+				step_z_look(delta_y > 0 ? 1 : -1)
+			return
 		if(delta_y > 0)
 			aimheight_change("up")
 		else

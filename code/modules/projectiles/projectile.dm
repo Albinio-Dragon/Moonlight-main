@@ -2,6 +2,9 @@
 #define MOVES_HITSCAN -1		//Not actually hitscan but close as we get without actual hitscan.
 #define MUZZLE_EFFECT_PIXEL_INCREMENT 17	//How many pixels to move the muzzle flash up so your character doesn't look like they're shitting out lasers.
 
+/// Сколько шагов траектории (по 2 пикселя) внутри стены считается касанием угла
+#define PROJECTILE_CORNER_GRAZE 4
+
 /obj/projectile
 	name = "projectile"
 	icon = 'icons/obj/projectiles.dmi'
@@ -813,16 +816,29 @@
 			forcemoved = TRUE
 			hitscan_last = loc
 		else if(T != loc)
-			step_towards(src, T)
+			if(ISDIAGONALDIR(get_dir(loc, T)))
+				step_true_diagonal(T)
+			else if(!T.density || T == original || !is_corner_graze(T, trajectory_multiplier))
+				step_towards(src, T)
 			hitscan_last = loc
 
-	if(QDELETED(src) || !trajectory || !loc || colliding)
+	if(QDELETED(src) || !trajectory)
 		return
 	if(!hitscanning && !forcemoved)
 		pixel_x = trajectory.return_px() - trajectory.mpx * trajectory_multiplier * SSprojectiles.global_iterations_per_move
 		pixel_y = trajectory.return_py() - trajectory.mpy * trajectory_multiplier * SSprojectiles.global_iterations_per_move
 		animate(src, pixel_x = trajectory.return_px(), pixel_y = trajectory.return_py(), time = 1, flags = ANIMATION_END_NOW)
 	Range()
+
+/// Траектория лишь чиркает по углу стены T и уходит по диагонали от нашей клетки?
+/obj/projectile/proc/is_corner_graze(turf/T, trajectory_multiplier)
+	var/datum/point/vector/ahead = trajectory.copy_to()
+	for(var/i in 1 to PROJECTILE_CORNER_GRAZE)
+		ahead.increment(trajectory_multiplier)
+		var/turf/next = ahead.return_turf()
+		if(next != T)
+			return next && ISDIAGONALDIR(get_dir(loc, next))
+	return FALSE
 
 /obj/projectile/proc/process_homing()		//may need speeding up in the future performance wise.
 	if(!homing_target)

@@ -108,6 +108,8 @@ GLOBAL_LIST_INIT(exoticrug_types, generate_exotic_rug_types())
 	RETURN_TYPE(/list)
 	var/list/rugs = list()
 	for(var/obj/effect/decal/carpet/rug as anything in subtypesof(/obj/effect/decal/carpet))
+		if(!initial(rug.bake_to_loc)) // folding rugs have their own rolls
+			continue
 		rugs[initial(rug.name)] = rug // Uses the invoker name for displaying purposes
 	return rugs
 

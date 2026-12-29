@@ -2303,6 +2303,8 @@
 
 /mob/living/reset_perspective(atom/A)
 	if(..())
+		if(z_look_depth && client.eye != z_look_eye)
+			clear_z_look()
 		update_sight()
 		if(client.eye && client.eye != src)
 			var/atom/AT = client.eye
@@ -2702,8 +2704,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	if(!do_after(src, ttime, target = src))
 		return
 
-	reset_perspective(ceiling)
-	update_cone_show()
+	set_z_look(ceiling, 1)
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking)) //We stop looking up if we move.
 
 /mob/living/proc/look_further(turf/T)
@@ -2809,8 +2810,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 		return
 
 	changeNext_move(CLICK_CD_MELEE)
-	reset_perspective(OS)
-	update_cone_show()
+	set_z_look(OS, -1)
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
 /mob/living/proc/stop_looking()

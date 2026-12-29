@@ -48,6 +48,7 @@
 	qdel(src)
 
 /obj/effect/decal/carpet/foldable
+	bake_to_loc = FALSE
 	name = "Red Rug"
 	desc = "A beautifull red rug which can be rolled up."
 	resistance_flags = FLAMMABLE
@@ -57,14 +58,15 @@
 
 /obj/effect/decal/carpet/foldable/examine()
 	. = ..()
-	. += span_blue("Right-Click to fold the table.")
+	. += span_blue("Right-Click to fold the rug.")
 
 /obj/effect/decal/carpet/foldable/attack_right(mob/user)
+	if(!do_after(user, 2 SECONDS, TRUE, src) || QDELETED(src))
+		return TRUE
 	user.visible_message(span_notice("[user] folds [src]."), span_notice("You fold [src]."))
-	if(do_after(user, 2 SECONDS, TRUE, src))
-		new /obj/item/rug_stored(drop_location())
-		qdel(src)
-		return ..()
+	new /obj/item/rug_stored(drop_location())
+	qdel(src)
+	return TRUE
 
 /obj/item/rug_purple_stored
 	name = "purple rug roll"
@@ -94,6 +96,7 @@
 	qdel(src)
 
 /obj/effect/decal/carpet/kover_purple/foldable
+	bake_to_loc = FALSE
 	name = "Purple Rug"
 	desc = "A beautifull purple rug which can be rolled up."
 	resistance_flags = FLAMMABLE
@@ -103,14 +106,15 @@
 
 /obj/effect/decal/carpet/kover_purple/foldable/examine()
 	. = ..()
-	. += span_blue("Right-Click to fold the table.")
+	. += span_blue("Right-Click to fold the rug.")
 
 /obj/effect/decal/carpet/kover_purple/foldable/attack_right(mob/user)
+	if(!do_after(user, 2 SECONDS, TRUE, src) || QDELETED(src))
+		return TRUE
 	user.visible_message(span_notice("[user] folds [src]."), span_notice("You fold [src]."))
-	if(do_after(user, 2 SECONDS, TRUE, src))
-		new /obj/item/rug_purple_stored(drop_location())
-		qdel(src)
-		return ..()
+	new /obj/item/rug_purple_stored(drop_location())
+	qdel(src)
+	return TRUE
 
 /obj/item/rug_black_stored
 	name = "black rug roll"
@@ -140,6 +144,7 @@
 	qdel(src)
 
 /obj/effect/decal/carpet/kover_black/foldable
+	bake_to_loc = FALSE
 	name = "Black Rug"
 	desc = "A beautifull black rug which can be rolled up."
 	resistance_flags = FLAMMABLE
@@ -149,14 +154,15 @@
 
 /obj/effect/decal/carpet/kover_black/foldable/examine()
 	. = ..()
-	. += span_blue("Right-Click to fold the table.")
+	. += span_blue("Right-Click to fold the rug.")
 
 /obj/effect/decal/carpet/kover_black/foldable/attack_right(mob/user)
+	if(!do_after(user, 2 SECONDS, TRUE, src) || QDELETED(src))
+		return TRUE
 	user.visible_message(span_notice("[user] folds [src]."), span_notice("You fold [src]."))
-	if(do_after(user, 2 SECONDS, TRUE, src))
-		new /obj/item/rug_black_stored(drop_location())
-		qdel(src)
-		return ..()
+	new /obj/item/rug_black_stored(drop_location())
+	qdel(src)
+	return TRUE
 
 /datum/crafting_recipe/roguetown/sewing/red_kovr
     name = "Red Rug Roll"
@@ -256,6 +262,7 @@
 	qdel(src)
 
 /obj/effect/decal/carpet/fur/foldable
+	bake_to_loc = FALSE
 	name = "giant fur"
 	desc = "Pelt of some gigantic animal, made into a mat."
 	icon = 'icons/roguetown/misc/96x96.dmi'
@@ -264,14 +271,15 @@
 
 /obj/effect/decal/carpet/fur/foldable/examine()
 	. = ..()
-	. += span_blue("Right-Click to fold the table.")
+	. += span_blue("Right-Click to fold the rug.")
 
 /obj/effect/decal/carpet/fur/foldable/attack_right(mob/user)
+	if(!do_after(user, 2 SECONDS, TRUE, src) || QDELETED(src))
+		return TRUE
 	user.visible_message(span_notice("[user] folds [src]."), span_notice("You fold [src]."))
-	if(do_after(user, 2 SECONDS, TRUE, src))
-		new /obj/item/giantfur_stored(drop_location())
-		qdel(src)
-		return ..()
+	new /obj/item/giantfur_stored(drop_location())
+	qdel(src)
+	return TRUE
 
 /obj/item/giantfur_small_stored
 	name = "small fur roll"
@@ -301,6 +309,7 @@
 	qdel(src)
 
 /obj/effect/decal/carpet/fur/small/foldable
+	bake_to_loc = FALSE
 	name = "fur pelt"
 	desc = "Pelt of some animal, now the mat!"
 	icon = 'icons/roguetown/misc/96x96.dmi'
@@ -312,8 +321,9 @@
 	. += span_blue("Right-Click to roll the fur.")
 
 /obj/effect/decal/carpet/fur/small/foldable/attack_right(mob/user)
+	if(!do_after(user, 2 SECONDS, TRUE, src) || QDELETED(src))
+		return TRUE
 	user.visible_message(span_notice("[user] folds [src]."), span_notice("You fold [src]."))
-	if(do_after(user, 2 SECONDS, TRUE, src))
-		new /obj/item/giantfur_small_stored(drop_location())
-		qdel(src)
-		return ..()
+	new /obj/item/giantfur_small_stored(drop_location())
+	qdel(src)
+	return TRUE
