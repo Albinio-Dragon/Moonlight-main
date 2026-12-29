@@ -69,7 +69,38 @@
 	z_look_images = null
 	z_look_client = null
 
-/// Закрывает чёрным всё, что дальше радиуса от открытого тайла.
+/mob/living/proc/get_z_look_visible(radius, half_x, half_y)
+	// Дырка, сквозь которую смотрим: при взгляде вверх это пол уровня камеры,
+	// при взгляде вниз - пол уровнем выше камеры.
+	var/turf/start = z_look_depth > 0 ? z_look_eye : get_step_multiz(z_look_eye, UP)
+	var/list/visible = list()
+	if(!start || !istransparentturf(start))
+		return visible
+
+	// Дырка чуть за краем экрана тоже может открывать тайлы на экране.
+	var/reach_x = half_x + radius
+	var/reach_y = half_y + radius
+	var/list/hole = list(start)
+	var/list/checked = list()
+	checked[start] = TRUE
+	var/index = 0
+	while(index < length(hole))
+		var/turf/open_turf = hole[++index]
+		var/turf/projected = locate(open_turf.x, open_turf.y, z_look_eye.z)
+		for(var/turf/near as anything in RANGE_TURFS(radius, projected))
+			visible[near] = TRUE
+		for(var/turf/next as anything in RANGE_TURFS(1, open_turf))
+			if(checked[next])
+				continue
+			checked[next] = TRUE
+			if(abs(next.x - z_look_eye.x) > reach_x || abs(next.y - z_look_eye.y) > reach_y)
+				continue
+			if(istransparentturf(next))
+				hole += next
+	return visible
+
+/// Закрывает чёрным всё, что дальше радиуса от края опенспейса.
+
 /mob/living/proc/update_z_look_mask()
 	clear_z_look_mask()
 	var/radius = get_z_look_radius()
@@ -78,13 +109,15 @@
 	var/list/view_size = getviewsize(client.view)
 	var/half_x = round(view_size[1] / 2) + 1
 	var/half_y = round(view_size[2] / 2) + 1
+	var/list/visible = get_z_look_visible(radius, half_x, half_y)
 	z_look_client = client
 	z_look_images = list()
 	for(var/tx in max(1, z_look_eye.x - half_x) to min(world.maxx, z_look_eye.x + half_x))
 		for(var/ty in max(1, z_look_eye.y - half_y) to min(world.maxy, z_look_eye.y + half_y))
-			if(max(abs(tx - z_look_eye.x), abs(ty - z_look_eye.y)) <= radius)
+			var/turf/hidden = locate(tx, ty, z_look_eye.z)
+			if(visible[hidden])
 				continue
-			var/image/shade = image('icons/turf/floors.dmi', locate(tx, ty, z_look_eye.z), "grey")
+			var/image/shade = image('icons/turf/floors.dmi', hidden, "grey")
 			shade.color = "#000000"
 			shade.plane = ABOVE_LIGHTING_PLANE
 			shade.appearance_flags = RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM
