@@ -57,6 +57,8 @@
 /mob/living/proc/changeNext_inCombat(num, override = FALSE)
 	in_combat_until = world.time + num
 	hud_used?.defdelay?.mark_dirty()
+	if(rogue_sneaking || m_intent == MOVE_INTENT_SNEAK)
+		update_sneak_invis()
 
 /// Returns TRUE if the mob's in_combat_until has not expired. It returns FALSE otherwise.
 /mob/living/proc/is_in_combat(combat_expire_time = world.time)
@@ -1053,6 +1055,10 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 				active_item.cycle_altgrip(src, delta_y > 0 ? 1 : -1)
 				return
 	if(modifiers["shift"])
+		if(z_look_depth)
+			if(delta_y)
+				step_z_look(delta_y > 0 ? 1 : -1)
+			return
 		if(delta_y > 0)
 			aimheight_change("up")
 		else

@@ -13,9 +13,9 @@
 	// ============================================================
 	if(holder)
 		to_chat(src, span_info("Loading Whom, please wait..."))
-		if(check_rights(R_ADMIN, 0))
-			var/mob/dead/observer/G = src.mob
-			if(!G.started_as_observer)
+		if(check_rights(R_ADMIN, 0) && !isnewplayer(mob))
+			var/mob/dead/observer/G = mob
+			if(!isobserver(G) || !G.started_as_observer)
 				log_admin("[key_name(usr)] checked advanced who in-round")
 		for(var/client/C in GLOB.clients)
 			var/entry = "<span class='info'>\t[C.key]"
@@ -72,8 +72,6 @@
 			if(C.whitelisted())
 				wled++
 				WL = TRUE
-			if(C.holder)
-				continue // админов в общий список не показываем
 			// ---- ПОДМЕНА НИКА ДЛЯ НЕ-АДМИНОВ ----
 			var/usedkey = C.key
 			if(C.prefs && C.prefs.anonymize)

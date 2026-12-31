@@ -194,23 +194,25 @@
 
 	mind.familytree_display_known_families(src)
 
-/mob/living/carbon/human/get_villain_text(mob/examiner)
+/mob/living/carbon/human/get_villain_text(mob/examiner, can_identify_face = TRUE)
 	. = ..()
 
-	if(!ishuman(examiner) || !family_datum)
+	if(!ishuman(examiner))
 		return
 
 	var/mob/living/carbon/human/H = examiner
-	if(family_datum != H.family_datum)
-		return
+	var/family_text
+	if(family_datum && family_datum == H.family_datum)
+		family_text = ReturnRelation(H)
+	// Тайну выдаёт только узнаваемое лицо.
+	var/affair_text = can_identify_face ? SSfamilytree.familytree_affair_relation_text(H, src) : null
 
-	var/family_text = ReturnRelation(H)
-	if(!family_text)
-		return
-
-	if(.)
-		. += "<br>"
-	. += family_text
+	for(var/line in list(family_text, affair_text))
+		if(!line)
+			continue
+		if(.)
+			. += "<br>"
+		. += line
 
 /mob/living/carbon/human/proc/MixDNA(mob/living/carbon/human/parent1, mob/living/carbon/human/parent2, override = FALSE)
 	// Legacy compatibility hook. Family assignment must not mutate a live character's body or appearance.
@@ -288,7 +290,8 @@
 			if(member.cosmetic || member.phantom || seen[member.person])
 				continue
 			var/relation = checker_member.GetRelationshipTo(member)
-			if(!relation)
+			// "distant relative" - ответ по умолчанию для чужих людей, это не родство.
+			if(!relation || relation == "distant relative")
 				continue
 			seen[member.person] = TRUE
 			var/house_name = house.housename || "неизвестный дом"
@@ -320,6 +323,14 @@
 	var/list/distant_entries = familytree_build_distant_relation_entries()
 	if(distant_entries.len)
 		panel.add_section("Дальние родственники", distant_entries)
+
+	var/list/ex_entries = familytree_build_ex_entries()
+	if(ex_entries.len)
+		panel.add_section("Бывшие супруги", ex_entries)
+
+	var/list/affair_entries = familytree_build_affair_entries()
+	if(affair_entries.len)
+		panel.add_section("Тайные связи", affair_entries)
 
 	if(family_datum)
 		panel.set_tree_data(SSfamilytree.get_display_tree_for(family_datum, src))

@@ -363,7 +363,7 @@ GLOBAL_LIST_INIT(ta_matthios_authority_symbols, list(
 /datum/status_effect/debuff/twilight_weightofchains/on_apply()
 	. = ..()
 	owner.add_filter(WEIGHTOFCHAINS_GLOW, 2, list("type" = "outline", "color" = outline_colour, "alpha" = 200, "size" = 1))
-	owner.visible_message(span_warning("[src] stumbles, suddenly finding it difficult to move!"), \
+	owner.visible_message(span_warning("[owner] stumbles, suddenly finding it difficult to move!"), \
 		span_userdanger("Suddenly, my equipment seems to weight a lot more than it used to! Its slowing me down!"))
 
 /datum/status_effect/debuff/twilight_weightofchains/on_remove()
@@ -1178,6 +1178,7 @@ GLOBAL_LIST_INIT(ta_matthios_authority_symbols, list(
 	attack_verb = list("punches", "strikes", "tears")
 
 /obj/item/rogueweapon/twilight_dragon_claw
+	abstract_type = /obj/item/rogueweapon/twilight_dragon_claw
 	name = "dragon claw"
 	desc = "It is said that true dragons used to infuse their claws with metal alloys to make them more dangerous in combat. Regardless of whether that's true, those talons, blessed by Matthios, are no less powerful."
 	item_state = null

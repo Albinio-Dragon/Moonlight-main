@@ -159,7 +159,9 @@
 		modifiers["alt"] = TRUE
 	var/modifier_matches = prefs?.matches_action_wheel_modifier(modifiers)
 	var/handled = FALSE
-	if(delta_y && isliving(mob) && on_game_map && modifier_matches)
+	var/mob/living/looker = mob
+	var/z_looking = istype(looker) && looker.z_look_depth && modifiers["shift"] // Shift+колесо занято обзором
+	if(delta_y && isliving(mob) && on_game_map && modifier_matches && !z_looking)
 		handled = mob.hud_used?.cycle_wheel_action(delta_y > 0 ? -1 : 1)
 	if(handled)
 		return TRUE

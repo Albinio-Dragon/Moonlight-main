@@ -2,6 +2,9 @@
 #define MOVES_HITSCAN -1		//Not actually hitscan but close as we get without actual hitscan.
 #define MUZZLE_EFFECT_PIXEL_INCREMENT 17	//How many pixels to move the muzzle flash up so your character doesn't look like they're shitting out lasers.
 
+/// Сколько шагов траектории (по 2 пикселя) внутри стены считается касанием угла
+#define PROJECTILE_CORNER_GRAZE 4
+
 /obj/projectile
 	name = "projectile"
 	icon = 'icons/obj/projectiles.dmi'
@@ -130,6 +133,7 @@
 	var/guard_deflectable = FALSE
 	/// If TRUE, Guard-deflecting this projectile exposes its firer (riposte punish). Arcyne/wizard bolts opt in.
 	var/expose_caster_on_deflect = FALSE
+	var/reduced_damage = 0
 		//Effects
 	var/stun = 0
 	var/knockdown = 0
@@ -157,6 +161,7 @@
 	var/ammo_type
 
 	var/arcshot = FALSE
+	var/zcross_delay = ZCROSS_STRIKE_DELAY
 	// Is this projectile blacklisted from crossing z-level
 	var/cannot_cross_z = 0
 	var/poisontype
@@ -507,6 +512,53 @@
 		return null
 	return RANGE_TURFS(blast_radius, original)
 
+/obj/projectile/proc/zcross_drop(turf/below)
+	var/turf/landing = below
+	while(istype(landing, /turf/open/transparent/openspace) && GET_TURF_BELOW(landing))
+		landing = GET_TURF_BELOW(landing)
+	if(hitscan)
+		finalize_hitscan_and_generate_tracers(FALSE)
+	STOP_PROCESSING(SSprojectiles, src)
+	moveToNullspace()
+	new /obj/effect/temp_visual/telegraph/zcross(landing, hitscan ? null : src, nondirectional_sprite ? 0 : 180, zcross_delay)
+	playsound(landing, "whiz", 100, FALSE)
+	landing.visible_message(span_warning("[src] comes arcing down from above!"))
+	addtimer(CALLBACK(src, PROC_REF(zcross_land), landing), zcross_delay)
+
+/obj/projectile/proc/zcross_land(turf/landing)
+	if(QDELETED(src))
+		return
+	forceMove(landing)
+	original = landing
+	process_hit(landing, select_target(landing))
+	if(!QDELETED(src))
+		handle_drop()
+		qdel(src)
+
+/obj/projectile/proc/zcross_rise(turf/from, angle, atom/direct_target)
+	var/turf/aimed = get_turf(original)
+	var/turf/opening = from
+	while(aimed && opening.z < aimed.z && istype(GET_TURF_ABOVE(opening), /turf/open/transparent/openspace))
+		opening = GET_TURF_ABOVE(opening)
+	if(opening == from)
+		return FALSE
+	if(opening.z != aimed.z)
+		aimed = locate(aimed.x, aimed.y, opening.z)
+		original = aimed
+	moveToNullspace()
+	new /obj/effect/temp_visual/telegraph/zcross(aimed, null, 0, zcross_delay)
+	new /obj/effect/temp_visual/telegraph/zcross(opening, hitscan ? null : src, nondirectional_sprite ? 0 : Angle, zcross_delay)
+	playsound(opening, "whiz", 100, FALSE)
+	opening.visible_message(span_warning("[src] comes arcing up from below!"))
+	addtimer(CALLBACK(src, PROC_REF(zcross_emerge), opening, angle, direct_target), zcross_delay)
+	return TRUE
+
+/obj/projectile/proc/zcross_emerge(turf/opening, angle, atom/direct_target)
+	if(QDELETED(src))
+		return
+	forceMove(opening)
+	fire(angle, direct_target)
+
 /obj/projectile/proc/flight_warning_turfs()
 	var/turf/aimed_turf = get_turf(original)
 	if(arcshot)
@@ -599,12 +651,16 @@
 		time_offset += MODULUS(elapsed_time_deciseconds, speed)
 
 	for(var/i in 1 to required_moves)
+		if(colliding)
+			break
 		pixel_move(1, FALSE)
 
 /obj/projectile/proc/fire(angle, atom/direct_target)
 	var/turf/starting = get_turf(src)
 	if(!starting)
 		qdel(src)
+		return
+	if(arcshot && zcross_rise(starting, angle, direct_target))
 		return
 	if(fired_from)
 		SEND_SIGNAL(fired_from, COMSIG_PROJECTILE_BEFORE_FIRE, src, original)
@@ -644,6 +700,8 @@
 				SEND_SIGNAL(aimed_at, COMSIG_LIVING_PROJECTILE_INCOMING, src)
 	if(hitscan)
 		process_hitscan()
+		if(!loc)
+			return
 	if(!(datum_flags & PROCESSING_PROJECTILE))
 		START_PROCESSING(SSprojectiles, src)
 	pixel_move(1, FALSE)	//move it now!
@@ -732,7 +790,9 @@
 		process_homing()
 	var/forcemoved = FALSE
 	for(var/i in 1 to SSprojectiles.global_iterations_per_move)
-		if(QDELETED(src))
+		if(QDELETED(src) || !loc)
+			return
+		if(colliding)
 			return
 		trajectory.increment(trajectory_multiplier)
 		var/turf/T = trajectory.return_turf()
@@ -756,7 +816,10 @@
 			forcemoved = TRUE
 			hitscan_last = loc
 		else if(T != loc)
-			step_towards(src, T)
+			if(ISDIAGONALDIR(get_dir(loc, T)))
+				step_true_diagonal(T)
+			else if(!T.density || T == original || !is_corner_graze(T, trajectory_multiplier))
+				step_towards(src, T)
 			hitscan_last = loc
 
 	if(QDELETED(src) || !trajectory)
@@ -766,6 +829,16 @@
 		pixel_y = trajectory.return_py() - trajectory.mpy * trajectory_multiplier * SSprojectiles.global_iterations_per_move
 		animate(src, pixel_x = trajectory.return_px(), pixel_y = trajectory.return_py(), time = 1, flags = ANIMATION_END_NOW)
 	Range()
+
+/// Траектория лишь чиркает по углу стены T и уходит по диагонали от нашей клетки?
+/obj/projectile/proc/is_corner_graze(turf/T, trajectory_multiplier)
+	var/datum/point/vector/ahead = trajectory.copy_to()
+	for(var/i in 1 to PROJECTILE_CORNER_GRAZE)
+		ahead.increment(trajectory_multiplier)
+		var/turf/next = ahead.return_turf()
+		if(next != T)
+			return next && ISDIAGONALDIR(get_dir(loc, next))
+	return FALSE
 
 /obj/projectile/proc/process_homing()		//may need speeding up in the future performance wise.
 	if(!homing_target)
@@ -834,12 +907,7 @@
 	var/turf/start_loc = curloc
 
 	if(targloc && curloc)
-		if(arcshot && targloc.z > curloc.z)
-			var/turf/above = get_step_multiz(curloc, UP)
-			if(above)
-				curloc = above
-				start_loc = above
-		else if(arcshot && targloc.z < curloc.z)
+		if(arcshot && targloc.z < curloc.z)
 			var/turf/hole = locate(targloc.x, targloc.y, curloc.z)
 			if(istype(hole, /turf/open/transparent/openspace))
 				target = hole
@@ -911,6 +979,11 @@
 
 /obj/projectile/Crossed(atom/movable/AM) //A mob moving on a tile with a projectile is hit by it.
 	. = ..()
+	if(istype(AM, /obj/projectile))
+		var/obj/projectile/other = AM
+		if(can_collide_with(other))
+			begin_collision(other)
+		return
 	if(isliving(AM) && !(pass_flags & PASSMOB))
 		var/mob/living/L = AM
 		if(can_hit_target(L, permutated, (AM == original)))

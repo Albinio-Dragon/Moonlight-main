@@ -12,7 +12,11 @@ type SpeciesMode = 'ANY' | 'SAME_TYPE' | 'SPECIFIC_TYPE';
 type GenderPref = 'any' | 'same' | 'opposite';
 type AnatomyPref = 0 | 1 | 2;
 type PolygamyMode = 0 | 1 | 2 | 3;
-type RelativeRole = 0 | 1 | 2 | 3 | 4 | 5;
+type RelativeRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type RoyalPartnerChoice = 'ask' | 'closed' | 'consort' | 'suitor' | 'harem';
+type AffairMode = 0 | 1 | 2 | 3;
+type ExMode = 0 | 1 | 2 | 3;
+type ExChildMode = 0 | 1 | 2 | 3;
 
 type Option<T extends string | number> = {
   value: T;
@@ -36,6 +40,14 @@ type FamilySettingsData = {
   crossEstateMarriageLocked?: number;
   allowRelativesInFamily?: number;
   knowYourFate?: number;
+  royalPartnerChoice?: RoyalPartnerChoice;
+  affairMode?: AffairMode;
+  affairHidden?: number;
+  exMode?: ExMode;
+  exName?: string;
+  exChildMode?: ExChildMode;
+  exChildName?: string;
+  showExes?: number;
   fatherName?: string;
   motherName?: string;
   fatherSpecies?: string;
@@ -130,6 +142,40 @@ const RELATIVE_ROLE_OPTIONS: Option<RelativeRole>[] = [
   { value: 3, label: 'Ребёнок' },
   { value: 4, label: 'Дядя / тётя' },
   { value: 5, label: 'Супруг' },
+  { value: 6, label: 'Сводный брат / сестра' },
+];
+
+const ROYAL_PARTNER_OPTIONS: Option<RoyalPartnerChoice>[] = [
+  { value: 'ask', label: 'Спросить при вступлении' },
+  { value: 'closed', label: 'Никого' },
+  { value: 'consort', label: 'Консорт (1 место)' },
+  { value: 'suitor', label: 'Женихи / невесты (2 места)' },
+  { value: 'harem', label: 'Гарем (3 места)' },
+];
+
+const EX_OPTIONS: Option<ExMode>[] = [
+  { value: 0, label: 'Без бывших' },
+  { value: 1, label: 'У меня есть бывшая / бывший (игрок)' },
+  { value: 2, label: 'Согласен быть чьим-то бывшим' },
+  { value: 3, label: 'Оба варианта' },
+];
+
+const EX_CHILD_OPTIONS: Option<ExChildMode>[] = [
+  { value: 0, label: 'Нет' },
+  { value: 1, label: 'Мой ребёнок может быть от бывшей / бывшего' },
+  { value: 2, label: 'Я ребёнок от прошлого брака родителя' },
+  { value: 3, label: 'Оба варианта' },
+];
+
+const AFFAIR_OPTIONS: Option<AffairMode>[] = [
+  { value: 0, label: 'Без тайных связей' },
+  {
+    value: 1,
+    label: 'Хочу любовника / любовницу',
+    tooltip: 'Действует, когда персонаж состоит в браке.',
+  },
+  { value: 2, label: 'Согласен быть любовником / любовницей' },
+  { value: 3, label: 'Оба варианта' },
 ];
 
 function findLabel<T extends string | number>(
@@ -520,6 +566,25 @@ export const FamilySettingsPanel = () => {
   const [knowYourFate, setKnowYourFate] = useState<number>(
     () => settings?.knowYourFate ?? 0,
   );
+  const [royalPartnerChoice, setRoyalPartnerChoice] =
+    useState<RoyalPartnerChoice>(() => settings?.royalPartnerChoice ?? 'ask');
+  const [affairMode, setAffairMode] = useState<AffairMode>(
+    () => settings?.affairMode ?? 0,
+  );
+  const [affairHidden, setAffairHidden] = useState<number>(
+    () => settings?.affairHidden ?? 1,
+  );
+  const [exMode, setExMode] = useState<ExMode>(() => settings?.exMode ?? 0);
+  const [exName, setExName] = useState<string>(() => settings?.exName ?? '');
+  const [exChildMode, setExChildMode] = useState<ExChildMode>(
+    () => settings?.exChildMode ?? 0,
+  );
+  const [exChildName, setExChildName] = useState<string>(
+    () => settings?.exChildName ?? '',
+  );
+  const [showExes, setShowExes] = useState<number>(
+    () => settings?.showExes ?? 1,
+  );
   const [fatherName, setFatherName] = useState<string>(
     () => settings?.fatherName ?? '',
   );
@@ -543,7 +608,7 @@ export const FamilySettingsPanel = () => {
     useState(false);
   const [motherSpeciesPickerOpen, setMotherSpeciesPickerOpen] =
     useState(false);
-  const [activeTab, setActiveTab] = useState<'preferences' | 'parents'>(
+  const [activeTab, setActiveTab] = useState<'preferences' | 'parents' | 'court'>(
     'preferences',
   );
   const speciesPickerRef = useRef<HTMLDivElement | null>(null);
@@ -607,6 +672,14 @@ export const FamilySettingsPanel = () => {
     setAllowCrossEstateMarriage(settings.allowCrossEstateMarriage ?? 0);
     setAllowRelativesInFamily(settings.allowRelativesInFamily ?? 1);
     setKnowYourFate(settings.knowYourFate ?? 0);
+    setRoyalPartnerChoice(settings.royalPartnerChoice ?? 'ask');
+    setAffairMode(settings.affairMode ?? 0);
+    setAffairHidden(settings.affairHidden ?? 1);
+    setExMode(settings.exMode ?? 0);
+    setExName(settings.exName ?? '');
+    setExChildMode(settings.exChildMode ?? 0);
+    setExChildName(settings.exChildName ?? '');
+    setShowExes(settings.showExes ?? 1);
     setFatherName(settings.fatherName ?? '');
     setMotherName(settings.motherName ?? '');
     setFatherSpecies(settings.fatherSpecies ?? '');
@@ -664,6 +737,12 @@ export const FamilySettingsPanel = () => {
     setAllowCrossEstateMarriage(0);
     setAllowRelativesInFamily(1);
     setKnowYourFate(0);
+    setRoyalPartnerChoice('ask');
+    setAffairMode(0);
+    setAffairHidden(1);
+    setExMode(0);
+    setExName('');
+    setShowExes(1);
     setFatherName('');
     setMotherName('');
     setFatherSpecies('');
@@ -690,6 +769,14 @@ export const FamilySettingsPanel = () => {
     setAllowCrossEstateMarriage(settings.allowCrossEstateMarriage ?? 0);
     setAllowRelativesInFamily(settings.allowRelativesInFamily ?? 1);
     setKnowYourFate(settings.knowYourFate ?? 0);
+    setRoyalPartnerChoice(settings.royalPartnerChoice ?? 'ask');
+    setAffairMode(settings.affairMode ?? 0);
+    setAffairHidden(settings.affairHidden ?? 1);
+    setExMode(settings.exMode ?? 0);
+    setExName(settings.exName ?? '');
+    setExChildMode(settings.exChildMode ?? 0);
+    setExChildName(settings.exChildName ?? '');
+    setShowExes(settings.showExes ?? 1);
     setFatherName(settings.fatherName ?? '');
     setMotherName(settings.motherName ?? '');
     setFatherSpecies(settings.fatherSpecies ?? '');
@@ -716,6 +803,14 @@ export const FamilySettingsPanel = () => {
       allowCrossEstateMarriage,
       allowRelativesInFamily,
       knowYourFate,
+      royalPartnerChoice,
+      affairMode,
+      affairHidden,
+      exMode,
+      exName,
+      exChildMode,
+      exChildName,
+      showExes,
       fatherName,
       motherName,
       fatherSpecies,
@@ -808,14 +903,121 @@ export const FamilySettingsPanel = () => {
                   </span>
                   <span>Родители (NPC)</span>
                 </button>
+                <button
+                  type="button"
+                  className={
+                    'FamilySettingsPanel__tab' +
+                    (activeTab === 'court'
+                      ? ' FamilySettingsPanel__tab--active'
+                      : '')
+                  }
+                  onClick={() => setActiveTab('court')}>
+                  <span className="FamilySettingsPanel__pane-title-icon">
+                    <Icon name="crown" />
+                  </span>
+                  <span>Двор, бывшие и тайны</span>
+                </button>
               </div>
 
-              {!showPreferences && (
+              {!showPreferences && activeTab !== 'court' && (
                 <div
                   className="FamilySettingsPanel__hint"
                   style={{ gridColumn: 'unset' }}>
                   Персонаж не участвует в семейной системе. Выберите другой тип
                   семьи, чтобы открыть настройки.
+                </div>
+              )}
+
+              {activeTab === 'court' && (
+                <div className="FamilySettingsPanel__form">
+                  <SelectField
+                    label="Спутники правителя (если вы монарх)"
+                    icon="crown"
+                    value={royalPartnerChoice}
+                    options={ROYAL_PARTNER_OPTIONS}
+                    onChange={setRoyalPartnerChoice}
+                  />
+                  <SelectField
+                    label="Бывший брак"
+                    icon="heart-broken"
+                    value={exMode}
+                    options={EX_OPTIONS}
+                    onChange={setExMode}
+                  />
+                  <div className="FamilySettingsPanel__field">
+                    <div className="FamilySettingsPanel__field-label">
+                      Имя бывшей / бывшего (NPC)
+                    </div>
+                    <div
+                      className="FamilySettingsPanel__field-input"
+                      style={{ position: 'relative' }}>
+                      <span className="FamilySettingsPanel__field-icon">
+                        <Icon name="user" />
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="Оставьте пустым, если не нужно..."
+                        value={exName}
+                        onChange={(e) => setExName(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <SelectField
+                    label="Дети от бывшего брака"
+                    icon="child"
+                    value={exChildMode}
+                    options={EX_CHILD_OPTIONS}
+                    onChange={setExChildMode}
+                  />
+                  <div className="FamilySettingsPanel__field">
+                    <div className="FamilySettingsPanel__field-label">
+                      Имя ребёнка от бывшей / бывшего (NPC)
+                    </div>
+                    <div
+                      className="FamilySettingsPanel__field-input"
+                      style={{ position: 'relative' }}>
+                      <span className="FamilySettingsPanel__field-icon">
+                        <Icon name="child" />
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="Нужны бывшая / бывший и зрелый возраст..."
+                        value={exChildName}
+                        onChange={(e) => setExChildName(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="FamilySettingsPanel__field">
+                    <div className="FamilySettingsPanel__checkbox-group">
+                      <CheckboxRow
+                        icon="sitemap"
+                        label="Показывать бывших супругов в древе"
+                        tooltip="Влияет только на то, что видите вы."
+                        checked={showExes === 1}
+                        onToggle={() => setShowExes(showExes === 1 ? 0 : 1)}
+                      />
+                    </div>
+                  </div>
+                  <SelectField
+                    label="Тайные связи"
+                    icon="heart"
+                    value={affairMode}
+                    options={AFFAIR_OPTIONS}
+                    onChange={setAffairMode}
+                  />
+                  <div className="FamilySettingsPanel__field">
+                    <div className="FamilySettingsPanel__checkbox-group">
+                      <CheckboxRow
+                        icon="eye-slash"
+                        label="Скрывать связь и детей от семьи"
+                        tooltip="Знают только вы двое и ваши дети, пока кто-то из пары не раскроет тайну. Достаточно, чтобы это включил хотя бы один из двоих."
+                        checked={affairHidden === 1}
+                        onToggle={() =>
+                          setAffairHidden(affairHidden === 1 ? 0 : 1)
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
               )}
 

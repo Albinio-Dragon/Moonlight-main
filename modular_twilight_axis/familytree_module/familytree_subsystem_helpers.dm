@@ -327,6 +327,8 @@ GLOBAL_LIST_INIT(familytree_title_prefixes, list(
 			return "auto"
 		if(RELATIVE_SIBLING)
 			return "sibling"
+		if(RELATIVE_STEP_SIBLING)
+			return "step_sibling"
 		if(RELATIVE_PARENT)
 			return "parent"
 		if(RELATIVE_CHILD)
@@ -829,6 +831,8 @@ GLOBAL_LIST_INIT(familytree_title_prefixes, list(
 /datum/controller/subsystem/familytree/proc/familytree_pair_blocked(mob/living/carbon/human/seeker, mob/living/carbon/human/partner)
 	if(!seeker || !partner)
 		return FALSE
+	if(familytree_affair_linked(seeker, partner) || familytree_are_exes(seeker, partner))
+		return TRUE
 	if(seeker.familytree_blocked_ckeys && (partner.ckey in seeker.familytree_blocked_ckeys))
 		return TRUE
 	if(partner.familytree_blocked_ckeys && (seeker.ckey in partner.familytree_blocked_ckeys))
@@ -886,6 +890,8 @@ GLOBAL_LIST_INIT(familytree_title_prefixes, list(
 			return "супруг(а)"
 		if("sibling")
 			return "брат/сестра"
+		if("step_sibling")
+			return "сводный брат/сестра"
 		if("child")
 			return "ребёнок"
 		if("parent")
@@ -904,6 +910,8 @@ GLOBAL_LIST_INIT(familytree_title_prefixes, list(
 			return familytree_role_text_ru("spouse")
 		if("sibling")
 			return familytree_role_text_ru("sibling")
+		if("step_sibling")
+			return familytree_role_text_ru("step_sibling")
 		if("a_parent")
 			return is_a ? familytree_role_text_ru("parent") : familytree_role_text_ru("child")
 		if("b_parent")
@@ -916,6 +924,8 @@ GLOBAL_LIST_INIT(familytree_title_prefixes, list(
 
 /proc/familytree_forced_role_text_ru(forced_role)
 	switch(forced_role)
+		if("step_sibling")
+			return familytree_role_text_ru("step_sibling")
 		if("sibling")
 			return familytree_role_text_ru("sibling")
 		if("parent")
@@ -928,6 +938,8 @@ GLOBAL_LIST_INIT(familytree_title_prefixes, list(
 
 /proc/familytree_desired_role_text_ru(desired_role)
 	switch(desired_role)
+		if(RELATIVE_STEP_SIBLING)
+			return familytree_role_text_ru("step_sibling")
 		if(RELATIVE_SIBLING)
 			return familytree_role_text_ru("sibling")
 		if(RELATIVE_PARENT)
