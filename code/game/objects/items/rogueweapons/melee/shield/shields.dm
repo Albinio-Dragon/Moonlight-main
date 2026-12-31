@@ -392,6 +392,11 @@
 		associated_skill = /datum/skill/combat/shields
 	if(weapon_parry && mainhand.associated_skill && ispath(mainhand.associated_skill, /datum/skill/combat))
 		associated_skill = mainhand.associated_skill
+	else if(!mainhand)
+		if(bucklerer.get_skill_level(/datum/skill/combat/unarmed) > bucklerer.get_skill_level(/datum/skill/combat/shields))
+			associated_skill = /datum/skill/combat/unarmed
+		else
+			associated_skill = /datum/skill/combat/shields
 	else
 		associated_skill = /datum/skill/combat/shields
 

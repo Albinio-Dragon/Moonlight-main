@@ -16,6 +16,9 @@ export type FamilyTreeNode = FamilyDisplayEntry & {
   parentNodes?: FamilyTreeNode[];
   spouses?: FamilyTreeNode[];
   children?: FamilyTreeNode[];
+  exes?: FamilyTreeNode[];
+  exKey?: string;
+  otherParentKey?: string;
   isSelf?: boolean;
   phantom?: boolean;
   cosmetic?: boolean;

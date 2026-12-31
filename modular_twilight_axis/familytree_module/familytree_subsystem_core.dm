@@ -134,12 +134,16 @@ SUBSYSTEM_DEF(familytree)
 		registered_count++
 	ftlog("registered [registered_count] humans from GLOB.mob_list")
 	addtimer(CALLBACK(src, PROC_REF(scan_and_grant_holy_spells)), 30 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(familytree_affair_search)), 1 MINUTES, TIMER_LOOP)
+	addtimer(CALLBACK(src, PROC_REF(familytree_ex_search)), 1 MINUTES, TIMER_LOOP)
 	ftlog("Initialize() DONE, holy spell scan scheduled in 30s")
 	ftlog_state("POST_INIT")
 	return ..()
 
 /datum/controller/subsystem/familytree/proc/build_preset_family_species() as /list
 	. = familytree_module_get_selectable_species_types()
+	// Дома гноллов создаются отдельно, как для изолированной расы.
+	. -= /datum/species/gnoll
 
 /datum/controller/subsystem/familytree/proc/create_isolated_species_houses()
 	var/list/created_types = list()
@@ -194,6 +198,9 @@ SUBSYSTEM_DEF(familytree)
 		return "notransform"
 	if(istype(H.loc, /mob/dead/new_player))
 		return "new_player loc"
+	// Расу гнолл получает только после выбора подкласса.
+	if(H.job == "Gnoll" && !isgnoll(H))
+		return "species pending"
 	if(H.ckey && SSrole_class_handler?.class_select_handlers)
 		var/list/class_handlers = SSrole_class_handler.class_select_handlers
 		if(class_handlers[H.ckey])
@@ -355,7 +362,7 @@ SUBSYSTEM_DEF(familytree)
 	var/datum/job/job = get_familytree_job(H)
 	ftlog("try_queue: [H.real_name] job=[job?.title] species=[H.dna?.species?.type]")
 	var/datum/preferences/P = H.client?.prefs
-	if(P && is_royal_monarch_job(job) && !current_royal_partner_owner)
+	if(P && is_royal_monarch_job(job) && !familytree_royal_partner_owner_valid(current_royal_partner_owner))
 		ftlog("try_queue: [H.real_name] is royal monarch, refreshing partner jobs")
 		P.familytree_module_load_character()
 		refresh_royal_partner_jobs(H, P)
@@ -475,6 +482,13 @@ SUBSYSTEM_DEF(familytree)
 		ftlog("run_local WAIT: [H.real_name] matching locked until join/create phase")
 		H.familytree_assignment_scheduled = FALSE
 		wait_for_join_create_phase(H, "matching locked until join/create phase")
+		return
+	// Пока выбирается подкласс, раса и положение ещё могут смениться.
+	var/busy_reason = is_familytree_player_busy(H)
+	if(busy_reason)
+		ftlog("run_local WAIT: [H.real_name] busy=[busy_reason]")
+		H.familytree_assignment_scheduled = TRUE
+		addtimer(CALLBACK(src, PROC_REF(run_local_assignment), H, status, busy_attempt + 1, search_id, search_name, search_ckey), familytree_busy_retry_delay)
 		return
 	H.familytree_assignment_scheduled = FALSE
 	if(try_force_mutual_targeted_match(H))

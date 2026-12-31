@@ -77,10 +77,9 @@
 		allow_nobles_in_ruling_family = TRUE
 		ftlog("NOBLE DYNASTY: [monarch.real_name] allowed nobles in ruling family")
 		to_chat(monarch, span_notice("Дворяне с благородной кровью теперь могут стать частью вашей семьи."))
-		if(monarch?.client?.prefs)
-			current_royal_partner_owner = null
-			current_royal_partner_snapshot = list()
-			refresh_royal_partner_jobs(monarch, monarch.client.prefs)
+		// Пересобираем фильтры открытых мест, не спрашивая о спутниках повторно.
+		if(monarch.client?.prefs && current_royal_partner_owner == monarch)
+			apply_royal_partner_mode(monarch, monarch.client.prefs, current_royal_partner_mode)
 	else
 		ftlog("NOBLE DYNASTY: [monarch.real_name] denied nobles in ruling family")
 
@@ -656,6 +655,14 @@
 
 	var/busy_reason_a = person_a?.client ? is_familytree_player_busy(person_a) : null
 	var/busy_reason_b = person_b?.client ? is_familytree_player_busy(person_b) : null
+	// Пару подобрали по прежней расе: ждать нечего, ищем заново.
+	if(busy_reason_a == "species pending" || busy_reason_b == "species pending")
+		person_a.familytree_confirmation_pending = FALSE
+		person_b.familytree_confirmation_pending = FALSE
+		ftlog("MUTUAL SKIP: species pending type=[confirm_type] a=[person_a.real_name] b=[person_b.real_name]")
+		try_queue_assignment(person_a)
+		try_queue_assignment(person_b)
+		return
 	if(busy_reason_a || busy_reason_b)
 		if(person_a.client)
 			person_a.familytree_confirmation_pending = TRUE

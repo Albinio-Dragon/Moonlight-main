@@ -1,0 +1,446 @@
+diff --git a/modular_twilight_axis/familytree_module/familytree_exes.dm b/modular_twilight_axis/familytree_module/familytree_exes.dm
+index b82de18031..e04fba19a2 100644
+--- a/modular_twilight_axis/familytree_module/familytree_exes.dm
++++ b/modular_twilight_axis/familytree_module/familytree_exes.dm
+@@ -91,6 +91,8 @@
+ 		if(locked.ex_mode & EX_WILLING)
+ 			willing += H
+ 
++	familytree_ex_children()
++
+ 	for(var/mob/living/carbon/human/seeker as anything in shuffle(seekers))
+ 		if(familytree_affair_busy[seeker.ckey] || !(seeker in seekers))
+ 			continue
+@@ -150,4 +152,161 @@
+ 		var/list/entry = familytree_build_bond_display_entry(ex, familytree_ex_term(ex))
+ 		if(entry)
+ 			entries += list(entry)
++	// Без своего дома общие дети иначе нигде не видны.
++	var/datum/family_node/node = SSfamilytree.get_family_node(src)
++	if(!family_member_datum && node)
++		for(var/datum/family_node/child_node as anything in node.get_child_nodes())
++			if(!child_node.person)
++				continue
++			var/list/entry = familytree_build_bond_display_entry(child_node.person, child_node.person.gender == FEMALE ? "daughter" : "son")
++			if(entry)
++				entries += list(entry)
+ 	return entries
++
++// Дети от бывшего брака. Проверяется тем же таймером, что и подбор бывших:
++// бывший и ребёнок появляются в разное время и в любом порядке.
++
++/datum/controller/subsystem/familytree
++	/// ckey тех, кому уже создан ребёнок-NPC от бывшего брака
++	var/list/familytree_npc_ex_children = list()
++
++/datum/controller/subsystem/familytree/proc/familytree_ex_children()
++	for(var/mob/living/carbon/human/H in GLOB.mob_list)
++		if(!H.client || !H.ckey || H.familytree_opted_out || !H.family_member_datum?.family)
++			continue
++		var/datum/familytree_prefs/locked = familytree_get_round_prefs(H)
++		if(!locked)
++			continue
++		var/mob/living/carbon/human/ex = familytree_pick_child_ex(H)
++		if(!ex)
++			continue
++		if(length(locked.ex_child_name) && !familytree_npc_ex_children[H.ckey])
++			familytree_create_npc_ex_child(H, ex, locked.ex_child_name)
++		if(locked.ex_child_mode & EXCHILD_PARENT)
++			familytree_link_ex_children(H, ex)
++
++/// Игрок-бывший важнее NPC. Без своего согласия игрок чужих детей не получает.
++/datum/controller/subsystem/familytree/proc/familytree_pick_child_ex(mob/living/carbon/human/H)
++	var/mob/living/carbon/human/npc_ex
++	for(var/mob/living/carbon/human/ex as anything in familytree_get_exes(H))
++		if(istype(ex, /mob/living/carbon/human/dummy))
++			npc_ex = ex
++			continue
++		var/datum/familytree_prefs/ex_prefs = familytree_get_round_prefs(ex)
++		if(ex_prefs && (ex_prefs.ex_child_mode & EXCHILD_PARENT))
++			return ex
++	return npc_ex
++
++/datum/controller/subsystem/familytree/proc/familytree_link_ex_children(mob/living/carbon/human/H, mob/living/carbon/human/ex)
++	var/datum/family_member/parent = H.family_member_datum
++	for(var/datum/family_member/child as anything in parent.get_child_members())
++		var/mob/living/carbon/human/person = child?.person
++		if(!person || child.cosmetic || child.phantom || person == ex)
++			continue
++		var/datum/familytree_prefs/child_prefs = familytree_get_round_prefs(person, TRUE)
++		if(!child_prefs || !(child_prefs.ex_child_mode & EXCHILD_CHILD))
++			continue
++		// У внебрачного ребёнка родители по крови уже названы.
++		var/affair_child = FALSE
++		for(var/datum/family_affair/affair as anything in familytree_affairs)
++			if(affair.find_child(person))
++				affair_child = TRUE
++		if(affair_child)
++			continue
++		if(!familytree_ex_child_fits(H, ex, person, child.family))
++			continue
++		if(!familytree_set_ex_parent(child, parent, ex))
++			continue
++		// Из-за нынешнего супруга ребёнок мог считаться приёмным, а он родной.
++		if(child.adoption_status)
++			child.adoption_status = FALSE
++			graph_sync_adoption_status(person, FALSE)
++		to_chat(person, span_notice("Вы - ребёнок от прошлого брака: [H.real_name] и [ex.real_name]."))
++		to_chat(H, span_notice("[person.real_name] - ваш общий ребёнок с [ex.real_name] от прошлого брака."))
++		if(ex.client)
++			to_chat(ex, span_notice("[person.real_name] - ваш общий ребёнок с [H.real_name] от прошлого брака."))
++		ftlog("EX CHILD: [person.real_name] of [H.real_name] + [ex.real_name]")
++
++/// Возраст, раса и пол обоих позволяют им быть кровными родителями.
++/datum/controller/subsystem/familytree/proc/familytree_ex_child_fits(mob/living/carbon/human/H, mob/living/carbon/human/ex, mob/living/carbon/human/child, datum/heritage/house)
++	if(!CanBeParentOf(H, child))
++		return FALSE
++	// У NPC нет органов, поэтому для него сравниваются только пол и раса.
++	if(istype(ex, /mob/living/carbon/human/dummy))
++		return ex.gender != H.gender && familytree_biological_parent_allowed(H, child, house)
++	return CanBeParentOf(ex, child) && familytree_biological_parent_pair_allowed(H, ex, child, house)
++
++/// Записывает бывшего вторым родителем вместо нынешнего супруга.
++/datum/controller/subsystem/familytree/proc/familytree_set_ex_parent(datum/family_member/child, datum/family_member/parent, mob/living/carbon/human/ex)
++	var/datum/family_node/child_node = get_family_node(child.person) || get_or_create_family_node(child.person, null)
++	var/datum/family_node/ex_node = get_family_node(ex)
++	if(!child_node || !ex_node)
++		return FALSE
++	// Уже записан, или второй родитель - бывший без своего дома.
++	for(var/datum/family_node/parent_node as anything in child_node.get_parent_nodes())
++		if(parent_node.person == ex)
++			return FALSE
++		if(parent_node.person && parent_node.person != parent.person && !parent_node.person.family_member_datum)
++			return FALSE
++
++	var/list/replaced = list()
++	for(var/datum/family_member/other as anything in child.get_parent_members())
++		if(other == parent)
++			continue
++		if(other.person == ex)
++			return FALSE
++		// Заменяется только нынешний супруг родителя: другого родителя не трогаем.
++		if(other.person && !other.phantom && !(other in parent.get_spouse_members()))
++			return FALSE
++		// Ребёнок сам назвал этого родителя по имени.
++		if(familytree_targets_name(child.person, other.person))
++			return FALSE
++		replaced += other
++	for(var/datum/family_member/other as anything in replaced)
++		child.RemoveParent(other)
++
++	if(istype(ex, /mob/living/carbon/human/dummy))
++		var/datum/family_member/ex_member = ex.family_member_datum
++		if(!ex_member)
++			ex_member = child.family.CreateCosmeticFamilyMember(ex)
++			ex_member.generation = parent.generation
++		var/old_adoption_status = child.adoption_status
++		// Пол, расу и возраст уже проверил вызывающий.
++		child.adoption_status = TRUE
++		. = child.AddParent(ex_member)
++		child.adoption_status = old_adoption_status
++		return
++
++	// Бывший-игрок может не иметь дома, поэтому связь пишется прямо в граф.
++	return !!add_family_edge(ex_node, child_node, child.adoption_status ? "adoptive_parent_child" : "parent_child", null, 0, "player_prefs", TRUE)
++
++/datum/controller/subsystem/familytree/proc/familytree_create_npc_ex_child(mob/living/carbon/human/H, mob/living/carbon/human/ex, child_name)
++	var/datum/family_member/parent = H.family_member_datum
++	var/datum/heritage/house = parent.family
++	var/mob/living/carbon/human/dummy/npc = new()
++	npc.gender = prob(50) ? MALE : FEMALE
++	npc.age = AGE_ADULT
++	npc.real_name = child_name
++	// Слишком молодому персонажу взрослый ребёнок не положен.
++	if(!CanBeParentOf(H, npc))
++		qdel(npc)
++		return FALSE
++	if(H.dna?.species)
++		set_species_type(npc, H.dna.species.type)
++
++	var/datum/family_member/child = house.CreateCosmeticFamilyMember(npc)
++	if(!child)
++		qdel(npc)
++		return FALSE
++	child.generation = parent.generation + 1
++	if(!child.AddParent(parent))
++		house.RemoveFamilyMember(child)
++		qdel(npc)
++		return FALSE
++	familytree_set_ex_parent(child, parent, ex)
++	familytree_npc_ex_children[H.ckey] = TRUE
++	to_chat(H, span_notice("[child_name] - ваш ребёнок от прошлого брака с [ex.real_name]."))
++	if(ex.client)
++		to_chat(ex, span_notice("[child_name] - ваш ребёнок от прошлого брака с [H.real_name]."))
++	ftlog("EX NPC CHILD: [child_name] of [H.real_name] + [ex.real_name]")
++	return TRUE
+diff --git a/modular_twilight_axis/familytree_module/familytree_heritage_core.dm b/modular_twilight_axis/familytree_module/familytree_heritage_core.dm
+index 2bb79fd041..c979349e10 100644
+--- a/modular_twilight_axis/familytree_module/familytree_heritage_core.dm
++++ b/modular_twilight_axis/familytree_module/familytree_heritage_core.dm
+@@ -615,10 +615,18 @@
+ 			var/list/child_node = BuildFamilyTree(child, checker_member, visited, depth + 1, TRUE, TRUE, spouse_seen)
+ 			if(child_node)
+ 				// Ребёнок от бывшего брака: линия должна идти к нужному родителю.
++				var/list/parent_keys = list()
+ 				for(var/datum/family_member/parent as anything in child.get_parent_members())
+-					for(var/list/ex_node as anything in node["exes"])
+-						if(parent.person && ex_node["exKey"] == REF(parent.person))
+-							child_node["otherParentKey"] = ex_node["exKey"]
++					if(parent.person)
++						parent_keys += REF(parent.person)
++				var/datum/family_node/graph_node = child.person ? SSfamilytree.get_family_node(child.person) : null
++				if(graph_node)
++					for(var/datum/family_node/parent_node as anything in graph_node.get_parent_nodes())
++						if(parent_node.person)
++							parent_keys |= REF(parent_node.person)
++				for(var/list/ex_node as anything in node["exes"])
++					if(ex_node["exKey"] in parent_keys)
++						child_node["otherParentKey"] = ex_node["exKey"]
+ 				node["children"] += list(child_node)
+ 
+ 	var/list/node_spouses = node["spouses"]
+@@ -822,6 +830,13 @@
+ 	root_candidates -= former_only
+ 	root_candidates += former_only
+ 	root_candidates = PrioritizeFamilyTreeRootsForChecker(root_candidates, checker_member)
++	// NPC-бывший не должен перехватить общих детей у своей пары.
++	var/list/npc_exes = list()
++	for(var/datum/family_member/root as anything in root_candidates)
++		if(root.cosmetic && root.person && SSfamilytree.familytree_get_exes(root.person).len)
++			npc_exes += root
++	root_candidates -= npc_exes
++	root_candidates += npc_exes
+ 
+ 	for(var/datum/family_member/root as anything in root_candidates)
+ 		if(spouse_seen[root] && !FamilyTreeHasUnvisitedDisplayContent(root, visited, spouse_seen, FALSE))
+diff --git a/modular_twilight_axis/familytree_module/familytree_member.dm b/modular_twilight_axis/familytree_module/familytree_member.dm
+index ab0df47561..4f6d724bb8 100644
+--- a/modular_twilight_axis/familytree_module/familytree_member.dm
++++ b/modular_twilight_axis/familytree_module/familytree_member.dm
+@@ -122,6 +122,10 @@
+ 		return FALSE
+ 	if(current_parents.len >= 2)
+ 		return FALSE
++	// Бывший без дома записан только в графе и в списке выше не виден.
++	var/datum/family_node/own_node = person ? SSfamilytree.get_family_node(person) : null
++	if(own_node && length(own_node.get_parent_nodes()) + length(phantom_parent_members) >= 2)
++		return FALSE
+ 	if(IsAncestorOf(parent))
+ 		return FALSE
+ 	if(person && parent.person && !adoption_status && !parent.cosmetic && !cosmetic && !SSfamilytree.familytree_biological_parent_allowed(parent.person, person, family))
+diff --git a/modular_twilight_axis/familytree_module/familytree_module_config.dm b/modular_twilight_axis/familytree_module/familytree_module_config.dm
+index 10f4bc6c9e..c66ce25cf6 100644
+--- a/modular_twilight_axis/familytree_module/familytree_module_config.dm
++++ b/modular_twilight_axis/familytree_module/familytree_module_config.dm
+@@ -109,6 +109,10 @@
+ #define EX_NONE 0
+ #define EX_SEEK (1<<0)
+ #define EX_WILLING (1<<1)
++// Дети от бывшего брака (битовые флаги)
++#define EXCHILD_NONE 0
++#define EXCHILD_PARENT (1<<0)
++#define EXCHILD_CHILD (1<<1)
+ #define AFFAIR_NONE 0
+ #define AFFAIR_SEEK (1<<0)
+ #define AFFAIR_WILLING (1<<1)
+diff --git a/modular_twilight_axis/familytree_module/familytree_module_deinclude.dm b/modular_twilight_axis/familytree_module/familytree_module_deinclude.dm
+index 2a413c517a..ad2055ac79 100644
+--- a/modular_twilight_axis/familytree_module/familytree_module_deinclude.dm
++++ b/modular_twilight_axis/familytree_module/familytree_module_deinclude.dm
+@@ -71,6 +71,9 @@
+ #undef EX_NONE
+ #undef EX_SEEK
+ #undef EX_WILLING
++#undef EXCHILD_NONE
++#undef EXCHILD_PARENT
++#undef EXCHILD_CHILD
+ #undef AFFAIR_SEEK
+ #undef AFFAIR_WILLING
+ 
+diff --git a/modular_twilight_axis/familytree_module/familytree_prefs_ui.dm b/modular_twilight_axis/familytree_module/familytree_prefs_ui.dm
+index 71a8d1c1d4..9b25e94193 100644
+--- a/modular_twilight_axis/familytree_module/familytree_prefs_ui.dm
++++ b/modular_twilight_axis/familytree_module/familytree_prefs_ui.dm
+@@ -24,6 +24,8 @@
+ 	var/affair_hidden = TRUE
+ 	var/ex_mode = EX_NONE
+ 	var/ex_npc_name = ""
++	var/ex_child_mode = EXCHILD_NONE
++	var/ex_child_name = ""
+ 	var/show_exes = TRUE
+ 
+ /mob/living/carbon/human
+@@ -174,6 +176,8 @@
+ 			"affair_hidden" = "affair_hidden",
+ 			"ex_mode" = "ex_mode",
+ 			"ex_npc_name" = "ex_npc_name",
++			"ex_child_mode" = "ex_child_mode",
++			"ex_child_name" = "ex_child_name",
+ 			"show_exes" = "show_exes",
+ 		)
+ 	return key_map
+@@ -220,6 +224,8 @@
+ 	affair_hidden = initial(affair_hidden)
+ 	ex_mode = initial(ex_mode)
+ 	ex_npc_name = initial(ex_npc_name)
++	ex_child_mode = initial(ex_child_mode)
++	ex_child_name = initial(ex_child_name)
+ 	show_exes = initial(show_exes)
+ 
+ /datum/preferences/proc/familytree_module_sanitize_character()
+@@ -278,6 +284,8 @@
+ 	affair_hidden = sanitize_integer(affair_hidden, 0, 1, TRUE)
+ 	ex_mode = sanitize_integer(ex_mode, EX_NONE, EX_SEEK | EX_WILLING, EX_NONE)
+ 	ex_npc_name = istext(ex_npc_name) ? copytext(ex_npc_name, 1, 65) : ""
++	ex_child_mode = sanitize_integer(ex_child_mode, EXCHILD_NONE, EXCHILD_PARENT | EXCHILD_CHILD, EXCHILD_NONE)
++	ex_child_name = istext(ex_child_name) ? copytext(ex_child_name, 1, 65) : ""
+ 	show_exes = sanitize_integer(show_exes, 0, 1, TRUE)
+ 
+ 	if(!istext(familytree_father_name))
+@@ -501,6 +509,8 @@
+ 		"affairHidden" = P.affair_hidden,
+ 		"exMode" = P.ex_mode,
+ 		"exName" = istext(P.ex_npc_name) ? P.ex_npc_name : "",
++		"exChildMode" = P.ex_child_mode,
++		"exChildName" = istext(P.ex_child_name) ? P.ex_child_name : "",
+ 		"showExes" = P.show_exes,
+ 		"fatherName" = istext(P.familytree_father_name) ? P.familytree_father_name : "",
+ 		"motherName" = istext(P.familytree_mother_name) ? P.familytree_mother_name : "",
+@@ -569,6 +579,8 @@
+ 			P.affair_hidden = text2num("[params["affairHidden"]]")
+ 			P.ex_mode = text2num("[params["exMode"]]")
+ 			P.ex_npc_name = istext(params["exName"]) ? params["exName"] : ""
++			P.ex_child_mode = text2num("[params["exChildMode"]]")
++			P.ex_child_name = istext(params["exChildName"]) ? params["exChildName"] : ""
+ 			P.show_exes = text2num("[params["showExes"]]")
+ 
+ 			P.familytree_module_sanitize_character()
+diff --git a/modular_twilight_axis/familytree_module/familytree_round_prefs.dm b/modular_twilight_axis/familytree_module/familytree_round_prefs.dm
+index 66350dce84..35dcf251e6 100644
+--- a/modular_twilight_axis/familytree_module/familytree_round_prefs.dm
++++ b/modular_twilight_axis/familytree_module/familytree_round_prefs.dm
+@@ -22,6 +22,8 @@
+ 	var/affair_hidden = TRUE
+ 	var/ex_mode = EX_NONE
+ 	var/ex_npc_name = ""
++	var/ex_child_mode = EXCHILD_NONE
++	var/ex_child_name = ""
+ 
+ /datum/familytree_prefs/proc/capture(datum/preferences/P, ckey_owner)
+ 	if(!P)
+@@ -43,6 +45,8 @@
+ 	affair_hidden = P.affair_hidden
+ 	ex_mode = P.ex_mode
+ 	ex_npc_name = P.ex_npc_name
++	ex_child_mode = P.ex_child_mode
++	ex_child_name = P.ex_child_name
+ 	know_your_fate = P.know_your_fate
+ 	father_name = istext(P.familytree_father_name) ? P.familytree_father_name : ""
+ 	mother_name = istext(P.familytree_mother_name) ? P.familytree_mother_name : ""
+diff --git a/tgui/packages/tgui/interfaces/FamilySettingsPanel.tsx b/tgui/packages/tgui/interfaces/FamilySettingsPanel.tsx
+index c5992b8007..f64c1cc369 100644
+--- a/tgui/packages/tgui/interfaces/FamilySettingsPanel.tsx
++++ b/tgui/packages/tgui/interfaces/FamilySettingsPanel.tsx
+@@ -16,6 +16,7 @@ type RelativeRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+ type RoyalPartnerChoice = 'ask' | 'closed' | 'consort' | 'suitor' | 'harem';
+ type AffairMode = 0 | 1 | 2 | 3;
+ type ExMode = 0 | 1 | 2 | 3;
++type ExChildMode = 0 | 1 | 2 | 3;
+ 
+ type Option<T extends string | number> = {
+   value: T;
+@@ -44,6 +45,8 @@ type FamilySettingsData = {
+   affairHidden?: number;
+   exMode?: ExMode;
+   exName?: string;
++  exChildMode?: ExChildMode;
++  exChildName?: string;
+   showExes?: number;
+   fatherName?: string;
+   motherName?: string;
+@@ -157,6 +160,13 @@ const EX_OPTIONS: Option<ExMode>[] = [
+   { value: 3, label: 'Оба варианта' },
+ ];
+ 
++const EX_CHILD_OPTIONS: Option<ExChildMode>[] = [
++  { value: 0, label: 'Нет' },
++  { value: 1, label: 'Мой ребёнок может быть от бывшей / бывшего' },
++  { value: 2, label: 'Я ребёнок от прошлого брака родителя' },
++  { value: 3, label: 'Оба варианта' },
++];
++
+ const AFFAIR_OPTIONS: Option<AffairMode>[] = [
+   { value: 0, label: 'Без тайных связей' },
+   {
+@@ -566,6 +576,12 @@ export const FamilySettingsPanel = () => {
+   );
+   const [exMode, setExMode] = useState<ExMode>(() => settings?.exMode ?? 0);
+   const [exName, setExName] = useState<string>(() => settings?.exName ?? '');
++  const [exChildMode, setExChildMode] = useState<ExChildMode>(
++    () => settings?.exChildMode ?? 0,
++  );
++  const [exChildName, setExChildName] = useState<string>(
++    () => settings?.exChildName ?? '',
++  );
+   const [showExes, setShowExes] = useState<number>(
+     () => settings?.showExes ?? 1,
+   );
+@@ -661,6 +677,8 @@ export const FamilySettingsPanel = () => {
+     setAffairHidden(settings.affairHidden ?? 1);
+     setExMode(settings.exMode ?? 0);
+     setExName(settings.exName ?? '');
++    setExChildMode(settings.exChildMode ?? 0);
++    setExChildName(settings.exChildName ?? '');
+     setShowExes(settings.showExes ?? 1);
+     setFatherName(settings.fatherName ?? '');
+     setMotherName(settings.motherName ?? '');
+@@ -756,6 +774,8 @@ export const FamilySettingsPanel = () => {
+     setAffairHidden(settings.affairHidden ?? 1);
+     setExMode(settings.exMode ?? 0);
+     setExName(settings.exName ?? '');
++    setExChildMode(settings.exChildMode ?? 0);
++    setExChildName(settings.exChildName ?? '');
+     setShowExes(settings.showExes ?? 1);
+     setFatherName(settings.fatherName ?? '');
+     setMotherName(settings.motherName ?? '');
+@@ -788,6 +808,8 @@ export const FamilySettingsPanel = () => {
+       affairHidden,
+       exMode,
+       exName,
++      exChildMode,
++      exChildName,
+       showExes,
+       fatherName,
+       motherName,
+@@ -940,6 +962,31 @@ export const FamilySettingsPanel = () => {
+                       />
+                     </div>
+                   </div>
++                  <SelectField
++                    label="Дети от бывшего брака"
++                    icon="child"
++                    value={exChildMode}
++                    options={EX_CHILD_OPTIONS}
++                    onChange={setExChildMode}
++                  />
++                  <div className="FamilySettingsPanel__field">
++                    <div className="FamilySettingsPanel__field-label">
++                      Имя ребёнка от бывшей / бывшего (NPC)
++                    </div>
++                    <div
++                      className="FamilySettingsPanel__field-input"
++                      style={{ position: 'relative' }}>
++                      <span className="FamilySettingsPanel__field-icon">
++                        <Icon name="child" />
++                      </span>
++                      <input
++                        type="text"
++                        placeholder="Нужны бывшая / бывший и зрелый возраст..."
++                        value={exChildName}
++                        onChange={(e) => setExChildName(e.target.value)}
++                      />
++                    </div>
++                  </div>
+                   <div className="FamilySettingsPanel__field">
+                     <div className="FamilySettingsPanel__checkbox-group">
+                       <CheckboxRow

@@ -166,7 +166,7 @@
 	var/datum/family_graph_cache/cache = get_family_graph_cache(house, TRUE)
 	if(!cache)
 		return house.BuildFamilyTreeRoots(checker)
-	var/checker_key = checker ? checker : "none"
+	var/checker_key = checker ? "[REF(checker)]|[checker.familytree_shows_exes()]" : "none"
 	if(cache.display_tree_by_checker[checker_key])
 		return cache.display_tree_by_checker[checker_key]
 	var/list/built = house.BuildFamilyTreeRoots(checker)
@@ -314,6 +314,13 @@
 	var/datum/family_node/node_b = get_or_create_family_node(person_b, house)
 	return add_family_edge(node_a, node_b, "sworn_sibling", house, 0, "legacy_hook", FALSE)
 
+/datum/controller/subsystem/familytree/proc/graph_on_step_sibling_added(mob/living/carbon/human/person_a, mob/living/carbon/human/person_b, datum/heritage/house)
+	if(!person_a || !person_b || person_a == person_b)
+		return null
+	var/datum/family_node/node_a = get_or_create_family_node(person_a, house)
+	var/datum/family_node/node_b = get_or_create_family_node(person_b, house)
+	return add_family_edge(node_a, node_b, "step_sibling", house, 0, "legacy_hook", FALSE)
+
 /datum/controller/subsystem/familytree/proc/graph_on_spouse_removed(mob/living/carbon/human/person_a, mob/living/carbon/human/person_b, divorce = FALSE)
 	if(!person_a || !person_b)
 		return FALSE
@@ -323,10 +330,9 @@
 		return FALSE
 	var/datum/family_edge/edge = find_family_edge(node_a, node_b, "spouse", FALSE)
 	if(edge)
-		var/datum/heritage/edge_house = edge.house
 		remove_family_edge(edge, "legacy_hook")
 		if(divorce)
-			add_family_edge(node_a, node_b, "former_spouse", edge_house, 0, "legacy_hook", FALSE)
+			add_family_edge(node_a, node_b, "former_spouse", null, 0, "legacy_hook", FALSE)
 		return TRUE
 	if(divorce)
 		add_family_edge(node_a, node_b, "former_spouse", null, 0, "legacy_hook", FALSE)

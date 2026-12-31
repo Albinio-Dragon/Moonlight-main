@@ -41,6 +41,8 @@
 			user.visible_message(span_love("[user] regurgitate [L] out of his mouth, and a pink-slime-covered object falls into his hands!"))
 			user.put_in_hands(L)
 			return TRUE
+		return FALSE
+
 	if(lux)
 		to_chat(user, span_warning("I already carrying someone elses Lux inside me."))
 		return FALSE

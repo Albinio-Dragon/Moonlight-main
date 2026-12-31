@@ -330,13 +330,17 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		update_dynamic_job_slots() // TA EDIT
 	var/datum/job/job = SSjob.GetJob(rank)
 	// TA EDIT: only force latejoin-specific checks for familytree-controlled royal partner jobs.
-	var/familytree_force_latejoin_check = istype(job, /datum/job/roguetown/lady) || istype(job, /datum/job/roguetown/suitor)
+	var/familytree_force_latejoin_check = istype(job, /datum/job/roguetown/lady) || istype(job, /datum/job/roguetown/suitor) || istype(job, /datum/job/roguetown/harem)
 	var/error = IsJobUnavailable(rank, familytree_force_latejoin_check)
 	if(error != JOB_AVAILABLE)
 		var/message = get_job_unavailable_error_message(error, rank)
 		var/details = job?.get_unavailable_details(error, client.prefs.get_job_prefs(rank)) // TA EDIT
 		if(details)
 			message += " [details]."
+		if(familytree_force_latejoin_check) // TA EDIT
+			var/royal_reason = SSfamilytree.royal_partner_reject_reason(client, job)
+			if(royal_reason)
+				message += " Семья: [royal_reason]."
 		to_chat(src, span_warning(message))
 		return FALSE
 

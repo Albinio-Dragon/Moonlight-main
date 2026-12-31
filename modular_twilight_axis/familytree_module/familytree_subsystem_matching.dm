@@ -825,6 +825,8 @@
 			return familytree_role_text_ru("sibling")
 		if("uncle_aunt")
 			return for_joiner ? familytree_role_text_ru("uncle_aunt") : familytree_role_text_ru("nibling")
+		if("step_sibling")
+			return familytree_role_text_ru("step_sibling")
 	return familytree_role_text_ru("relative")
 
 /datum/controller/subsystem/familytree/proc/request_house_join_confirmation(mob/living/carbon/human/H, forced_role = null, allow_join_create_phase = FALSE, relation_text = null)
@@ -986,6 +988,11 @@
 		return possible_roles
 	if(familytree_pair_blocked(person, anchor.person))
 		return possible_roles
+	// Сводных не связывает кровь, поэтому раса здесь не важна. Случайно эта роль не выпадает.
+	if(forced_role == "step_sibling")
+		if(familytree_first_degree_tier_compatible(person, anchor.person) && CanBeSiblings(anchor.person.age, person.age))
+			possible_roles += "step_sibling"
+		return possible_roles
 	if(!familytree_relative_species_compatible(person, anchor.person))
 		return possible_roles
 
@@ -1139,6 +1146,9 @@
 			success = familytree_add_parent_link(anchor, new_member, parent_link_mode)
 		if("uncle_aunt")
 			success = familytree_apply_uncle_aunt_relation(house, new_member, anchor)
+		if("step_sibling")
+			new_member.generation = anchor.generation
+			success = new_member.AddStepSibling(anchor)
 
 	if(!success)
 		house.RemoveFamilyMember(new_member)
@@ -1177,6 +1187,8 @@
 			return "child"
 		if(RELATIVE_UNCLE_AUNT)
 			return "uncle_aunt"
+		if(RELATIVE_STEP_SIBLING)
+			return "step_sibling"
 	return null
 
 /datum/controller/subsystem/familytree/proc/familytree_best_parent_member(datum/heritage/house, mob/living/carbon/human/child, datum/family_member/exclude = null)
@@ -1256,6 +1268,8 @@
 			return familytree_pick_random_relative_assignment(house, person, "parent") ? TRUE : FALSE
 		if("uncle_aunt")
 			return familytree_pick_random_relative_assignment(house, person, "uncle_aunt") ? TRUE : FALSE
+		if("step_sibling")
+			return familytree_pick_random_relative_assignment(house, person, "step_sibling") ? TRUE : FALSE
 	return FALSE
 
 /datum/controller/subsystem/familytree/proc/AssignToFamily(mob/living/carbon/human/H)
@@ -1417,6 +1431,11 @@
 			return "sibling"
 		return null
 
+	if(a_role == RELATIVE_STEP_SIBLING || b_role == RELATIVE_STEP_SIBLING)
+		if((a_role == RELATIVE_STEP_SIBLING || a_role == RELATIVE_ANY) && (b_role == RELATIVE_STEP_SIBLING || b_role == RELATIVE_ANY))
+			return "step_sibling"
+		return null
+
 	if(a_role == RELATIVE_PARENT)
 		if(b_role == RELATIVE_CHILD || b_role == RELATIVE_ANY)
 			return "a_parent"
@@ -1469,7 +1488,7 @@
 	switch(relation)
 		if("spouse")
 			return familytree_polygamy_compatible(A, B)
-		if("sibling")
+		if("sibling", "step_sibling")
 			return CanBeSiblings(A.age, B.age)
 		if("a_parent")
 			return CanBeParentOf(A, B) && familytree_biological_parent_allowed(A, B)
@@ -1573,6 +1592,8 @@
 			if(!member_a.AddParent(phantom_parent))
 				return FALSE
 			return member_b.AddParent(phantom_parent)
+		if("step_sibling")
+			return member_a.AddStepSibling(member_b)
 		if("a_parent")
 			return member_b.AddParent(member_a)
 		if("b_parent")
@@ -1602,6 +1623,8 @@
 	switch(relation)
 		if("sibling")
 			return "created new house as sibling of [key_name(other)]"
+		if("step_sibling")
+			return "created new house as step-sibling of [key_name(other)]"
 		if("a_parent")
 			return for_a ? "created new house as parent of [key_name(B)]" : "joined new house as child of [key_name(A)]"
 		if("b_parent")

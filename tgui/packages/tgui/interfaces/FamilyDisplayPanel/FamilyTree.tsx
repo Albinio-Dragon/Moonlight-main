@@ -12,6 +12,7 @@ const PADDING = 48;
 const MIN_NODE_GAP = 12;
 const CONNECTOR_COLOR = '#6f7562';
 const SPOUSE_COLOR = '#b57d5d';
+const EX_COLOR = '#8a8490';
 
 const MIN_SCALE = 0.3;
 const MAX_SCALE = 2.5;
@@ -28,7 +29,7 @@ type LaidNode = {
 
 type LaidEdge =
   | {
-      type: 'spouse';
+      type: 'spouse' | 'ex';
       key: string;
       x1: number;
       y1: number;
@@ -36,7 +37,7 @@ type LaidEdge =
       y2: number;
     }
   | {
-      type: 'parent';
+      type: 'parent' | 'exParent';
       key: string;
       x1: number;
       y1: number;
@@ -74,6 +75,7 @@ function collectGenerationMin(
     min = collectGenerationMin(node.parentNodes || [], min);
     min = collectGenerationMin(node.spouses || [], min);
     min = collectGenerationMin(node.children || [], min);
+    // У карточек бывших нет поколения: они стоят в ряду своего бывшего супруга.
   }
   return min;
 }
@@ -113,8 +115,30 @@ function spouseSlotWidth(spouse: FamilyTreeNode): number {
   return Math.max(CARD_W, parentRowWidth(spouse.parentNodes || []));
 }
 
+// Бывшие самого человека стоят слева от него, бывшие его супругов - справа.
+function ownExes(node: FamilyTreeNode): FamilyTreeNode[] {
+  return node.exes || [];
+}
+
+function spouseExes(node: FamilyTreeNode): FamilyTreeNode[] {
+  return (node.spouses || []).flatMap((spouse) => spouse.exes || []);
+}
+
 function rowSlotWidths(node: FamilyTreeNode): number[] {
-  return [CARD_W, ...(node.spouses || []).map(spouseSlotWidth)];
+  return [
+    ...ownExes(node).map(() => CARD_W),
+    CARD_W,
+    ...(node.spouses || []).map(spouseSlotWidth),
+    ...spouseExes(node).map(() => CARD_W),
+  ];
+}
+
+// Дети идут в том же порядке, что и их вторые родители в ряду.
+function orderChildren(node: FamilyTreeNode): FamilyTreeNode[] {
+  const left = new Set(ownExes(node).map((ex) => ex.exKey));
+  const rank = (child: FamilyTreeNode) =>
+    child.otherParentKey ? (left.has(child.otherParentKey) ? 0 : 2) : 1;
+  return [...(node.children || [])].sort((a, b) => rank(a) - rank(b));
 }
 
 function placeSubtree(
@@ -130,14 +154,14 @@ function placeSubtree(
   minimumRow = 0,
 ): { width: number; selfCenterX: number; y: number } {
   const spouses = node.spouses || [];
-  const children = node.children || [];
+  const children = orderChildren(node);
   const row = generationRow(node, generationMin, depth, minimumRow);
   const y = row * ROW_H;
   const slotWidths = rowSlotWidths(node);
   const ownRow = selfRowWidth(node);
 
   let childrenWidth = 0;
-  const childTargets: ChildTarget[] = [];
+  const childTargets: (ChildTarget & { otherParentKey?: string })[] = [];
   let cursor = xStart;
   for (let i = 0; i < children.length; i++) {
     const child = children[i];
@@ -154,7 +178,7 @@ function placeSubtree(
       generationMin,
       row + 1,
     );
-    childTargets.push({ x: ccx, y: cy });
+    childTargets.push({ x: ccx, y: cy, otherParentKey: child.otherParentKey });
     cursor += cw + CARD_GAP_X;
   }
   if (children.length > 0) {
@@ -170,7 +194,10 @@ function placeSubtree(
     minDepthRef.v = row;
   }
 
-  const selfX = rowLeft + (slotWidths[0] - CARD_W) / 2;
+  const leftExes = ownExes(node);
+  const exAnchors = new Map<string, number>();
+  const selfSlot = leftExes.length;
+  const selfX = rowLeft + selfSlot * (CARD_W + CARD_GAP_X);
   const selfKey = `${pathKey}:self`;
   const selfAnchorX = selfX + CARD_W / 2;
   out.push({
@@ -182,11 +209,51 @@ function placeSubtree(
     anchorCY: y,
   });
 
+  // Пунктир бывшего брака идёт ниже линии действующего.
+  const pushEx = (
+    ex: FamilyTreeNode,
+    x: number,
+    ownerCX: number,
+    key: string,
+  ) => {
+    out.push({
+      key,
+      node: ex,
+      x,
+      y,
+      isSpouse: true,
+      anchorCX: x + CARD_W / 2,
+      anchorCY: y,
+    });
+    const exLeft = x + CARD_W / 2 < ownerCX;
+    edges.push({
+      type: 'ex',
+      key: `${key}:link`,
+      x1: exLeft ? x + CARD_W : ownerCX + CARD_W / 2,
+      y1: y + 56,
+      x2: exLeft ? ownerCX - CARD_W / 2 : x,
+      y2: y + 56,
+    });
+    if (ex.exKey) {
+      exAnchors.set(ex.exKey, x + CARD_W / 2);
+    }
+  };
+
+  leftExes.forEach((ex, i) => {
+    pushEx(
+      ex,
+      rowLeft + i * (CARD_W + CARD_GAP_X),
+      selfAnchorX,
+      `${selfKey}:ex${i}`,
+    );
+  });
+
   let lastSpouseRight = selfX + CARD_W;
-  let slotLeft = rowLeft + slotWidths[0] + CARD_GAP_X;
+  let slotLeft = selfX + CARD_W + CARD_GAP_X;
+  const spouseCenters: number[] = [];
   for (let i = 0; i < spouses.length; i++) {
     const spouse = spouses[i];
-    const slotWidth = slotWidths[i + 1];
+    const slotWidth = slotWidths[selfSlot + 1 + i];
     const sx = slotLeft + (slotWidth - CARD_W) / 2;
     const skey = `${pathKey}:sp${i}:${spouse.name}`;
     out.push({
@@ -207,6 +274,7 @@ function placeSubtree(
       y2: y + 40,
     });
     lastSpouseRight = sx + CARD_W;
+    spouseCenters.push(sx + CARD_W / 2);
 
     const parentNodes = spouse.parentNodes || [];
     if (parentNodes.length > 0) {
@@ -267,10 +335,59 @@ function placeSubtree(
     slotLeft += slotWidth + CARD_GAP_X;
   }
 
-  const selfCenterX = selfAnchorX;
-  const familyCenterX = selfX + ownRow / 2;
+  spouses.forEach((spouse, i) => {
+    (spouse.exes || []).forEach((ex, j) => {
+      pushEx(ex, slotLeft, spouseCenters[i], `${selfKey}:sp${i}ex${j}`);
+      slotLeft += CARD_W + CARD_GAP_X;
+    });
+  });
 
-  if (children.length > 0) {
+  const selfCenterX = selfAnchorX;
+  const familyCenterX = (selfX + lastSpouseRight) / 2;
+
+  // Дети от бывших: отдельная ветка от карточки нужного родителя.
+  let exGroup = 0;
+  for (const [exKey, exCX] of exAnchors) {
+    const group = childTargets.filter((child) => child.otherParentKey === exKey);
+    if (!group.length) {
+      continue;
+    }
+    exGroup += 1;
+    const busY = y + ROW_H - ROW_GAP_PAD / 2 - 10 * exGroup;
+    const xs = [exCX, ...group.map((child) => child.x)];
+    edges.push({
+      type: 'exParent',
+      key: `${selfKey}:extrunk${exGroup}`,
+      x1: exCX,
+      y1: y + 80,
+      x2: exCX,
+      y2: busY,
+    });
+    edges.push({
+      type: 'exParent',
+      key: `${selfKey}:exbus${exGroup}`,
+      x1: Math.min(...xs),
+      y1: busY,
+      x2: Math.max(...xs),
+      y2: busY,
+    });
+    group.forEach((child, i) => {
+      edges.push({
+        type: 'exParent',
+        key: `${selfKey}:exdrop${exGroup}-${i}`,
+        x1: child.x,
+        y1: busY,
+        x2: child.x,
+        y2: child.y,
+      });
+    });
+  }
+
+  const coupleChildren = childTargets.filter(
+    (child) => !child.otherParentKey || !exAnchors.has(child.otherParentKey),
+  );
+
+  if (coupleChildren.length > 0) {
     const parentBottomX = familyCenterX;
     const busY = y + ROW_H - ROW_GAP_PAD / 2;
 
@@ -283,7 +400,7 @@ function placeSubtree(
       y2: busY,
     });
 
-    const childCenters = childTargets.map((child) => child.x);
+    const childCenters = coupleChildren.map((child) => child.x);
     const leftBus = Math.min(parentBottomX, ...childCenters);
     const rightBus = Math.max(parentBottomX, ...childCenters);
     edges.push({
@@ -295,14 +412,14 @@ function placeSubtree(
       y2: busY,
     });
 
-    for (let i = 0; i < childTargets.length; i++) {
+    for (let i = 0; i < coupleChildren.length; i++) {
       edges.push({
         type: 'parent',
         key: `${selfKey}:cdrop${i}`,
-        x1: childTargets[i].x,
+        x1: coupleChildren[i].x,
         y1: busY,
-        x2: childTargets[i].x,
-        y2: childTargets[i].y,
+        x2: coupleChildren[i].x,
+        y2: coupleChildren[i].y,
       });
     }
   }
@@ -642,10 +759,20 @@ export const FamilyTree = ({ tree }: { tree: FamilyTreeNode[] }) => {
                   x2={edge.x2}
                   y2={edge.y2}
                   stroke={
-                    edge.type === 'spouse' ? SPOUSE_COLOR : CONNECTOR_COLOR
+                    edge.type === 'spouse'
+                      ? SPOUSE_COLOR
+                      : edge.type === 'parent'
+                        ? CONNECTOR_COLOR
+                        : EX_COLOR
                   }
-                  strokeWidth={edge.type === 'spouse' ? 2 : 2}
-                  strokeDasharray={edge.type === 'spouse' ? '5 3' : undefined}
+                  strokeWidth={2}
+                  strokeDasharray={
+                    edge.type === 'spouse'
+                      ? '5 3'
+                      : edge.type === 'ex'
+                        ? '2 5'
+                        : undefined
+                  }
                 />
               ))}
             </g>

@@ -787,7 +787,7 @@ world
 		var/list/icon_dimensions = get_icon_dimensions(curicon)
 		var/icon_width = icon_dimensions["width"]
 		var/icon_height = icon_dimensions["height"]
-		if(icon_width != 32 || icon_height != 32)
+		if(icon_width > 0 && icon_height > 0 && (icon_width != 32 || icon_height != 32))
 			flat.Scale(icon_width, icon_height)
 
 	if(!base_icon_dir)
@@ -1046,6 +1046,7 @@ GLOBAL_LIST_EMPTY(friendly_animal_types)
 					new_item = new item.visual_replacement(body)
 				else
 					new_item = new item.type(body)
+				new_item.icon = item.icon
 				new_item.icon_state = item.icon_state
 				new_item.flags_inv = item.flags_inv
 				new_item.body_parts_covered = item.body_parts_covered
