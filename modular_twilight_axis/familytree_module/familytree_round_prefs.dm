@@ -18,6 +18,12 @@
 	var/mother_species = ""
 	var/random_siblings = 0
 	var/random_children = 0
+	var/affair_mode = AFFAIR_NONE
+	var/affair_hidden = TRUE
+	var/ex_mode = EX_NONE
+	var/ex_npc_name = ""
+	var/ex_child_mode = EXCHILD_NONE
+	var/ex_child_name = ""
 
 /datum/familytree_prefs/proc/capture(datum/preferences/P, ckey_owner)
 	if(!P)
@@ -35,6 +41,12 @@
 	allow_low_status_marriage = P.allow_low_status_marriage
 	allow_cross_estate_marriage = P.allow_cross_estate_marriage
 	allow_relatives_in_family = P.allow_relatives_in_family
+	affair_mode = P.affair_mode
+	affair_hidden = P.affair_hidden
+	ex_mode = P.ex_mode
+	ex_npc_name = P.ex_npc_name
+	ex_child_mode = P.ex_child_mode
+	ex_child_name = P.ex_child_name
 	know_your_fate = P.know_your_fate
 	father_name = istext(P.familytree_father_name) ? P.familytree_father_name : ""
 	mother_name = istext(P.familytree_mother_name) ? P.familytree_mother_name : ""

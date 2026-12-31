@@ -9,6 +9,8 @@
 	var/cosmetic = FALSE
 	var/royal_lineage_placeholder = FALSE
 	var/royal_spouse_pending = FALSE
+	/// Монарх, при котором наследник другой расы записан дальней роднёй.
+	var/datum/family_member/royal_branch_monarch
 	var/tmp/recalculating_generation = FALSE
 	var/mutable_appearance/cloned_look
 
@@ -84,6 +86,20 @@
 			out += sm
 	return out
 
+/datum/family_member/proc/get_step_sibling_members() as /list
+	var/list/out = list()
+	if(!person)
+		return out
+	var/datum/family_node/node = SSfamilytree.get_family_node(person)
+	if(!node)
+		return out
+	for(var/datum/family_edge/edge as anything in node.get_edges_of_type("step_sibling"))
+		var/datum/family_node/other = edge.other_end(node)
+		var/datum/family_member/sm = other?.person?.family_member_datum
+		if(sm && !(sm in out))
+			out += sm
+	return out
+
 /datum/family_member/proc/get_former_spouse_members() as /list
 	var/list/out = list()
 	if(!person)
@@ -105,6 +121,10 @@
 	if(parent in current_parents)
 		return FALSE
 	if(current_parents.len >= 2)
+		return FALSE
+	// Бывший без дома записан только в графе и в списке выше не виден.
+	var/datum/family_node/own_node = person ? SSfamilytree.get_family_node(person) : null
+	if(own_node && length(own_node.get_parent_nodes()) + length(phantom_parent_members) >= 2)
 		return FALSE
 	if(IsAncestorOf(parent))
 		return FALSE
@@ -177,6 +197,13 @@
 
 	SSfamilytree.graph_on_sworn_sibling_added(person, sibling.person, family)
 	return TRUE
+
+/datum/family_member/proc/AddStepSibling(datum/family_member/sibling)
+	if(!sibling || sibling == src || !person || !sibling.person)
+		return FALSE
+	if(sibling in get_step_sibling_members())
+		return TRUE
+	return !!SSfamilytree.graph_on_step_sibling_added(person, sibling.person, family)
 
 /datum/family_member/proc/RemoveSpouse(datum/family_member/spouse, divorce = FALSE, skip_reciprocal = FALSE)
 	if(!spouse || !person || !spouse.person)
@@ -321,6 +348,31 @@
 		if("feminine")
 			return "sworn sister"
 	return "sworn sibling"
+
+/datum/family_member/proc/GetStepSiblingTerm()
+	switch(GetRelationshipStyle())
+		if("masculine")
+			return "step-brother"
+		if("feminine")
+			return "step-sister"
+	return "step-sibling"
+
+/// Сводные: назначены ролью или их родители состоят в браке друг с другом, а общих родителей нет.
+/datum/family_member/proc/GetStepSiblingRelation(datum/family_member/other)
+	if(!other || other == src)
+		return null
+	if(other in get_step_sibling_members())
+		return other.GetStepSiblingTerm()
+	var/list/my_parents = get_parent_members()
+	var/list/other_parents = other.get_parent_members()
+	for(var/datum/family_member/parent as anything in my_parents)
+		if(parent in other_parents)
+			return null
+	for(var/datum/family_member/parent as anything in my_parents)
+		for(var/datum/family_member/step_parent as anything in parent.get_spouse_members())
+			if(step_parent in other_parents)
+				return other.GetStepSiblingTerm()
+	return null
 
 /datum/family_member/proc/GetParentInLawTerm()
 	switch(GetRelationshipStyle())
@@ -539,6 +591,9 @@
 	if(other in get_spouse_members())
 		return other.GetSpouseTerm()
 
+	if(person && other.person && SSfamilytree.familytree_are_exes(person, other.person))
+		return familytree_ex_term(other.person)
+
 	var/sworn_sibling_rel = GetSwornSiblingRelation(other)
 	if(sworn_sibling_rel)
 		return sworn_sibling_rel
@@ -551,6 +606,10 @@
 		if(AreFullSiblings(other))
 			return other.GetSiblingTerm()
 		return GetHalfSiblingTerm(other)
+
+	var/step_sibling_rel = GetStepSiblingRelation(other)
+	if(step_sibling_rel)
+		return step_sibling_rel
 
 	var/grandparent_rel = GetGrandparentRelation(other)
 	if(grandparent_rel)

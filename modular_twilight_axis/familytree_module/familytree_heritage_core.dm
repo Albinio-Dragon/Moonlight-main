@@ -136,6 +136,7 @@
 		neighbors += current.get_child_members()
 		neighbors += current.get_spouse_members()
 		neighbors += current.get_sworn_sibling_members()
+		neighbors += current.get_step_sibling_members()
 
 		for(var/datum/family_member/neighbor as anything in neighbors)
 			if(!neighbor || seen[neighbor] || !(neighbor in members))
@@ -575,6 +576,7 @@
 		"parents" = parent_names,
 		"spouses" = list(),
 		"children" = list(),
+		"exes" = BuildFamilyTreeExNodes(root_member, checker_member, visited, spouse_seen),
 		"personRef" = node_ref,
 		"descriptor" = node_descriptor,
 	)
@@ -612,14 +614,76 @@
 				continue
 			var/list/child_node = BuildFamilyTree(child, checker_member, visited, depth + 1, TRUE, TRUE, spouse_seen)
 			if(child_node)
+				// Ребёнок от бывшего брака: линия должна идти к нужному родителю.
+				var/list/parent_keys = list()
+				for(var/datum/family_member/parent as anything in child.get_parent_members())
+					if(parent.person)
+						parent_keys += REF(parent.person)
+				var/datum/family_node/graph_node = child.person ? SSfamilytree.get_family_node(child.person) : null
+				if(graph_node)
+					for(var/datum/family_node/parent_node as anything in graph_node.get_parent_nodes())
+						if(parent_node.person)
+							parent_keys |= REF(parent_node.person)
+				for(var/list/ex_node as anything in node["exes"])
+					if(ex_node["exKey"] in parent_keys)
+						child_node["otherParentKey"] = ex_node["exKey"]
 				node["children"] += list(child_node)
 
 	var/list/node_spouses = node["spouses"]
 	var/list/node_children = node["children"]
-	if(root_member.phantom && !root_member.cosmetic && !node_spouses.len && !node_children.len)
+	var/list/node_exes = node["exes"]
+	if(root_member.phantom && !root_member.cosmetic && !node_spouses.len && !node_children.len && !node_exes.len)
 		return null
 
 	return node
+
+/// Карточки бывших супругов рядом с member. Бывший может быть из другого дома или вовсе без него.
+/datum/heritage/proc/BuildFamilyTreeExNodes(datum/family_member/member, datum/family_member/checker_member, list/visited, list/spouse_seen)
+	var/list/out = list()
+	if(!member?.person)
+		return out
+	var/mob/living/carbon/human/viewer = checker_member?.person
+	var/show = viewer ? viewer.familytree_shows_exes() : TRUE
+	for(var/mob/living/carbon/human/ex as anything in SSfamilytree.familytree_get_exes(member.person))
+		var/datum/family_member/ex_member = ex.family_member_datum
+		// Скрывая бывших, не прячем от смотрящего его самого и его родителя.
+		var/hidden = !show && !(ex_member && (ex_member == checker_member || (ex_member in checker_member?.get_parent_members())))
+		var/dummy = istype(ex, /mob/living/carbon/human/dummy)
+
+		// Бывший без своей семьи в этом доме отдельной веткой не нужен.
+		if(ex_member && ex_member.family == src && !ex_member.get_parent_members().len && !ex_member.get_spouse_members().len)
+			var/own_children = FALSE
+			var/list/member_children = member.get_child_members()
+			for(var/datum/family_member/child as anything in ex_member.get_child_members())
+				if(!(child in member_children))
+					own_children = TRUE
+			if(!own_children)
+				visited[ex_member] = TRUE
+				spouse_seen[ex_member] = TRUE
+		if(hidden)
+			continue
+
+		var/term = familytree_ex_term(ex)
+		var/list/details = list()
+		if(dummy)
+			details += "NPC"
+		if(ex.dna?.species?.name)
+			details += ex.dna.species.name
+		if(ex_member && ex_member == checker_member)
+			details += "You"
+		out += list(list(
+			"name" = ex.real_name,
+			"label" = uppertext(term),
+			"details" = details,
+			"accentColor" = GetRelationColor(term),
+			"isSelf" = (ex_member && ex_member == checker_member),
+			"cosmetic" = dummy,
+			"parents" = list(),
+			"personRef" = dummy ? null : REF(ex),
+			"exKey" = REF(ex),
+			"descriptor" = null,
+		))
+	return out
 
 /datum/heritage/proc/FamilyTreeHasUnvisitedDisplayContent(datum/family_member/member, list/visited, list/spouse_seen, include_self = TRUE, list/checking = null, depth = 0)
 	if(!member || depth > 24)
@@ -758,7 +822,21 @@
 			root_candidates += members[1]
 
 	root_candidates = SortFamilyTreeRoots(root_candidates)
+	// Одинокие бывшие идут последними, чтобы их нарисовали рядом с бывшим супругом.
+	var/list/former_only = list()
+	for(var/datum/family_member/root as anything in root_candidates)
+		if(root.person && !root.get_spouse_members().len && SSfamilytree.familytree_get_exes(root.person).len)
+			former_only += root
+	root_candidates -= former_only
+	root_candidates += former_only
 	root_candidates = PrioritizeFamilyTreeRootsForChecker(root_candidates, checker_member)
+	// NPC-бывший не должен перехватить общих детей у своей пары.
+	var/list/npc_exes = list()
+	for(var/datum/family_member/root as anything in root_candidates)
+		if(root.cosmetic && root.person && SSfamilytree.familytree_get_exes(root.person).len)
+			npc_exes += root
+	root_candidates -= npc_exes
+	root_candidates += npc_exes
 
 	for(var/datum/family_member/root as anything in root_candidates)
 		if(spouse_seen[root] && !FamilyTreeHasUnvisitedDisplayContent(root, visited, spouse_seen, FALSE))

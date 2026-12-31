@@ -19,6 +19,14 @@
 	var/familytree_mother_species = ""
 	var/familytree_random_siblings = 0
 	var/familytree_random_children = 0
+	var/royal_partner_choice = ROYAL_PARTNER_ASK
+	var/affair_mode = AFFAIR_NONE
+	var/affair_hidden = TRUE
+	var/ex_mode = EX_NONE
+	var/ex_npc_name = ""
+	var/ex_child_mode = EXCHILD_NONE
+	var/ex_child_name = ""
+	var/show_exes = TRUE
 
 /mob/living/carbon/human
 	var/family_UI = TRUE
@@ -115,6 +123,10 @@
 	if(!species_names.len)
 		species_names += "Humen"
 
+	// Гноллом не начинают раунд, но желаемой расой его указать можно.
+	if(GLOB.species_list["Gnoll"])
+		species_names |= "Gnoll"
+
 	return species_names
 
 /proc/familytree_module_get_selectable_species_types() as /list
@@ -163,6 +175,14 @@
 			"familytree_mother_species" = "familytree_mother_species",
 			"familytree_random_siblings" = "familytree_random_siblings",
 			"familytree_random_children" = "familytree_random_children",
+			"royal_partner_choice" = "royal_partner_choice",
+			"affair_mode" = "affair_mode",
+			"affair_hidden" = "affair_hidden",
+			"ex_mode" = "ex_mode",
+			"ex_npc_name" = "ex_npc_name",
+			"ex_child_mode" = "ex_child_mode",
+			"ex_child_name" = "ex_child_name",
+			"show_exes" = "show_exes",
 		)
 	return key_map
 
@@ -203,6 +223,14 @@
 	familytree_mother_species = initial(familytree_mother_species)
 	familytree_random_siblings = initial(familytree_random_siblings)
 	familytree_random_children = initial(familytree_random_children)
+	royal_partner_choice = initial(royal_partner_choice)
+	affair_mode = initial(affair_mode)
+	affair_hidden = initial(affair_hidden)
+	ex_mode = initial(ex_mode)
+	ex_npc_name = initial(ex_npc_name)
+	ex_child_mode = initial(ex_child_mode)
+	ex_child_name = initial(ex_child_name)
+	show_exes = initial(show_exes)
 
 /datum/preferences/proc/familytree_module_sanitize_character()
 	family = sanitize_integer(family, FAMILY_NONE, FAMILY_NEWLYWED, FAMILY_NONE)
@@ -247,13 +275,22 @@
 		setspouse = trim(copytext(setspouse, 1, 65))
 
 	polygamy_mode = sanitize_integer(polygamy_mode, POLYGAMY_DISABLED, POLYGAMY_ALLOW_BOTH, POLYGAMY_DISABLED)
-	desired_relative_role = sanitize_integer(desired_relative_role, RELATIVE_ANY, RELATIVE_SPOUSE, RELATIVE_ANY)
+	desired_relative_role = sanitize_integer(desired_relative_role, RELATIVE_ANY, RELATIVE_STEP_SIBLING, RELATIVE_ANY)
 	if(!familytree_pref_uses_relative_role(family))
 		desired_relative_role = RELATIVE_ANY
 	allow_low_status_marriage = sanitize_integer(allow_low_status_marriage, 0, 1, 0)
 	allow_cross_estate_marriage = sanitize_integer(allow_cross_estate_marriage, 0, 1, 0)
 	allow_relatives_in_family = sanitize_integer(allow_relatives_in_family, 0, 1, TRUE)
 	know_your_fate = sanitize_integer(know_your_fate, 0, 1, 0)
+	if(!(royal_partner_choice in list(ROYAL_PARTNER_ASK, "closed", "consort", "suitor", "harem")))
+		royal_partner_choice = ROYAL_PARTNER_ASK
+	affair_mode = sanitize_integer(affair_mode, AFFAIR_NONE, AFFAIR_SEEK | AFFAIR_WILLING, AFFAIR_NONE)
+	affair_hidden = sanitize_integer(affair_hidden, 0, 1, TRUE)
+	ex_mode = sanitize_integer(ex_mode, EX_NONE, EX_SEEK | EX_WILLING, EX_NONE)
+	ex_npc_name = istext(ex_npc_name) ? copytext(ex_npc_name, 1, 65) : ""
+	ex_child_mode = sanitize_integer(ex_child_mode, EXCHILD_NONE, EXCHILD_PARENT | EXCHILD_CHILD, EXCHILD_NONE)
+	ex_child_name = istext(ex_child_name) ? copytext(ex_child_name, 1, 65) : ""
+	show_exes = sanitize_integer(show_exes, 0, 1, TRUE)
 
 	if(!istext(familytree_father_name))
 		familytree_father_name = ""
@@ -471,6 +508,14 @@
 		"crossEstateMarriageLocked" = H && familytree_is_court_role(H),
 		"allowRelativesInFamily" = P.allow_relatives_in_family,
 		"knowYourFate" = P.know_your_fate,
+		"royalPartnerChoice" = P.royal_partner_choice,
+		"affairMode" = P.affair_mode,
+		"affairHidden" = P.affair_hidden,
+		"exMode" = P.ex_mode,
+		"exName" = istext(P.ex_npc_name) ? P.ex_npc_name : "",
+		"exChildMode" = P.ex_child_mode,
+		"exChildName" = istext(P.ex_child_name) ? P.ex_child_name : "",
+		"showExes" = P.show_exes,
 		"fatherName" = istext(P.familytree_father_name) ? P.familytree_father_name : "",
 		"motherName" = istext(P.familytree_mother_name) ? P.familytree_mother_name : "",
 		"fatherSpecies" = istext(P.familytree_father_species) ? P.familytree_father_species : "",
@@ -533,6 +578,14 @@
 			P.familytree_mother_species = istext(params["motherSpecies"]) ? params["motherSpecies"] : ""
 			P.familytree_random_siblings = text2num("[params["randomSiblings"]]")
 			P.familytree_random_children = text2num("[params["randomChildren"]]")
+			P.royal_partner_choice = istext(params["royalPartnerChoice"]) ? params["royalPartnerChoice"] : ROYAL_PARTNER_ASK
+			P.affair_mode = text2num("[params["affairMode"]]")
+			P.affair_hidden = text2num("[params["affairHidden"]]")
+			P.ex_mode = text2num("[params["exMode"]]")
+			P.ex_npc_name = istext(params["exName"]) ? params["exName"] : ""
+			P.ex_child_mode = text2num("[params["exChildMode"]]")
+			P.ex_child_name = istext(params["exChildName"]) ? params["exChildName"] : ""
+			P.show_exes = text2num("[params["showExes"]]")
 
 			P.familytree_module_sanitize_character()
 			P.familytree_module_save_character()

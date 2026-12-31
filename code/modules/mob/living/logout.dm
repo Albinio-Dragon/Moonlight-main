@@ -1,4 +1,5 @@
 /mob/living/Logout()
+	clear_z_look()
 	update_z(null)
 	UnregisterSignal(src, GLOB.sight_trait_signals)
 	..()

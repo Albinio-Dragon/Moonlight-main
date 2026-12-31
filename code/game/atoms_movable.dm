@@ -456,6 +456,46 @@
 	if(!nodirchange && !throwing)
 		setDir(direction_to_move)
 
+/**
+ * Настоящий шаг по диагонали для брошенных объектов, прыжков и снарядов.
+ * Move() по диагонали делает только один кардинальный шаг (так устроена ходьба),
+ * поэтому здесь делаются оба, через более свободную из двух соседних клеток.
+ * Если обе стороны - стены, проскочить между ними нельзя.
+ */
+/atom/movable/proc/step_true_diagonal(turf/destination)
+	var/turf/start = loc
+	if(!isturf(start) || !destination)
+		return FALSE
+	var/direction = get_dir(start, destination)
+	var/first_dir = direction & (NORTH|SOUTH)
+	var/second_dir = direction & (EAST|WEST)
+	if(diagonal_side_penalty(get_step(start, second_dir)) < diagonal_side_penalty(get_step(start, first_dir)))
+		first_dir = second_dir
+		second_dir = direction & (NORTH|SOUTH)
+	var/turf/side = get_step(start, first_dir)
+	var/datum/thrownthing/current_throw = throwing
+	step(src, first_dir)
+	// врезались, удалились или бросок закончился на полпути
+	if(QDELETED(src) || loc != side || (current_throw && throwing != current_throw))
+		return FALSE
+	var/turf/end = get_step(src, second_dir)
+	step(src, second_dir)
+	return loc == end
+
+/// Чем выше число, тем хуже клетка для обхода угла по диагонали
+/atom/movable/proc/diagonal_side_penalty(turf/side)
+	if(!side || side.density)
+		return 4
+	. = 0
+	for(var/obj/structure/blocker in side)
+		if(blocker.density && !(blocker.flags_1 & ON_BORDER_1))
+			. = 2
+			break
+	for(var/mob/living/bystander in side)
+		if(bystander != src && bystander.density)
+			. += 1
+			break
+
 //Called after a successful Move(). By this point, we've already moved
 /atom/movable/proc/Moved(atom/OldLoc, Dir, Forced = FALSE)
 	SEND_SIGNAL(src, COMSIG_MOVABLE_MOVED, OldLoc, Dir, Forced)
@@ -711,18 +751,15 @@
 		if(TT.target_turf.z > curloc.z)
 			var/turf/above = get_step_multiz(curloc, UP)
 			if(istype(above, /turf/open/transparent/openspace))
+				if(isitem(src) && thrower)
+					TT.zcross_rise(above, spin)
+					return
 				forceMove(above)
-	if(spin && isitem(src))
-		var/obj/item/thrown_item = src
-		if(thrown_item.tumbles_when_thrown)
-			TT.start_item_spin()
-
-	SEND_SIGNAL(src, COMSIG_MOVABLE_POST_THROW, TT, spin)
-	SSthrowing.processing[src] = TT
-	if (SSthrowing.state == SS_PAUSED && length(SSthrowing.currentrun))
-		SSthrowing.currentrun[src] = TT
-	if(!TT.item_spinning)
-		TT.tick()
+		else if(TT.target_turf.z < curloc.z && isitem(src) && thrower)
+			var/turf/hole = locate(TT.target_turf.x, TT.target_turf.y, curloc.z)
+			if(istype(hole, /turf/open/transparent/openspace))
+				TT.target_turf = hole
+	TT.launch(spin)
 
 /atom/movable/proc/handle_buckled_mob_movement(newloc, direct, glide_size_override)
 	if(!has_buckled_mobs())

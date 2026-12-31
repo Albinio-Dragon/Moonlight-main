@@ -126,13 +126,18 @@
 			animate(transform = prev_transform, time = 0)
 
 		is_jumping = TRUE // Mark as jumping to differentiate from being thrown
+		var/turf/jump_origin = get_turf(src)
 		throw_at(landing_target, jrange, 1, src, spin = FALSE)
 		while(!QDELETED(src) && throwing)
 			sleep(1)
 		if(QDELETED(src))
 			return
 		if(jextra)
-			throw_at(get_step(src, dir), 1, 1, src, spin = FALSE)
+			// при прыжке ровно по диагонали инерция тоже диагональная
+			var/momentum_dir = dir
+			if(abs(landing_target.x - jump_origin.x) == abs(landing_target.y - jump_origin.y))
+				momentum_dir = get_dir(jump_origin, landing_target) & (NORTH|SOUTH|EAST|WEST)
+			throw_at(get_step(src, momentum_dir), 1, 1, src, spin = FALSE)
 			while(!QDELETED(src) && throwing)
 				sleep(1)
 			if(QDELETED(src))

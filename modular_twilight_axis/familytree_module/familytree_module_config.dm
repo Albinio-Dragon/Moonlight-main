@@ -100,6 +100,22 @@
 #define RELATIVE_CHILD 3
 #define RELATIVE_UNCLE_AUNT 4
 #define RELATIVE_SPOUSE 5
+#define RELATIVE_STEP_SIBLING 6
+
+// Кого правитель берёт ко двору
+#define ROYAL_PARTNER_ASK "ask"
+// Настройка тайных связей (битовые флаги)
+// Бывшие супруги (битовые флаги)
+#define EX_NONE 0
+#define EX_SEEK (1<<0)
+#define EX_WILLING (1<<1)
+// Дети от бывшего брака (битовые флаги)
+#define EXCHILD_NONE 0
+#define EXCHILD_PARENT (1<<0)
+#define EXCHILD_CHILD (1<<1)
+#define AFFAIR_NONE 0
+#define AFFAIR_SEEK (1<<0)
+#define AFFAIR_WILLING (1<<1)
 
 // --- Reject-reason bitmasks for subsystem matching diagnostics ---
 // Read by familytree_debug.dm and log output; not used for control flow.
@@ -149,6 +165,8 @@
 #include "familytree_subsystem_core.dm"
 #include "familytree_round_prefs.dm"
 #include "familytree_royal_harem.dm"
+#include "familytree_affairs.dm"
+#include "familytree_exes.dm"
 #include "familytree_subsystem_helpers.dm"
 #include "familytree_subsystem_matching.dm"
 #include "familytree_subsystem_royal.dm"

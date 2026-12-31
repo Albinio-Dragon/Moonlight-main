@@ -6,6 +6,17 @@
 	verbage = "fixes"
 	craftdiff = 0
 
+/datum/crafting_recipe/roguetown/survival/twilight_barker_light_remove
+	name = "remove lamptern from barker"
+	reqs = list(/obj/item/gun/ballistic/twilight_firearm/barker/barker_light = 1)
+	result = list(
+		/obj/item/gun/ballistic/twilight_firearm/barker = 1,
+		/obj/item/flashlight/flare/torch/lantern = 1
+	)
+	verbage_simple = "remove"
+	verbage = "removes"
+	craftdiff = 0
+
 /datum/crafting_recipe/roguetown/survival/paper_cartridge
 	name = "paper cartridge"
 	reqs = list(/obj/item/ammo_casing/caseless/rogue/twilight_lead = 1, /obj/item/paper = 1)

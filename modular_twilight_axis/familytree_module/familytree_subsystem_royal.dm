@@ -196,39 +196,98 @@
 	if(!P)
 		return FALSE
 
-	var/datum/job/royal_partner_owner_job = get_familytree_job(duke)
-	if(istype(royal_partner_owner_job, /datum/job/roguetown/sultan))
-		return refresh_sultan_harem_jobs(duke, P)
-
 	if(current_royal_partner_owner == duke && current_royal_partner_snapshot.len)
 		return TRUE
 
 	if(current_royal_partner_owner && current_royal_partner_owner != duke)
-		return FALSE
+		if(familytree_royal_partner_owner_valid(current_royal_partner_owner))
+			return FALSE
+		reset_royal_partner_jobs()
 
 	load_familytree_runtime_preferences(duke, P)
 
-	var/mode = get_royal_partner_mode_from_preferences(P)
-	var/list/consort_baseline = royal_partner_job_baselines["consort"]
-	var/list/suitor_baseline = royal_partner_job_baselines["suitor"]
-	if(!consort_baseline || !suitor_baseline)
+	if(P.royal_partner_choice != ROYAL_PARTNER_ASK)
+		return apply_royal_partner_mode(duke, P, P.royal_partner_choice)
+
+	// Пока правитель думает, все места закрыты.
+	if(!apply_royal_partner_mode(duke, P, "closed"))
+		return FALSE
+	INVOKE_ASYNC(src, PROC_REF(do_ask_royal_partner_choice), duke)
+	return TRUE
+
+/// Прежний владелец мест больше не правит: выбывший или свергнутый не должен блокировать преемника.
+/datum/controller/subsystem/familytree/proc/familytree_royal_partner_owner_valid(mob/living/carbon/human/owner)
+	if(!owner || QDELETED(owner) || owner.stat == DEAD)
+		return FALSE
+	return is_royal_monarch_job(get_familytree_job(owner))
+
+/datum/controller/subsystem/familytree/proc/do_ask_royal_partner_choice(mob/living/carbon/human/monarch)
+	if(!monarch?.client)
+		return
+	var/result = tgui_alert(monarch, "Кто разделит с вами власть и ложе?\n\nКонсорт - одно место, женихи и невесты - два, гарем - три. Кандидаты ограничены вашими семейными предпочтениями.", "Спутники правителя", list("Никого", "Консорт", "Женихи", "Гарем"), 2 MINUTES)
+
+	if(!monarch || QDELETED(monarch) || current_royal_partner_owner != monarch)
+		return
+	var/datum/preferences/P = monarch.client?.prefs
+	if(!P)
+		// Правитель отключился, не ответив: забываем владельца и спрашиваем позже.
+		current_royal_partner_owner = null
+		current_royal_partner_snapshot = list()
+		addtimer(CALLBACK(monarch, TYPE_PROC_REF(/mob, royal_partner_choice)), 1 MINUTES)
+		return
+	load_familytree_runtime_preferences(monarch, P)
+
+	var/mode
+	switch(result)
+		if("Никого")
+			mode = "closed"
+		if("Консорт")
+			mode = "consort"
+		if("Женихи")
+			mode = "suitor"
+		if("Гарем")
+			mode = "harem"
+		else
+			// Без ответа: у султана двор остаётся закрытым, у прочих решают семейные настройки.
+			if(istype(get_familytree_job(monarch), /datum/job/roguetown/sultan))
+				mode = "closed"
+			else
+				mode = get_royal_partner_mode_from_preferences(P)
+	apply_royal_partner_mode(monarch, P, mode)
+
+/datum/controller/subsystem/familytree/proc/apply_royal_partner_mode(mob/living/carbon/human/monarch, datum/preferences/P, mode)
+	if(!monarch || !P || !ensure_royal_partner_job_baselines())
 		return FALSE
 
-	var/list/consort_allowed_races = get_royal_partner_allowed_races(duke, P)
-	var/list/consort_allowed_sexes = get_royal_partner_allowed_sexes(duke, P, consort_baseline["allowed_sexes"])
-	var/list/suitor_allowed_races = get_royal_partner_allowed_races(duke, P)
-	var/list/suitor_allowed_sexes = get_royal_partner_allowed_sexes(duke, P, suitor_baseline["allowed_sexes"])
-
+	var/open_slots = 0
 	switch(mode)
 		if("consort")
-			apply_royal_partner_job_state("consort", TRUE, 1, consort_allowed_races, consort_allowed_sexes)
-			apply_royal_partner_job_state("suitor", FALSE)
+			open_slots = 1
 		if("suitor")
-			apply_royal_partner_job_state("consort", FALSE)
-			apply_royal_partner_job_state("suitor", TRUE, 2, suitor_allowed_races, suitor_allowed_sexes)
+			open_slots = 2
+		if("harem")
+			open_slots = 3
 		else
-			apply_royal_partner_job_state("consort", FALSE)
-			apply_royal_partner_job_state("suitor", FALSE)
+			mode = "closed"
+
+	var/list/baseline = royal_partner_job_baselines[mode]
+	if(mode != "closed" && !baseline)
+		ftlog("ROYAL PARTNERS: job baseline missing for [mode]", FTLOG_WARN)
+		mode = "closed"
+
+	for(var/job_key in list("consort", "suitor", "harem"))
+		if(job_key != mode)
+			apply_royal_partner_job_state(job_key, FALSE)
+
+	if(mode != "closed")
+		var/list/allowed_races = get_royal_partner_allowed_races(monarch, P)
+		var/list/allowed_sexes = get_royal_partner_allowed_sexes(monarch, P, baseline["allowed_sexes"])
+		apply_royal_partner_job_state(mode, TRUE, open_slots, allowed_races, allowed_sexes)
+
+	if(mode == "harem")
+		if(monarch.client?.prefs)
+			monarch.client.prefs.polygamy_mode |= POLYGAMY_ALLOW_MULTIPLE
+		monarch.polygamy_mode |= POLYGAMY_ALLOW_MULTIPLE
 
 	var/effective_gender_pref = P.gender_choice_pref
 	var/effective_species_mode = P.species_preference_mode
@@ -238,19 +297,23 @@
 		effective_species_mode = "SAME_TYPE"
 		effective_anatomy = 0
 
-	current_royal_partner_owner = duke
+	current_royal_partner_owner = monarch
 	current_royal_partner_mode = mode
 	current_royal_partner_snapshot = list(
-		"family" = duke.familytree_pref,
-		"duke_gender" = duke.gender,
-		"duke_pronouns" = duke.pronouns,
-		"duke_species_type" = duke.dna?.species?.type,
+		"family" = monarch.familytree_pref,
+		"duke_gender" = monarch.gender,
+		"duke_pronouns" = monarch.pronouns,
+		"duke_species_type" = monarch.dna?.species?.type,
 		"gender_choice_pref" = effective_gender_pref,
 		"species_preference_mode" = effective_species_mode,
-		"preferred_species_types" = islist(duke.preferred_species_types) ? duke.preferred_species_types.Copy() : list(),
+		"preferred_species_types" = islist(monarch.preferred_species_types) ? monarch.preferred_species_types.Copy() : list(),
 		"preferred_species_anatomy" = effective_anatomy,
-		"setspouse" = duke.setspouse,
+		// Имя избранника сужает только место консорта.
+		"setspouse" = mode == "consort" ? monarch.setspouse : "",
 	)
+	ftlog("ROYAL PARTNERS: [monarch.real_name] mode=[mode] slots=[open_slots]")
+	if(mode != "closed")
+		to_chat(monarch, span_notice("Двор открыт: [mode == "consort" ? "консорт" : mode == "suitor" ? "женихи и невесты" : "гарем"], мест: [open_slots]."))
 	return TRUE
 
 /datum/controller/subsystem/familytree/proc/get_royal_partner_job_key(role_or_job)
@@ -345,27 +408,31 @@
 	return familytree_names_match(P.real_name, required_name)
 
 /datum/controller/subsystem/familytree/proc/royal_partner_candidate_allowed(client/C, role_or_job)
+	return isnull(royal_partner_reject_reason(C, role_or_job))
+
+/// null - кандидат подходит, иначе причина отказа для игрока.
+/datum/controller/subsystem/familytree/proc/royal_partner_reject_reason(client/C, role_or_job)
 	if(!C?.prefs || !current_royal_partner_owner || !current_royal_partner_snapshot.len)
-		return FALSE
+		return "правитель ещё не открыл это место"
 
 	var/job_key = get_royal_partner_job_key(role_or_job)
 	if(!job_key || current_royal_partner_mode != job_key)
-		return FALSE
+		return "правитель не открыл это место"
 
 	var/datum/preferences/P = C.prefs
 	var/datum/job/job = resolve_job_datum(role_or_job)
 	if(job?.title)
 		P = C.prefs.get_job_prefs(job.title)
 	if(!royal_partner_species_match(P))
-		return FALSE
+		return "раса персонажа не подходит под предпочтения правителя"
 	if(!royal_partner_gender_match(P))
-		return FALSE
+		return "пол персонажа не подходит под предпочтения правителя"
 	if(!royal_partner_anatomy_match(P))
-		return FALSE
+		return "анатомия персонажа не подходит под предпочтения правителя"
 	if(job_key == "consort" && !royal_partner_name_match(P))
-		return FALSE
+		return "правитель ждёт на это место определённого персонажа"
 
-	return TRUE
+	return null
 
 /datum/controller/subsystem/familytree/proc/run_royal_hand_assignment_offer(mob/living/carbon/human/H)
 	if(round_disabled)
@@ -493,9 +560,9 @@
 	monarch.generation = placeholder.generation
 	for(var/datum/family_member/parent as anything in placeholder.get_parent_members())
 		familytree_add_royal_parent(monarch, parent)
-	for(var/datum/family_member/child as anything in placeholder.get_child_members())
+	var/list/waiting_children = placeholder.get_child_members()
+	for(var/datum/family_member/child as anything in waiting_children)
 		child.RemoveParent(placeholder)
-		familytree_add_royal_parent(child, monarch)
 	var/mob/living/carbon/human/old_person = placeholder.person
 	ruling_family.founder = monarch
 	ruling_family.house_leader = monarch
@@ -504,6 +571,17 @@
 	qdel(placeholder)
 	if(old_person)
 		qdel(old_person)
+	// Предки строились по расе первого прибывшего - приводим их к расе монарха.
+	familytree_retype_royal_ancestors(monarch, ruling_family.dominant_species)
+	for(var/datum/family_member/child as anything in waiting_children)
+		if(!child.person)
+			continue
+		// Приёмность ставилась относительно временного предка.
+		child.adoption_status = FALSE
+		if(is_royal_progeny_job(get_familytree_job(child.person)) && !familytree_royal_child_fits(monarch, child))
+			familytree_add_royal_distant_kin(monarch, child)
+		else
+			familytree_add_royal_parent(child, monarch)
 	ta_apply_pending_royal_ancestor()
 	return TRUE
 
@@ -550,7 +628,10 @@
 			member.royal_spouse_pending = TRUE
 	else if(status == FAMILY_PROGENY)
 		var/datum/family_member/parent = GetCurrentMonarch() || ruling_family.founder
-		if(!familytree_add_royal_parent(member, parent))
+		if(!parent.royal_lineage_placeholder && !familytree_royal_child_fits(parent, member))
+			if(!familytree_add_royal_distant_kin(parent, member))
+				return FALSE
+		else if(!familytree_add_royal_parent(member, parent))
 			return FALSE
 	else if(status == FAMILY_OMMER)
 		CreateBranchFamily(member)
@@ -565,6 +646,12 @@
 	for(var/datum/family_member/child as anything in ruling_family.members)
 		if(!child.person || !is_royal_progeny_job(get_familytree_job(child.person)))
 			continue
+		// Консорт мог прибыть позже ребёнка и объяснить его расу.
+		if(child.royal_branch_monarch == monarch && familytree_royal_child_fits(monarch, child))
+			for(var/datum/family_member/branch_parent as anything in child.get_parent_members())
+				child.RemoveParent(branch_parent)
+			child.royal_branch_monarch = null
+			familytree_add_royal_parent(child, monarch)
 		var/list/parents = child.get_parent_members()
 		if(!(monarch in parents) || parents.len >= 2)
 			continue
@@ -572,13 +659,22 @@
 			if(!spouse.person || !is_royal_consort_job(get_familytree_job(spouse.person)))
 				continue
 			if(familytree_add_royal_parent(child, spouse))
+				// Монарх в одиночку мог не объяснить расу ребёнка, а пара объясняет.
+				if(child.adoption_status && familytree_biological_parent_pair_allowed(monarch.person, spouse.person, child.person, ruling_family))
+					child.adoption_status = FALSE
+					graph_sync_adoption_status(child.person, FALSE)
 				break
 
 /datum/controller/subsystem/familytree/proc/GetCurrentMonarch()
+	var/datum/family_member/fallback
 	for(var/datum/family_member/member as anything in ruling_family?.members)
 		if(member?.person && !QDELETED(member.person) && !member.royal_lineage_placeholder && is_royal_monarch_job(get_familytree_job(member.person)))
-			return member
-	return null
+			// Преемник важнее павшего предшественника.
+			if(member.person == current_royal_partner_owner && member.person.stat != DEAD)
+				return member
+			if(!fallback || fallback.person.stat == DEAD)
+				fallback = member
+	return fallback
 
 /datum/controller/subsystem/familytree/proc/CreateBranchFamily(datum/family_member/hand_member)
 	var/datum/family_member/monarch = GetCurrentMonarch()
@@ -755,6 +851,12 @@
 		return null
 	return phantom
 
+/// Имя для NPC-родни. Генератор расы гноллов на всех отвечает "VEREWOLF".
+/datum/controller/subsystem/familytree/proc/familytree_npc_name(datum/species/species, gender)
+	if(istype(species, /datum/species/gnoll))
+		return pick("Snarl", "Ripjaw", "Cackle", "Mange", "Gristle", "Redmaw", "Scab", "Howler", "Bonegnaw", "Yip", "Ragfang", "Gnash", "Sootpelt", "Splinterclaw", "Carrion", "Hackle", "Blackgum", "Skulk", "Marrow", "Burr")
+	return species?.random_name(gender, TRUE) || "Unknown"
+
 /datum/controller/subsystem/familytree/proc/GenerateRandomSiblings(datum/heritage/house, datum/family_member/founder_member, count)
 	if(!house || !founder_member?.person || count <= 0)
 		return
@@ -773,7 +875,7 @@
 
 	for(var/i in 1 to count)
 		var/sibling_gender = prob(50) ? MALE : FEMALE
-		var/sibling_name = founder_species.random_name(sibling_gender, TRUE) || "Unknown"
+		var/sibling_name = familytree_npc_name(founder_species, sibling_gender)
 
 		var/mob/living/carbon/human/dummy/sibling = new()
 		sibling.gender = sibling_gender
@@ -804,7 +906,7 @@
 
 	for(var/i in 1 to count)
 		var/child_gender = prob(50) ? MALE : FEMALE
-		var/child_name = founder_species.random_name(child_gender, TRUE) || "Unknown"
+		var/child_name = familytree_npc_name(founder_species, child_gender)
 
 		var/mob/living/carbon/human/dummy/child = new()
 		child.gender = child_gender
@@ -972,3 +1074,104 @@
 	if(!familytree_royal_spouse_search_allowed(royal) && royal.familytree_royal_spouse_timerid)
 		deltimer(royal.familytree_royal_spouse_timerid)
 		royal.familytree_royal_spouse_timerid = null
+
+/// Мог ли такой ребёнок родиться у монарха: та же раса или подходящий к ней брак.
+/datum/controller/subsystem/familytree/proc/familytree_royal_child_fits(datum/family_member/monarch, datum/family_member/child)
+	if(!monarch?.person || !child?.person)
+		return FALSE
+	if(child.person.dna?.species?.type == monarch.person.dna?.species?.type)
+		return TRUE
+	for(var/datum/family_member/spouse as anything in monarch.get_spouse_members())
+		if(spouse.person && ruling_family.SpeciesCalculation(child.person, monarch.person, spouse.person))
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/familytree/proc/familytree_create_royal_npc(species_type, gender, age, generation)
+	var/mob/living/carbon/human/dummy/npc = new()
+	npc.age = age
+	npc.gender = gender
+	npc.real_name = GenerateRoyalName(gender, generation)
+	set_species_type(npc, species_type)
+	var/datum/family_member/member = ruling_family.CreateCosmeticFamilyMember(npc)
+	if(!member)
+		qdel(npc)
+		return null
+	member.generation = generation
+	return member
+
+/// Боковая ветвь: брат или сестра предка монарха вступает в брак с представителем другой расы,
+/// а наследник оказывается их правнуком - то есть дальней роднёй правящей линии.
+/datum/controller/subsystem/familytree/proc/familytree_get_royal_branch(datum/family_member/monarch, species_type)
+	var/datum/family_member/branch = familytree_royal_branches[species_type]
+	if(branch && !QDELETED(branch) && (branch in ruling_family.members))
+		return branch
+
+	// Четыре поколения вверх: ближе родство перестало бы считаться дальним.
+	// У преемника своих предков может не быть - тогда ветвь растёт из родословной основателя.
+	var/list/own_parents = monarch.get_parent_members()
+	var/datum/family_member/ancestor = own_parents.len ? monarch : ruling_family.founder
+	for(var/i in 1 to 4)
+		var/list/parents = ancestor.get_parent_members()
+		if(!parents.len)
+			break
+		ancestor = parents[1]
+	var/list/co_parents = ancestor.get_spouse_members()
+	var/royal_species = monarch.person.dna?.species?.type
+
+	var/datum/family_member/sibling = familytree_create_royal_npc(royal_species, pick(MALE, FEMALE), AGE_OLD, ancestor.generation + 1)
+	if(!sibling)
+		return null
+	sibling.AddParent(ancestor)
+	if(co_parents.len)
+		sibling.AddParent(co_parents[1])
+
+	var/datum/family_member/outsider = familytree_create_royal_npc(species_type, sibling.person.gender == MALE ? FEMALE : MALE, AGE_OLD, sibling.generation)
+	if(!outsider)
+		return null
+	sibling.AddSpouse(outsider)
+
+	var/datum/family_member/mixed = familytree_create_royal_npc(species_type, pick(MALE, FEMALE), AGE_OLD, sibling.generation + 1)
+	if(!mixed)
+		return null
+	mixed.AddParent(sibling)
+	mixed.AddParent(outsider)
+
+	branch = familytree_create_royal_npc(species_type, pick(MALE, FEMALE), AGE_MIDDLEAGED, mixed.generation + 1)
+	if(!branch)
+		return null
+	branch.AddParent(mixed)
+	familytree_royal_branches[species_type] = branch
+	return branch
+
+/datum/controller/subsystem/familytree/proc/familytree_add_royal_distant_kin(datum/family_member/monarch, datum/family_member/child)
+	var/datum/family_member/branch = familytree_get_royal_branch(monarch, child.person.dna?.species?.type)
+	if(!branch || !child.AddParent(branch))
+		return FALSE
+	child.royal_branch_monarch = monarch
+	child.generation = branch.generation + 1
+	to_chat(child.person, span_notice("Вы - дальняя родня правящего дома: ваша кровь идёт от смешанного брака в боковой ветви."))
+	ftlog("ROYAL DISTANT KIN: [child.person.real_name]")
+	return TRUE
+
+/datum/controller/subsystem/familytree/proc/familytree_retype_royal_ancestors(datum/family_member/monarch, species_type)
+	var/list/queue = monarch.get_parent_members()
+	var/list/done = list()
+	while(queue.len)
+		var/datum/family_member/current = queue[queue.len]
+		queue.len--
+		if(!current || done[current])
+			continue
+		done[current] = TRUE
+		// Вся колода предков и их потомство, кроме живых игроков.
+		if(istype(current.person, /mob/living/carbon/human/dummy))
+			set_species_type(current.person, species_type)
+			current.cloned_look = current.person.appearance
+		queue += current.get_parent_members()
+		queue += current.get_spouse_members()
+		for(var/datum/family_member/offspring as anything in current.get_child_members())
+			if(istype(offspring.person, /mob/living/carbon/human/dummy))
+				queue += offspring
+
+/datum/controller/subsystem/familytree
+	/// Раса -> нижний NPC боковой ветви, под которого записываются наследники этой расы.
+	var/list/familytree_royal_branches = list()

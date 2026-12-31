@@ -1,0 +1,143 @@
+diff --git a/modular_twilight_axis/familytree_module/familytree_affairs.dm b/modular_twilight_axis/familytree_module/familytree_affairs.dm
+index 6a1b936bb4..d788613f76 100644
+--- a/modular_twilight_axis/familytree_module/familytree_affairs.dm
++++ b/modular_twilight_axis/familytree_module/familytree_affairs.dm
+@@ -76,7 +76,8 @@
+ 		return FALSE
+ 	if(familytree_affair_busy[H.ckey] || familytree_affair_cooldowns[H.ckey] > world.time)
+ 		return FALSE
+-	return !H.familytree_opted_out && !is_isolated(H)
++	// Не выбравшего подкласс гнолла нельзя сводить по прежней расе.
++	return !H.familytree_opted_out && is_familytree_player_busy(H) != "species pending"
+ 
+ /datum/controller/subsystem/familytree/proc/familytree_affair_preferences_match(datum/familytree_prefs/seeker_prefs, mob/living/carbon/human/seeker, mob/living/carbon/human/other)
+ 	if(!pronoun_preference_matches(seeker_prefs.gender_choice_pref || ANY_GENDER, seeker.pronouns == other.pronouns))
+@@ -100,6 +101,9 @@
+ /datum/controller/subsystem/familytree/proc/familytree_affair_pair_allowed(mob/living/carbon/human/seeker, mob/living/carbon/human/candidate)
+ 	if(seeker == candidate || seeker.ckey == candidate.ckey)
+ 		return FALSE
++	// Гноллы и гоблины-антагонисты сходятся только внутри своей группы.
++	if(is_isolated(seeker) != is_isolated(candidate))
++		return FALSE
+ 	if(familytree_affair_refusals[familytree_affair_refusal_key(seeker, candidate)])
+ 		return FALSE
+ 	if(candidate in familytree_current_spouses(seeker))
+diff --git a/modular_twilight_axis/familytree_module/familytree_exes.dm b/modular_twilight_axis/familytree_module/familytree_exes.dm
+index e04fba19a2..25e16cfe66 100644
+--- a/modular_twilight_axis/familytree_module/familytree_exes.dm
++++ b/modular_twilight_axis/familytree_module/familytree_exes.dm
+@@ -50,6 +50,8 @@
+ /datum/controller/subsystem/familytree/proc/familytree_ex_allowed(mob/living/carbon/human/seeker, mob/living/carbon/human/candidate)
+ 	if(seeker == candidate || seeker.ckey == candidate.ckey)
+ 		return FALSE
++	if(is_isolated(seeker) != is_isolated(candidate))
++		return FALSE
+ 	if(familytree_affair_refusals["ex|[familytree_affair_refusal_key(seeker, candidate)]"])
+ 		return FALSE
+ 	if((candidate in familytree_current_spouses(seeker)) || familytree_pair_blocked(seeker, candidate))
+diff --git a/modular_twilight_axis/familytree_module/familytree_lifecycle.dm b/modular_twilight_axis/familytree_module/familytree_lifecycle.dm
+index dbf4ef8d7d..c523a88bb4 100644
+--- a/modular_twilight_axis/familytree_module/familytree_lifecycle.dm
++++ b/modular_twilight_axis/familytree_module/familytree_lifecycle.dm
+@@ -655,6 +655,14 @@
+ 
+ 	var/busy_reason_a = person_a?.client ? is_familytree_player_busy(person_a) : null
+ 	var/busy_reason_b = person_b?.client ? is_familytree_player_busy(person_b) : null
++	// Пару подобрали по прежней расе: ждать нечего, ищем заново.
++	if(busy_reason_a == "species pending" || busy_reason_b == "species pending")
++		person_a.familytree_confirmation_pending = FALSE
++		person_b.familytree_confirmation_pending = FALSE
++		ftlog("MUTUAL SKIP: species pending type=[confirm_type] a=[person_a.real_name] b=[person_b.real_name]")
++		try_queue_assignment(person_a)
++		try_queue_assignment(person_b)
++		return
+ 	if(busy_reason_a || busy_reason_b)
+ 		if(person_a.client)
+ 			person_a.familytree_confirmation_pending = TRUE
+diff --git a/modular_twilight_axis/familytree_module/familytree_prefs_ui.dm b/modular_twilight_axis/familytree_module/familytree_prefs_ui.dm
+index 9b25e94193..8f89a789e8 100644
+--- a/modular_twilight_axis/familytree_module/familytree_prefs_ui.dm
++++ b/modular_twilight_axis/familytree_module/familytree_prefs_ui.dm
+@@ -123,6 +123,10 @@
+ 	if(!species_names.len)
+ 		species_names += "Humen"
+ 
++	// Гноллом не начинают раунд, но желаемой расой его указать можно.
++	if(GLOB.species_list["Gnoll"])
++		species_names |= "Gnoll"
++
+ 	return species_names
+ 
+ /proc/familytree_module_get_selectable_species_types() as /list
+diff --git a/modular_twilight_axis/familytree_module/familytree_subsystem_core.dm b/modular_twilight_axis/familytree_module/familytree_subsystem_core.dm
+index 57a051b5cd..9815dd9b0c 100644
+--- a/modular_twilight_axis/familytree_module/familytree_subsystem_core.dm
++++ b/modular_twilight_axis/familytree_module/familytree_subsystem_core.dm
+@@ -142,6 +142,8 @@ SUBSYSTEM_DEF(familytree)
+ 
+ /datum/controller/subsystem/familytree/proc/build_preset_family_species() as /list
+ 	. = familytree_module_get_selectable_species_types()
++	// Дома гноллов создаются отдельно, как для изолированной расы.
++	. -= /datum/species/gnoll
+ 
+ /datum/controller/subsystem/familytree/proc/create_isolated_species_houses()
+ 	var/list/created_types = list()
+@@ -196,6 +198,9 @@ SUBSYSTEM_DEF(familytree)
+ 		return "notransform"
+ 	if(istype(H.loc, /mob/dead/new_player))
+ 		return "new_player loc"
++	// Расу гнолл получает только после выбора подкласса.
++	if(H.job == "Gnoll" && !isgnoll(H))
++		return "species pending"
+ 	if(H.ckey && SSrole_class_handler?.class_select_handlers)
+ 		var/list/class_handlers = SSrole_class_handler.class_select_handlers
+ 		if(class_handlers[H.ckey])
+@@ -478,6 +483,13 @@ SUBSYSTEM_DEF(familytree)
+ 		H.familytree_assignment_scheduled = FALSE
+ 		wait_for_join_create_phase(H, "matching locked until join/create phase")
+ 		return
++	// Пока выбирается подкласс, раса и положение ещё могут смениться.
++	var/busy_reason = is_familytree_player_busy(H)
++	if(busy_reason)
++		ftlog("run_local WAIT: [H.real_name] busy=[busy_reason]")
++		H.familytree_assignment_scheduled = TRUE
++		addtimer(CALLBACK(src, PROC_REF(run_local_assignment), H, status, busy_attempt + 1, search_id, search_name, search_ckey), familytree_busy_retry_delay)
++		return
+ 	H.familytree_assignment_scheduled = FALSE
+ 	if(try_force_mutual_targeted_match(H))
+ 		ftlog("run_local TARGETED: [H.real_name] matched via mutual target before AddLocal")
+diff --git a/modular_twilight_axis/familytree_module/familytree_subsystem_royal.dm b/modular_twilight_axis/familytree_module/familytree_subsystem_royal.dm
+index 036582442a..f1be6c8d00 100644
+--- a/modular_twilight_axis/familytree_module/familytree_subsystem_royal.dm
++++ b/modular_twilight_axis/familytree_module/familytree_subsystem_royal.dm
+@@ -851,6 +851,12 @@
+ 		return null
+ 	return phantom
+ 
++/// Имя для NPC-родни. Генератор расы гноллов на всех отвечает "VEREWOLF".
++/datum/controller/subsystem/familytree/proc/familytree_npc_name(datum/species/species, gender)
++	if(istype(species, /datum/species/gnoll))
++		return pick("Snarl", "Ripjaw", "Cackle", "Mange", "Gristle", "Redmaw", "Scab", "Howler", "Bonegnaw", "Yip", "Ragfang", "Gnash", "Sootpelt", "Splinterclaw", "Carrion", "Hackle", "Blackgum", "Skulk", "Marrow", "Burr")
++	return species?.random_name(gender, TRUE) || "Unknown"
++
+ /datum/controller/subsystem/familytree/proc/GenerateRandomSiblings(datum/heritage/house, datum/family_member/founder_member, count)
+ 	if(!house || !founder_member?.person || count <= 0)
+ 		return
+@@ -869,7 +875,7 @@
+ 
+ 	for(var/i in 1 to count)
+ 		var/sibling_gender = prob(50) ? MALE : FEMALE
+-		var/sibling_name = founder_species.random_name(sibling_gender, TRUE) || "Unknown"
++		var/sibling_name = familytree_npc_name(founder_species, sibling_gender)
+ 
+ 		var/mob/living/carbon/human/dummy/sibling = new()
+ 		sibling.gender = sibling_gender
+@@ -900,7 +906,7 @@
+ 
+ 	for(var/i in 1 to count)
+ 		var/child_gender = prob(50) ? MALE : FEMALE
+-		var/child_name = founder_species.random_name(child_gender, TRUE) || "Unknown"
++		var/child_name = familytree_npc_name(founder_species, child_gender)
+ 
+ 		var/mob/living/carbon/human/dummy/child = new()
+ 		child.gender = child_gender
