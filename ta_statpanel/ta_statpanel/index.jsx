@@ -673,6 +673,10 @@ if (!state.currentTab) {
   state.currentTab = defaultTab;
 }
 
+// Сервер спрашивает программу перевода через эту страницу (ss13tr_pref.dm). Программа подставляет
+// свою функцию; без неё запрос уходит в пустую заглушку.
+window.ss13tr_ping = window.ss13tr_ping || function () {};
+
 window.onload = () => {
   Byond.sendMessage('Update-Verbs');
 };
