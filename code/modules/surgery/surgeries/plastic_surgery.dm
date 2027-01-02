@@ -41,7 +41,7 @@
 		names += target.dna.species.random_name(target.gender, TRUE)
 		var/chosen_name = tgui_input_list(user, "Choose a new name to assign.", "Plastic Surgery", null|names)
 		if(chosen_name == "Custom...")
-			chosen_name = input(user, "What name?", "Plastic surgery")
+			chosen_name = ss13tr_input("text", TRUE, null, user, "What name?", "Plastic surgery", null)
 		chosen_name = reject_bad_name(chosen_name)
 		if(!chosen_name)
 			return

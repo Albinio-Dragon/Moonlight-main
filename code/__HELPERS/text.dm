@@ -101,10 +101,10 @@
 ///returns nothing with an alert instead of the message if it contains something in the ic filter, and sanitizes normally if the name is fine. It returns nothing so it backs out of the input the same way as if you had entered nothing.
 /proc/sanitize_name(t,list/repl_chars = null)
 	if(CHAT_FILTER_CHECK(t))
-		alert(usr, "You cannot set a name that contains a word prohibited in IC chat!")
+		ss13tr_alert(usr, "You cannot set a name that contains a word prohibited in IC chat!")
 		return ""
 	if(t == "space" || t == "floor" || t == "wall" || t == "r-wall" || t == "monkey" || t == "unknown" || t == "inactive ai")	//prevents these common metagamey names
-		alert(usr, "Invalid name.")
+		ss13tr_alert(usr, "Invalid name.")
 		return ""
 	return sanitize(t)
 
@@ -160,7 +160,7 @@
 // Used to get a properly sanitized input, of max_length
 // no_trim is self explanatory but it prevents the input from being trimed if you intend to parse newlines or whitespace.
 /proc/stripped_input(mob/user, message = "", title = "", default = "", max_length=MAX_MESSAGE_LEN, no_trim=FALSE)
-	var/name = input(user, message, title, default) as text|null
+	var/name = ss13tr_input("text", FALSE, null, user, message, title, default)
 	if(no_trim)
 		return copytext_char(html_encode(name), 1, max_length)
 	else
@@ -168,7 +168,7 @@
 
 // Used to get a properly sanitized multiline input, of max_length
 /proc/stripped_multiline_input(mob/user, message = "", title = "", default = "", max_length=MAX_MESSAGE_LEN, no_trim=FALSE)
-	var/name = input(user, message, title, default) as message|null
+	var/name = ss13tr_input("message", FALSE, null, user, message, title, default)
 	if(no_trim)
 		return copytext_char(html_encode(name), 1, max_length)
 	else

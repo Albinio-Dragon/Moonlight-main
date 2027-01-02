@@ -315,7 +315,7 @@
 /obj/item/alch/transisdust/attack_self(mob/living/user)
 	..()
 
-	if(alert(user, "Do you wish to change your self?", "Dust of Self", "Yes", "No") != "Yes")
+	if(ss13tr_alert(user, "Do you wish to change your self?", "Dust of Self", "Yes", "No") != "Yes")
 		return
 	user.visible_message(
 		span_warning("[user] begins to use [src]."),
@@ -327,7 +327,7 @@
 	var/p_input = tgui_input_list(user, "Choose your character's pronouns", "Pronouns", null|GLOB.pronouns_list)
 	if(p_input)
 		user.pronouns = p_input
-	if(alert(user, "Do you wish to change your frame?", "Body Type", "Yes", "No") == "Yes")
+	if(ss13tr_alert(user, "Do you wish to change your frame?", "Body Type", "Yes", "No") == "Yes")
 		user.gender = (user.gender == MALE) ? FEMALE : MALE
 
 	if(!do_after(user, 5 SECONDS))

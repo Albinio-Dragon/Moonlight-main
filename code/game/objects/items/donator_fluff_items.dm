@@ -1262,7 +1262,7 @@
 	if(!shiftable)
 		return
 	if(shifted)
-		if(alert(user, "Would you like to wear your jacketed gambeson normally? This restores the new greyscaled style.",, "Yes", "No") != "No")
+		if(ss13tr_alert(user, "Would you like to wear your jacketed gambeson normally? This restores the new greyscaled style.",, "Yes", "No") != "No")
 			icon_state = "darming"
 			color = "#976E6B"
 			update_icon()
@@ -1274,7 +1274,7 @@
 					H.update_inv_armor()
 			return
 	else
-		if(alert(user, "Would you like to wear your jacketed gambeson traditionally? This restores the original coloration.",, "Yes", "No") != "No")
+		if(ss13tr_alert(user, "Would you like to wear your jacketed gambeson traditionally? This restores the original coloration.",, "Yes", "No") != "No")
 			icon_state = "darmingold"
 			color = null
 			update_icon()
@@ -1298,7 +1298,7 @@
 	if(!shiftable)
 		return
 	if(shifted)
-		if(alert(user, "Would you like to wear your heavy jacketed gambeson normally? This restores the new greyscaled style.",, "Yes", "No") != "No")
+		if(ss13tr_alert(user, "Would you like to wear your heavy jacketed gambeson normally? This restores the new greyscaled style.",, "Yes", "No") != "No")
 			icon_state = "darming"
 			color = "#976E6B"
 			update_icon()
@@ -1310,7 +1310,7 @@
 					H.update_inv_armor()
 			return
 	else
-		if(alert(user, "Would you like to wear your heavy jacketed gambeson traditionally? This restores the original coloration.",, "Yes", "No") != "No")
+		if(ss13tr_alert(user, "Would you like to wear your heavy jacketed gambeson traditionally? This restores the original coloration.",, "Yes", "No") != "No")
 			icon_state = "darmingold"
 			color = null
 			update_icon()
@@ -1342,7 +1342,7 @@
 	if(!shiftable)
 		return
 	if(shifted)
-		if(alert(user, "Would you like to wear your jacketed gambeson normally? This restores the new greyscaled style.",, "Yes", "No") != "No")
+		if(ss13tr_alert(user, "Would you like to wear your jacketed gambeson normally? This restores the new greyscaled style.",, "Yes", "No") != "No")
 			icon_state = "djacket"
 			color = "#976E6B"
 			update_icon()
@@ -1354,7 +1354,7 @@
 					H.update_inv_armor()
 			return
 	else
-		if(alert(user, "Would you like to wear your jacketed gambeson traditionally? This restores the original coloration.",, "Yes", "No") != "No")
+		if(ss13tr_alert(user, "Would you like to wear your jacketed gambeson traditionally? This restores the original coloration.",, "Yes", "No") != "No")
 			icon_state = "djacketold"
 			color = null
 			update_icon()
@@ -1378,7 +1378,7 @@
 	if(!shiftable)
 		return
 	if(shifted)
-		if(alert(user, "Would you like to wear your heavy jacketed gambeson normally? This restores the new greyscaled style.",, "Yes", "No") != "No")
+		if(ss13tr_alert(user, "Would you like to wear your heavy jacketed gambeson normally? This restores the new greyscaled style.",, "Yes", "No") != "No")
 			icon_state = "djacket"
 			color = "#976E6B"
 			update_icon()
@@ -1390,7 +1390,7 @@
 					H.update_inv_armor()
 			return
 	else
-		if(alert(user, "Would you like to wear your heavy jacketed gambeson traditionally? This restores the original coloration.",, "Yes", "No") != "No")
+		if(ss13tr_alert(user, "Would you like to wear your heavy jacketed gambeson traditionally? This restores the original coloration.",, "Yes", "No") != "No")
 			icon_state = "djacketold"
 			color = null
 			update_icon()

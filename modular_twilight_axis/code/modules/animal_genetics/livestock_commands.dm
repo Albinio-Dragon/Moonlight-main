@@ -292,7 +292,7 @@
 	if(!can_claim(user))
 		return
 	var/mob/living/simple_animal/animal = parent
-	var/answer = alert(user, "Become [animal]'s handler? This will let you issue commands to [animal.p_them()].", "Bond with [animal]", "Yes", "No")
+	var/answer = ss13tr_alert(user, "Become [animal]'s handler? This will let you issue commands to [animal.p_them()].", "Bond with [animal]", "Yes", "No")
 	if(answer != "Yes" || !can_claim(user))
 		return
 	animal.assign_livestock_owner(user)

@@ -1148,7 +1148,7 @@
 	if(H.ckey in tree_data.soulbound_players || HAS_TRAIT(H, "DENDOR_SOULBOUND"))
 		return
 
-	var/confirm = alert(H, "You will bind your soul to this sanctified tree. If the tree is destroyed, you will suffer a permanent, irreversible penalty to all your attributes. Proceed?", "Soulbind", "Yes", "No")
+	var/confirm = ss13tr_alert(H, "You will bind your soul to this sanctified tree. If the tree is destroyed, you will suffer a permanent, irreversible penalty to all your attributes. Proceed?", "Soulbind", "Yes", "No")
 	if(confirm != "Yes" || QDELETED(src) || QDELETED(H))
 		to_chat(H, span_warning("I withdraw from the sacred pact."))
 		return
@@ -1203,7 +1203,7 @@
 		tree_data.wedding_officiant_ckey = null
 		return
 
-	var/surname = reject_bad_name(input(user, "Enter a shared surname for the couple:", "Nature's Union") as text|null)
+	var/surname = reject_bad_name(ss13tr_input("text", FALSE, null, user, "Enter a shared surname for the couple:", "Nature's Union", null))
 	if(QDELETED(src) || QDELETED(user))
 		return
 	if(!surname || !length(trim(surname)))

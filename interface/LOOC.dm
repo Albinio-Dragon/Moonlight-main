@@ -11,7 +11,7 @@
 	return TRUE
 
 /client/proc/get_looc()
-	var/msg = input(src, "", "looc") as text|null
+	var/msg = ss13tr_input("text", FALSE, null, src, "", "looc", null)
 	do_looc(msg, FALSE)
 
 

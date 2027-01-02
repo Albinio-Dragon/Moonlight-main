@@ -9,7 +9,7 @@
 
 /obj/effect/proc_holder/spell/self/telljoke/cast(list/targets,mob/user = usr)
 	. = ..()
-	var/joker = input(user, "Say something funny!", "Comedia")
+	var/joker = ss13tr_input("text", TRUE, null, user, "Say something funny!", "Comedia", null)
 	if(!joker)
 		return FALSE
 	user.say(joker, forced = "spell", language = /datum/language/common)
@@ -46,7 +46,7 @@
 
 /obj/effect/proc_holder/spell/self/telltragedy/cast(list/targets,mob/user = usr)
 	. = ..()
-	var/joker = input(user, "Say something sad!", "Tragedia")
+	var/joker = ss13tr_input("text", TRUE, null, user, "Say something sad!", "Tragedia", null)
 	if(!joker)
 		return FALSE
 	user.say(joker, forced = "spell", language = /datum/language/common)

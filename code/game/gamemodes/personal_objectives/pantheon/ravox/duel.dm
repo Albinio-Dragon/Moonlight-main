@@ -52,7 +52,7 @@
 
 	var/challenge_message = "[user] challenges you to an honor duel! Do you accept?"
 	user.visible_message(span_notice("[user] challenges [target] to an honor duel!"), span_notice("You challenge [target] to a duel!"))
-	if(alert(target, challenge_message, "Duel Challenge", "Accept", "Refuse") != "Accept")
+	if(ss13tr_alert(target, challenge_message, "Duel Challenge", "Accept", "Refuse") != "Accept")
 		to_chat(user, span_warning("[target] has refused your challenge!"))
 		to_chat(target, span_warning("You refuse [user]'s challenge."))
 		user.visible_message(span_warning("[target] refuses [user]'s duel challenge."))

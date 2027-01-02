@@ -49,7 +49,7 @@
 /obj/item/clothing/head/roguetown/twilight_hammerhold_hat/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choiceC = input(user, "Choose a color.", "Hammerhold colors") as anything in hammerhold_colors
+		var/choiceC = ss13tr_input("list", TRUE, hammerhold_colors, user, "Choose a color.", "Hammerhold colors", null)
 		if(choiceC == "white")
 			icon_state = "white_mage_headwear"
 		if(choiceC == "blue")
@@ -58,7 +58,7 @@
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_head()
-		if(alert("Are you pleased with your kokoshnik?", "Kokoshnik", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your kokoshnik?", "Kokoshnik", "Yes", "No") != "Yes")
 			icon_state = "white_mage_headwear"
 			update_icon()
 			if(loc == user && ishuman(user))
@@ -81,7 +81,7 @@
 
 /obj/item/clothing/head/roguetown/twilight_hammerhold_hat/attack_right(mob/user)
 	if(!picked)
-		var/choiceV = input(user, "Choose a variant.", "Hammerhold colors") as anything in hammerhold_variants
+		var/choiceV = ss13tr_input("list", TRUE, hammerhold_variants, user, "Choose a variant.", "Hammerhold colors", null)
 		if(choiceV == "a")
 			icon_state = "headwear_a"
 			hammerhold_final_icon = "headwear_a"
@@ -92,7 +92,7 @@
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_head()
-		if(alert("Are you pleased with your hat?", "hat", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your hat?", "hat", "Yes", "No") != "Yes")
 			icon_state = "headwear_a"
 			hammerhold_final_icon = "headwear_a"
 			update_icon()
@@ -192,7 +192,7 @@
 /obj/item/clothing/head/roguetown/antlers/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/chooseA = input(user, "What will you choose?", "Where you got it?") as anything in rogavid
+		var/chooseA = ss13tr_input("list", TRUE, rogavid, user, "What will you choose?", "Where you got it?", null)
 		if(chooseA == "halo")
 			icon_state = "antlers"
 			antlers_final_icon = "antlers"
@@ -203,7 +203,7 @@
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_head()
-		if(alert("Are you pleased with your antlers?", "Antlers", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your antlers?", "Antlers", "Yes", "No") != "Yes")
 			icon_state = "antlers"
 			antlers_final_icon = "antlers"
 			update_icon()

@@ -83,7 +83,7 @@
 
 /obj/item/book/rogue/bibble/psy/MiddleClick(mob/user, params)
 	var/sects = list("ЗАВЕТ ПСАЙДОНА", "ЖИТИЁ ПСАЙДОНА", "ЗАВЕТ ОТАВИКА", "ЗАВЕТ СУДЬБЫ")
-	var/sect_choice = input(user, "Выберите Завет", "О ПСАЙДОНИИ") as anything in sects
+	var/sect_choice = ss13tr_input("list", TRUE, sects, user, "Выберите Завет", "О ПСАЙДОНИИ", null)
 	switch(sect_choice)
 		if("ЗАВЕТ ПСАЙДОНА")
 			sect = "sect1"

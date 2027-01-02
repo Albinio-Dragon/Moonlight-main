@@ -843,7 +843,7 @@
 		to_chat(src, span_warning("I am already sleeping!"))
 		return
 	else
-		if(alert(src, "You sure you want to sleep for a while?", "Sleep", "Yes", "No") == "Yes")
+		if(ss13tr_alert(src, "You sure you want to sleep for a while?", "Sleep", "Yes", "No") == "Yes")
 			SetSleeping(400) //Short nap
 	update_mobility()
 
@@ -1364,7 +1364,7 @@
 	if(surrendering || stat)
 		return
 	if(!instant)
-		if(alert(src, "Do you yield?", "SURRENDER", "Yes", "No") == "No")
+		if(ss13tr_alert(src, "Do you yield?", "SURRENDER", "Yes", "No") == "No")
 			return
 	surrendering = 1
 	record_round_statistic(STATS_YIELDS)

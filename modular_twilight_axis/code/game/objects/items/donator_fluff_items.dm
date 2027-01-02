@@ -1233,7 +1233,7 @@
 	..()
 	if(!(istype(W, /obj/item/natural/feather) && !detail_tag))
 		return
-	var/choice = input(user, "Choose a color.", "Plume") as anything in COLOR_MAP
+	var/choice = ss13tr_input("list", TRUE, COLOR_MAP, user, "Choose a color.", "Plume", null)
 	user.visible_message(span_warning("[user] adds [W] to [src]."))
 	user.transferItemToLoc(W, src, FALSE, FALSE)
 	detail_color = COLOR_MAP[choice]

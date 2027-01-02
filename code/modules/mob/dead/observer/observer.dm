@@ -387,7 +387,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	if(stat == DEAD)
 		ghostize(1)
 	else
-		var/response = alert(src, "Are you -sure- you want to ghost?\n(You are alive. If you ghost whilst still alive you may not play again this round! You can't change your mind so choose wisely!!)","Are you sure you want to ghost?","Ghost","Stay in body")
+		var/response = ss13tr_alert(src, "Are you -sure- you want to ghost?\n(You are alive. If you ghost whilst still alive you may not play again this round! You can't change your mind so choose wisely!!)","Are you sure you want to ghost?","Ghost","Stay in body")
 		if(response != "Ghost")
 			return	//didn't want to ghost after-all
 		ghostize(0)						//0 parameter is so we can never re-enter our body, "Charlie, you can never come baaaack~" :3
@@ -398,7 +398,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	set hidden = 1
 	if(!usr.client.holder)
 		return
-	var/response = alert(src, "Are you -sure- you want to ghost?\n(You are alive. If you ghost whilst still alive you may not play again this round! You can't change your mind so choose wisely!!)","Are you sure you want to ghost?","Ghost","Stay in body")
+	var/response = ss13tr_alert(src, "Are you -sure- you want to ghost?\n(You are alive. If you ghost whilst still alive you may not play again this round! You can't change your mind so choose wisely!!)","Are you sure you want to ghost?","Ghost","Stay in body")
 	if(response != "Ghost")
 		return
 	ghostize(0)
@@ -552,7 +552,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		to_chat(usr, span_warning("You're already stuck out of your body!"))
 		return FALSE
 
-	var/response = alert(src, "Are you sure you want to prevent (almost) all means of resuscitation? This cannot be undone. ","Are you sure you want to stay dead?","DNR","Save Me")
+	var/response = ss13tr_alert(src, "Are you sure you want to prevent (almost) all means of resuscitation? This cannot be undone. ","Are you sure you want to stay dead?","DNR","Save Me")
 	if(response != "DNR")
 		return
 
@@ -598,7 +598,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		var/area/A = V
 		if(!A.hidden)
 			filtered += A
-	var/area/thearea	= input(usr, "Area to jump to", "BOOYEA") as null|anything in filtered
+	var/area/thearea	= ss13tr_input("list", FALSE, filtered, usr, "Area to jump to", "BOOYEA", null)
 
 	if(!thearea)
 		return
@@ -623,7 +623,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	else
 		mobs = getpois(mobs_only=TRUE,skip_mindless=TRUE)
 
-	var/input = input(usr, "Who?!", "Haunt", null) as null|anything in mobs
+	var/input = ss13tr_input("list", FALSE, mobs, usr, "Who?!", "Haunt", null)
 	var/mob/target = mobs[input]
 	ManualFollow(target)
 
@@ -691,7 +691,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		var/target = null		//Chosen target.
 
 		dest += getpois(mobs_only=TRUE, skip_antighost = !bypasses_ghost_protection()) //Fill list, prompt user with list
-		target = input(usr, "Please, select a player!", "Jump to Mob", null) as null|anything in dest
+		target = ss13tr_input("list", FALSE, dest, usr, "Please, select a player!", "Jump to Mob", null)
 
 		if (!target)//Make sure we actually have a target
 			return
@@ -765,7 +765,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		return
 	var/bt = world.time
 	SEND_SOUND(src, sound('sound/misc/notice (2).ogg'))
-	if(alert(src, "You have been summoned you to destroy [SSticker.realm_name]!", "Join the Horde", "Yes", "No") == "Yes")
+	if(ss13tr_alert(src, "You have been summoned you to destroy [SSticker.realm_name]!", "Join the Horde", "Yes", "No") == "Yes")
 		if(world.time > bt + 5 MINUTES)
 			to_chat(src, span_warning("Too late."))
 			return FALSE
@@ -783,13 +783,13 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		if(!(L in GLOB.player_list) && !L.mind)
 			possessible += L
 
-	var/mob/living/target = input(usr, "Your new life begins today!", "Possess Mob", null) as null|anything in sortNames(possessible)
+	var/mob/living/target = ss13tr_input("list", FALSE, sortNames(possessible), usr, "Your new life begins today!", "Possess Mob", null)
 
 	if(!target)
 		return FALSE
 
 	if(can_reenter_corpse && mind?.current)
-		if(alert(src, "Your soul is still tied to your former life as [mind.current.name], if you go forward there is no going back to that life. Are you sure you wish to continue?", "Move On", "Yes", "No") == "No")
+		if(ss13tr_alert(src, "Your soul is still tied to your former life as [mind.current.name], if you go forward there is no going back to that life. Are you sure you wish to continue?", "Move On", "Yes", "No") == "No")
 			return FALSE
 	if(target.key)
 		to_chat(src, span_warning("Someone has taken this body while you were choosing!"))

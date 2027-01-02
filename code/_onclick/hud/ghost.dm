@@ -37,7 +37,7 @@
 		if(G.client)
 			if(isscryeye(G))
 				return
-			if(alert(usr, "Travel with the boatman?", "", "Yes", "No") == "Yes")
+			if(ss13tr_alert(usr, "Travel with the boatman?", "", "Yes", "No") == "Yes")
 				if(G.mind)
 					var/datum/job/target_job = SSjob.GetJob(G.mind.assigned_role)
 					if(target_job)

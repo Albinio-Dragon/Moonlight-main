@@ -1899,7 +1899,7 @@ SUBSYSTEM_DEF(gamemode)
 						if(!istype(storyboy, /datum/storyteller/gamemode))
 							continue
 						name_list[storyboy.get_display_name()] = storyboy.type
-					var/new_storyteller_name = input(usr, "Choose the gamemode preset for this round before roundstart:", "Gamemode Preset")  as null|anything in name_list
+					var/new_storyteller_name = ss13tr_input("list", FALSE, name_list, usr, "Choose the gamemode preset for this round before roundstart:", "Gamemode Preset", null)
 					if(!new_storyteller_name)
 						message_admins("[key_name_admin(usr)] has cancelled picking a gamemode preset.")
 						return
@@ -1935,7 +1935,7 @@ SUBSYSTEM_DEF(gamemode)
 					var/antag_key = href_list["antag"]
 					if(!(antag_key in admin_slots))
 						return
-					var/new_value = input(usr, "Roundstart slots for [antag_key] (blank/cancel to leave unchanged):", "Set [antag_key] Slots", admin_slots[antag_key]) as num|null
+					var/new_value = ss13tr_input("num", FALSE, null, usr, "Roundstart slots for [antag_key] (blank/cancel to leave unchanged):", "Set [antag_key] Slots", admin_slots[antag_key])
 					if(isnull(new_value))
 						return
 					admin_slots[antag_key] = max(0, round(new_value))
@@ -1998,7 +1998,7 @@ SUBSYSTEM_DEF(gamemode)
 							label = "point threshold"
 					if(!target || !(track in event_tracks))
 						return
-					var/new_value = input(usr, "New value:", "Set new value") as num|null
+					var/new_value = ss13tr_input("num", FALSE, null, usr, "New value:", "Set new value", null)
 					if(isnull(new_value) || new_value < 0)
 						return
 					message_admins("[key_name_admin(usr)] set [label] for [track] track to [new_value].")
@@ -2023,7 +2023,7 @@ SUBSYSTEM_DEF(gamemode)
 								message_admins("[key_name_admin(usr)] removed forced event [event.name] from track [track].")
 								forced_next_events -= track
 						if("set_pts")
-							var/set_pts = input(usr, "New point amount ([point_thresholds[track]]+ invokes event):", "Set points for [track]") as num|null
+							var/set_pts = ss13tr_input("num", FALSE, null, usr, "New point amount ([point_thresholds[track]]+ invokes event):", "Set points for [track]", null)
 							if(isnull(set_pts))
 								return
 							event_track_points[track] = set_pts

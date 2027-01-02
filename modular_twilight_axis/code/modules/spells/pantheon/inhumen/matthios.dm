@@ -404,7 +404,7 @@ GLOBAL_LIST_INIT(ta_matthios_authority_symbols, list(
 		var/mob/living/target = targets[1]
 		var/statchange = target.STASTR - user.STASTR
 		var/boons = list("Strength","Perception","Willpower","Constitution")
-		var/boon_choice = input("Choose your boon.", "IN FATHER'S NAME") as anything in boons
+		var/boon_choice = ss13tr_input("list", TRUE, boons, "Choose your boon.", "IN FATHER'S NAME", null, null)
 		switch(boon_choice)
 			if("Strength")
 				stat_to_change = STATKEY_STR

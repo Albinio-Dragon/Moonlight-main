@@ -417,7 +417,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 
 /obj/effect/proc_holder/spell/self/grant_title/cast(list/targets, mob/user = usr)
 	. = ..()
-	var/granted_title = input(user, "What title do you wish to grant?", "[name]") as null|text
+	var/granted_title = ss13tr_input("text", FALSE, null, user, "What title do you wish to grant?", "[name]", null)
 	granted_title = reject_bad_text(granted_title, title_length)
 	if(!granted_title)
 		return
@@ -600,7 +600,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		to_chat(recruiter, span_warning("You no longer have authority to recruit."))
 		return FALSE
 	recruiter.say(replacetext(recruitment_message, "%RECRUIT", "[recruit]"), forced = "[name]")
-	var/prompt = alert(recruit, "Do you wish to become a [new_role]?", "[recruitment_faction] Recruitment", "Yes", "No")
+	var/prompt = ss13tr_alert(recruit, "Do you wish to become a [new_role]?", "[recruitment_faction] Recruitment", "Yes", "No")
 	if(QDELETED(recruit) || QDELETED(recruiter) || !(recruiter in get_hearers_in_view(recruitment_range, recruit)))
 		return FALSE
 	if(!can_finish_recruitment(recruiter))

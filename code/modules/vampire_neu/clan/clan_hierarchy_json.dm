@@ -228,7 +228,7 @@
 		show_hierarchy_json("Import failed: insufficient hierarchy permissions.")
 		return
 
-	var/raw_json = input(user, "Paste clan hierarchy JSON. This replaces positions and clears member assignments except the clan leader.", "Import Clan Hierarchy") as null|message
+	var/raw_json = ss13tr_input("message", FALSE, null, user, "Paste clan hierarchy JSON. This replaces positions and clears member assignments except the clan leader.", "Import Clan Hierarchy", null)
 	if(!raw_json)
 		show_hierarchy_json()
 		return

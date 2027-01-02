@@ -62,7 +62,7 @@
 
 	// Offer to clear flavor text / OOC notes since they likely don't match a skeleton
 	if(ask_flavor && (flavortext || ooc_notes))
-		var/clear_choice = alert(src, SKELETON_FLAVOR_QUESTION, "Skeleton Transformation", "Clear Both", "Keep Both")
+		var/clear_choice = ss13tr_alert(src, SKELETON_FLAVOR_QUESTION, "Skeleton Transformation", "Clear Both", "Keep Both")
 		if(clear_choice == "Clear Both")
 			clear_flavor_text()
 
@@ -139,7 +139,7 @@
 
 	// Offer to clear flavor text / OOC notes since they likely don't match a skeleton
 	if(flavortext || ooc_notes)
-		var/clear_choice = alert(src, SKELETON_FLAVOR_QUESTION, "Skeleton Transformation", "Clear Both", "Keep Both")
+		var/clear_choice = ss13tr_alert(src, SKELETON_FLAVOR_QUESTION, "Skeleton Transformation", "Clear Both", "Keep Both")
 		if(clear_choice == "Clear Both")
 			clear_flavor_text()
 

@@ -3,7 +3,7 @@
 		to_chat(user, span_warning("The stone feels inert... it has no pair."))
 		return
 
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = ss13tr_input("text", TRUE, null, user, "Enter your message:", "Message", null)
 	if(!input_text)
 		return
 

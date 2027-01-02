@@ -345,7 +345,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return FALSE
 
 	if(SSticker.late_join_disabled)
-		alert(src, "Something went bad.")
+		ss13tr_alert(src, "Something went bad.")
 		return FALSE
 
 	//Remove the player from the join queue if he was in one and reset the timer

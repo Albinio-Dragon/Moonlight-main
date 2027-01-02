@@ -31,7 +31,7 @@
 /obj/item/clothing/suit/roguetown/armor/brigandine/harayoroi/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a color.", "Uniform colors") as anything in COLOR_MAP
+		var/choice = ss13tr_input("list", TRUE, COLOR_MAP, user, "Choose a color.", "Uniform colors", null)
 		var/playerchoice = COLOR_MAP[choice]
 		picked = TRUE
 		detail_color = playerchoice

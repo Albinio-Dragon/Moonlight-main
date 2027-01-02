@@ -13,7 +13,7 @@
 
 /datum/action/cooldown/spell/vheslyn/unmake/cast(list/targets, mob/living/user = usr)
 	..()
-	if(alert(user, "Do you wish to sacrifice this vessel early?", "Unravel this worthless husk", "Yes", "No") == "No")
+	if(ss13tr_alert(user, "Do you wish to sacrifice this vessel early?", "Unravel this worthless husk", "Yes", "No") == "No")
 		return
 	
 	user.death() //Your trait handles the explosion + gib. Its as simple as that.

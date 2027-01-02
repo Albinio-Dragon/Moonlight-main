@@ -437,11 +437,11 @@
 		return FALSE
 
 	if(!confirmed_read) // i know how you people are
-		if(alert(user, "Have you read the description of this spell? It contains EXTREMELY important information about its use. Please, PLEASE read it, or you might do something rule-breaking.", "Confirmation", "Stop", "Proceed") != "Proceed")
+		if(ss13tr_alert(user, "Have you read the description of this spell? It contains EXTREMELY important information about its use. Please, PLEASE read it, or you might do something rule-breaking.", "Confirmation", "Stop", "Proceed") != "Proceed")
 			return FALSE
 		confirmed_read = TRUE
 
-	if(alert(victim, "[user] is attempting to steal your name! Do you want to allow this? (Nothing bad will happen if you say no; however, if they tricked you, please be a good sport about it!)", "ONOMASTIC SIPHON", "Yes", "No") != "Yes")
+	if(ss13tr_alert(victim, "[user] is attempting to steal your name! Do you want to allow this? (Nothing bad will happen if you say no; however, if they tricked you, please be a good sport about it!)", "ONOMASTIC SIPHON", "Yes", "No") != "Yes")
 		to_chat(user, span_warning("They resisted your attempts... but at least they won't remember doing so."))
 		to_chat(victim, span_warning("Your name is safe... why was that ever in question? You can't seem to remember...")) // this is, essentially, voiding the interaction. i.e. don't go after the hag for this please i beg
 		log_game("NAMESTEAL: [victim.real_name] ([victim.ckey]) has rejected a namesteal by [user.real_name] ([user.ckey]).") // to make it easier for admins to see if someone's bad faithing based on this. or spamming it

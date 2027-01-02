@@ -258,7 +258,7 @@
 		to_chat(user, span_warning("The cause is won in the town. There is no crowd worth swaying out here."))
 		revert_cast()
 		return
-	var/inputty = input(user, "Make a speech!", "ROGUETOWN") as text|null
+	var/inputty = ss13tr_input("text", FALSE, null, user, "Make a speech!", "ROGUETOWN", null)
 	if(!inputty)
 		revert_cast()
 		return
@@ -296,7 +296,7 @@
 		return
 	var/shittime = world.time
 	playsound_local(src, 'sound/misc/rebel.ogg', 100, FALSE)
-	var/garbaggio = alert(src, "[offer]","Rebellion", "Yes", "No")
+	var/garbaggio = ss13tr_alert(src, "[offer]","Rebellion", "Yes", "No")
 	if(world.time > shittime + 35 SECONDS)
 		to_chat(src, span_danger("Too late."))
 		return
@@ -330,7 +330,7 @@
 	if(!P || P.uprisen)
 		revert_cast()
 		return
-	if(alert(H, "Declare my uprising? The whole realm will know me as a rebel and outlaw.", "NO GODS, NO MASTERS", "Yes", "No") != "Yes")
+	if(ss13tr_alert(H, "Declare my uprising? The whole realm will know me as a rebel and outlaw.", "NO GODS, NO MASTERS", "Yes", "No") != "Yes")
 		revert_cast()
 		return
 	if(!P.uprise())
@@ -393,7 +393,7 @@
 		to_chat(H, span_warning("The rebellion has already been declared."))
 		revert_cast()
 		return
-	if(alert(H, "Declare open rebellion? Every convert will be forced into the open within the minute.", "VIVA", "Yes", "No") != "Yes")
+	if(ss13tr_alert(H, "Declare open rebellion? Every convert will be forced into the open within the minute.", "VIVA", "Yes", "No") != "Yes")
 		revert_cast()
 		return
 	P.uprise()
@@ -425,7 +425,7 @@
 	if(!P || !P.rev_team)
 		revert_cast()
 		return
-	var/message = input(H, "What word shall the couriers carry?", "WORD OF THE REBELLION") as text|null
+	var/message = ss13tr_input("text", FALSE, null, H, "What word shall the couriers carry?", "WORD OF THE REBELLION", null)
 	if(!message)
 		revert_cast()
 		return

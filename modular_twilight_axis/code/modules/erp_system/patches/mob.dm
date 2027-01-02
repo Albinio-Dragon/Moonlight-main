@@ -336,7 +336,7 @@
 	SEND_SIGNAL(src, COMSIG_ERP_ANATOMY_CHANGED)
 
 /mob/living/carbon/human/proc/mirror_set_nudeshot_url()
-	var/url = input(src, "Paste a direct image URL (http/https).", "Nude Shot URL") as null|text
+	var/url = ss13tr_input("text", FALSE, null, src, "Paste a direct image URL (http/https).", "Nude Shot URL", null)
 	if(!url)
 		return FALSE
 

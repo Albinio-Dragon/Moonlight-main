@@ -759,7 +759,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		A.admin_remove(usr)
 
 	if (href_list["role_edit"])
-		var/new_role = input(usr, "Select new role", "Assigned role", assigned_role) as null|anything in sortList(get_all_jobs())
+		var/new_role = ss13tr_input("list", FALSE, sortList(get_all_jobs()), usr, "Select new role", "Assigned role", assigned_role)
 		if (!new_role)
 			return
 		message_admins(span_danger("[key_name_admin(usr)] changed the assigned role of [key_name_admin(src)] from [assigned_role] to [new_role]."))
@@ -770,7 +770,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		assigned_role = new_role
 
 	else if (href_list["memory_edit"])
-		var/new_memo = copytext(sanitize(input(usr, "Write new memory", "Memory", memory) as null|message),1,MAX_MESSAGE_LEN)
+		var/new_memo = copytext(sanitize(ss13tr_input("message", FALSE, null, usr, "Write new memory", "Memory", memory)),1,MAX_MESSAGE_LEN)
 		if (isnull(new_memo))
 			return
 		message_admins(span_danger("[key_name_admin(usr)] edited the memory of [key_name_admin(src)]."))
@@ -809,7 +809,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 					if(1)
 						target_antag = antag_datums[1]
 					else
-						var/datum/antagonist/target = input(usr, "Which antagonist gets the objective:", "Antagonist", "(new custom antag)") as null|anything in sortList(antag_datums) + "(new custom antag)"
+						var/datum/antagonist/target = ss13tr_input("list", FALSE, sortList(antag_datums) + "(new custom antag)", usr, "Which antagonist gets the objective:", "Antagonist", "(new custom antag)")
 						if (QDELETED(target))
 							return
 						else if(target == "(new custom antag)")
@@ -824,7 +824,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 			if(old_objective.name in GLOB.admin_objective_list)
 				def_value = old_objective.name
 
-		var/selected_type = input(usr, "Select objective type:", "Objective type", def_value) as null|anything in GLOB.admin_objective_list
+		var/selected_type = ss13tr_input("list", FALSE, GLOB.admin_objective_list, usr, "Select objective type:", "Objective type", def_value)
 		selected_type = GLOB.admin_objective_list[selected_type]
 		if (!selected_type)
 			return

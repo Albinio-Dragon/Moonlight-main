@@ -63,7 +63,7 @@
 	if(!HAS_TRAIT(H, TRAIT_ANCIENT_HAG) && !HAS_TRAIT(H, TRAIT_FEYBOUND))
 		return
 
-	var/input = input(user, "WHO DO YOU SEEK?", "THE ROOTS SEE ALL") as text|null
+	var/input = ss13tr_input("text", FALSE, null, user, "WHO DO YOU SEEK?", "THE ROOTS SEE ALL", null)
 	if(!input)
 		return
 	if(!user.key)

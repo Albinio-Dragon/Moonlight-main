@@ -16,7 +16,7 @@
 	if(user.has_status_effect(/datum/status_effect/debuff/ritesexpended))
 		to_chat(user,span_warning("I have performed enough rituals for the day... I must rest before communing more."))
 		return
-	var/riteselection = input(user, "Rituals of Creation", src) as null|anything in forgerites
+	var/riteselection = ss13tr_input("list", FALSE, forgerites, user, "Rituals of Creation", src, null)
 	switch(riteselection) // put ur rite selection here
 		if("Ritual of Blessed Reforgance")
 			if(!do_after(user, 5 SECONDS))
@@ -115,7 +115,7 @@
 	if(user.has_status_effect(/datum/status_effect/debuff/ritesexpended))
 		to_chat(user,span_warning("I have performed enough rituals for the day... I must rest before communing more."))
 		return
-	var/riteselection = input(user, "Rituals of Hedonism", src) as null|anything in baothists
+	var/riteselection = ss13tr_input("list", FALSE, baothists, user, "Rituals of Hedonism", src, null)
 	switch(riteselection) // put ur rite selection here
 		if("Rite of Armaments")
 			if(user.has_status_effect(/datum/status_effect/debuff/armamentrites))
@@ -126,7 +126,7 @@
 			for(var/mob/living/carbon/human/persononrune in onrune)
 				if(HAS_TRAIT(persononrune, TRAIT_DEPRAVED))
 					joyridersonrune += persononrune
-			var/mob/living/carbon/human/target = input(user, "Choose a host") as null|anything in joyridersonrune
+			var/mob/living/carbon/human/target = ss13tr_input("list", FALSE, joyridersonrune, user, "Choose a host", null, null)
 			if(!target)
 				return
 			if(!do_after(user, 5 SECONDS))
@@ -185,7 +185,7 @@
 			user.say(user.regionalize_miracle_invocation("Baotha, fill my cup with endless mirth!"))
 			playsound(loc, 'sound/misc/evilevent.ogg', 100, FALSE, -1)
 			var/ritual_type = list("Ozium x3", "Moon Dust x3", "Purified Moondust x2", "Star shugar x2", "Spice x2", "Herozium x2", "Smartium x3", "Grave Powder x3", "Corps Dust x3", "Inferrum x3", "Grenzelhoft Sour x3", "Otavan Red x3", "Otavan White x3", "Elven Red x3", "Valmora Blue x2", "Aged Spiced Wine x2", "Delectable Spiced Wine x2")
-			var/chooselection = input(user, "Rituals of Gedonism", src) as null|anything in ritual_type
+			var/chooselection = ss13tr_input("list", FALSE, ritual_type, user, "Rituals of Gedonism", src, null)
 			var/choose = /obj/item/reagent_containers/powder/ozium
 			var/count = 3
 			if(!chooselection)

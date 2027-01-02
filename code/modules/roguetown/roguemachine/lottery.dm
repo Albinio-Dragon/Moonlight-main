@@ -161,7 +161,7 @@
 			if(selection == "SILVER")
 				mod = 5
 		var/maxwithdraw = min(floor(gamblingprice/mod), 20)
-		var/coin_amt = input(user, "Sayyid, you have [src.gamblingprice] mammon in tithes. You may withdraw [maxwithdraw] [selection] COINS.", src) as null|num
+		var/coin_amt = ss13tr_input("num", FALSE, null, user, "Sayyid, you have [src.gamblingprice] mammon in tithes. You may withdraw [maxwithdraw] [selection] COINS.", src, null)
 		coin_amt = min(round(coin_amt), 20)
 		// TA EDIT END
 		if(coin_amt < 1)

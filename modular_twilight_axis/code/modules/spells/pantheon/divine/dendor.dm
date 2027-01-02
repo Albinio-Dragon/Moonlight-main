@@ -1103,7 +1103,7 @@
 		return
 	var/mob/living/carbon/human/H = user
 	var/list/options = list("Flower seeds", "Bush seed")
-	var/choice = input(H, "Which seed do you conjure?", "Conjure Floral Seed") as null|anything in options
+	var/choice = ss13tr_input("list", FALSE, options, H, "Which seed do you conjure?", "Conjure Floral Seed", null)
 	if(isnull(choice) || QDELETED(H))
 		return
 	var/obj/item/seed

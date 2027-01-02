@@ -351,7 +351,7 @@
 	var/choice = chosen_bundle
 	if(!chosen_bundle)
 		choosing_bundle = TRUE
-		choice = alert(owner, "What type of spells has Noc blessed you with?", "CHOOSE PATH", "Magister", "Enchanter", "Seer")
+		choice = ss13tr_alert(owner, "What type of spells has Noc blessed you with?", "CHOOSE PATH", "Magister", "Enchanter", "Seer")
 		chosen_bundle = choice
 		choosing_bundle = FALSE
 

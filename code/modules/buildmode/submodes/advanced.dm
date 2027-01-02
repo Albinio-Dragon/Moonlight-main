@@ -17,16 +17,16 @@
 	to_chat(c, span_notice("***********************************************************"))
 
 /datum/buildmode_mode/advanced/change_settings(client/c)
-	var/target_path = input(c, "Enter typepath:", "Typepath", "/obj/structure/closet")
+	var/target_path = ss13tr_input("text", TRUE, null, c, "Enter typepath:", "Typepath", "/obj/structure/closet")
 	objholder = text2path(target_path)
 	if(!ispath(objholder))
 		objholder = pick_closest_path(target_path)
 		if(!objholder)
-			alert(c, "No path was selected")
+			ss13tr_alert(c, "No path was selected")
 			return
 		else if(ispath(objholder, /area))
 			objholder = null
-			alert(c, "That path is not allowed.")
+			ss13tr_alert(c, "That path is not allowed.")
 			return
 	BM.log_action("configured advanced mode object type as [objholder].") // TA EDIT
 

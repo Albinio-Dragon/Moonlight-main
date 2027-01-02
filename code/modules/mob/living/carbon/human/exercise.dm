@@ -16,7 +16,7 @@ Exercise Verbs
 	setDir(EAST)
 	visible_message(span_notice("[src] gets down and prepares to do some pushups."), span_notice("You get down for some pushups."), span_notice("You hear rustling."))
 
-	switch(alert(src, "Regular pushups or on your knees?", "Pushups", "Regular", "On Knees"))
+	switch(ss13tr_alert(src, "Regular pushups or on your knees?", "Pushups", "Regular", "On Knees"))
 		if("Regular")
 			visible_message(span_notice("[src] shifts [p_their()] weight onto [p_their()] hands and feet."), span_notice("You move your weight onto your hands and feet."), span_notice("You hear rustling."))
 			execute_pushups(on_knees = FALSE)

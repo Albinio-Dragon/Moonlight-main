@@ -136,7 +136,7 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		if(!current_ticket)
 			to_chat(src, span_notice("You don't have an active admin help ticket to reply to."))
 			return
-		var/msg = input(src, "Reply to the admin team:", "Adminhelp reply") as message|null
+		var/msg = ss13tr_input("message", FALSE, null, src, "Reply to the admin team:", "Adminhelp reply", null)
 		if(!msg)
 			return
 		if(!current_ticket.SendPlayerMessage(msg)) // TA EDIT
@@ -166,7 +166,7 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		var/mob/voice = locate(href_list["voice"])
 		if(QDELETED(schizo) || !voice.client)
 			return
-		var/msg = input(src, "Ask again:", "To the voice of a [schizo.voice_names[voice.client.ckey]]") as text|null
+		var/msg = ss13tr_input("text", FALSE, null, src, "Ask again:", "To the voice of a [schizo.voice_names[voice.client.ckey]]", null)
 		if(msg)
 			mob.schizohelp(msg, TRUE, voice, schizo)
 			schizo.asked_again = TRUE
@@ -518,7 +518,7 @@ GLOBAL_VAR(build_rsc_url) // TA EDIT
 			to_chat(src, span_warning("You have logged in with the same key / IP that is already in round, but because you're in localhost there'll be no popup warning"))
 		else
 			spawn()
-				alert(mob, "You have logged in already with another key this round, please log out of this one NOW or risk being banned!")
+				ss13tr_alert(mob, "You have logged in already with another key this round, please log out of this one NOW or risk being banned!")
 
 	tgui_panel.initialize()
 	/* //TA EDIT BEGIN

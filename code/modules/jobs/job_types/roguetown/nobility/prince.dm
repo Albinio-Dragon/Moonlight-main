@@ -353,7 +353,7 @@
 			if(!guy.mind)
 				return
 			src.say("Be my Champion, [guy]!")
-			var/prompt = alert(guy, "Do wish to be [src]'s Champion?", "Champion", "Yes", "No")
+			var/prompt = ss13tr_alert(guy, "Do wish to be [src]'s Champion?", "Champion", "Yes", "No")
 			if(prompt == "No")
 				return
 

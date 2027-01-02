@@ -115,11 +115,11 @@ GLOBAL_LIST_INIT(virtue_mount_choices_anthrax, (list(
 	the_real_honse.brand_starting_mount(src)
 	mind?.steed = WEAKREF(the_real_honse) // TA EDIT END
 
-	var/has_name = alert(src, "Have you named your noble steed?", "Saddleborn", "Yes", "No")
+	var/has_name = ss13tr_alert(src, "Have you named your noble steed?", "Saddleborn", "Yes", "No")
 	if(!has_name)
 		has_name = "No"
 	if(has_name == "Yes")
-		var/honse_name = sanitize(input(src, "What is your steed's name?", "Saddleborn"))
+		var/honse_name = sanitize(ss13tr_input("text", TRUE, null, src, "What is your steed's name?", "Saddleborn", null))
 		if(honse_name)
 			the_real_honse.name = honse_name
 			the_real_honse.real_name = honse_name

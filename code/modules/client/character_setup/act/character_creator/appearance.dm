@@ -137,7 +137,7 @@
 
 	switch(action)
 		if("marking_use_preset")
-			var/confirm = alert(usr, "Are you sure you want to use a preset (This will clear your existing markings)?", "Markings Preset", "Yes", "No")
+			var/confirm = ss13tr_alert(usr, "Are you sure you want to use a preset (This will clear your existing markings)?", "Markings Preset", "Yes", "No")
 			if(confirm != "Yes")
 				return CHARACTER_ACT_DATA_UPDATE
 			var/list/candidates = marking_sets_for_species(pref_species)

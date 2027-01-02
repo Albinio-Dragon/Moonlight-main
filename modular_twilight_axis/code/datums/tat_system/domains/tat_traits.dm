@@ -1854,7 +1854,7 @@
 	if(HAS_TRAIT(editor, TRAIT_EDIT_DESCRIPTORS) || HAS_TRAIT(H, TRAIT_EDIT_DESCRIPTORS))
 		choices += "Descriptors"
 
-	var/chosen = input(editor, "Change what on [H]?", "Shape Flesh") as null|anything in choices
+	var/chosen = ss13tr_input("list", FALSE, choices, editor, "Change what on [H]?", "Shape Flesh", null)
 	if(!chosen)
 		return FALSE
 
@@ -1867,7 +1867,7 @@
 				valid_hairstyles[hair.name] = hair_type
 				qdel(hair)
 
-			var/new_style = input(editor, "Choose [H]'s hairstyle", "Hair Styling") as null|anything in valid_hairstyles
+			var/new_style = ss13tr_input("list", FALSE, valid_hairstyles, editor, "Choose [H]'s hairstyle", "Hair Styling", null)
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
 				if(head && head.bodypart_features)
@@ -1960,7 +1960,7 @@
 			var/list/valid_gradients = list()
 			for(var/gradient_type in GLOB.hair_gradients)
 				valid_gradients[gradient_type] = gradient_type
-			var/new_style = input(editor, "Choose [H]'s natural gradient", "Secondary Natural Hair Gradient") as null|anything in valid_gradients
+			var/new_style = ss13tr_input("list", FALSE, valid_gradients, editor, "Choose [H]'s natural gradient", "Secondary Natural Hair Gradient", null)
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
 				if(head && head.bodypart_features)
@@ -2013,7 +2013,7 @@
 			var/list/valid_gradients = list()
 			for(var/gradient_type in GLOB.hair_gradients)
 				valid_gradients[gradient_type] = gradient_type
-			var/new_style = input(editor, "Choose [H]'s dye gradient", "Hair Third Dye Gradient") as null|anything in valid_gradients
+			var/new_style = ss13tr_input("list", FALSE, valid_gradients, editor, "Choose [H]'s dye gradient", "Hair Third Dye Gradient", null)
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
 				if(head && head.bodypart_features)
@@ -2068,7 +2068,7 @@
 				var/datum/sprite_accessory/hair/facial/facial = new facial_type()
 				valid_facial_hairstyles[facial.name] = facial_type
 				qdel(facial)
-			var/new_style = input(editor, "Choose [H]'s facial hairstyle", "Hair Styling") as null|anything in valid_facial_hairstyles
+			var/new_style = ss13tr_input("list", FALSE, valid_facial_hairstyles, editor, "Choose [H]'s facial hairstyle", "Hair Styling", null)
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
 				if(head && head.bodypart_features)
@@ -2094,7 +2094,7 @@
 				var/datum/sprite_accessory/accessory/acc = new accessory_type()
 				valid_accessories[acc.name] = accessory_type
 				qdel(acc)
-			var/new_style = input(editor, "Choose [H]'s accessory", "Accessory Styling") as null|anything in valid_accessories
+			var/new_style = ss13tr_input("list", FALSE, valid_accessories, editor, "Choose [H]'s accessory", "Accessory Styling", null)
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
 				if(head && head.bodypart_features)
@@ -2114,7 +2114,7 @@
 				var/datum/sprite_accessory/face_detail/detail = new detail_type()
 				valid_details[detail.name] = detail_type
 				qdel(detail)
-			var/new_detail = input(editor, "Choose [H]'s face detail", "Face Detail") as null|anything in valid_details
+			var/new_detail = ss13tr_input("list", FALSE, valid_details, editor, "Choose [H]'s face detail", "Face Detail", null)
 			if(new_detail)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
 				if(head && head.bodypart_features)
@@ -2133,7 +2133,7 @@
 				var/obj/item/organ/penis/temp_penis = new penis_type
 				valid_penis_organs[temp_penis.name] = penis_type
 				qdel(temp_penis)
-			var/new_style = input(editor, "Choose [H]'s penis type", "Penis Customization") as null|anything in valid_penis_organs
+			var/new_style = ss13tr_input("list", FALSE, valid_penis_organs, editor, "Choose [H]'s penis type", "Penis Customization", null)
 			if(new_style)
 				if(new_style == "none")
 					var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
@@ -2182,7 +2182,7 @@
 				var/datum/sprite_accessory/testicles/testicles = new testicle_path()
 				valid_testicle_types[testicles.name] = testicle_path
 				qdel(testicles)
-			var/new_style = input(editor, "Choose [H]'s testicles type", "Testicles Customization") as null|anything in valid_testicle_types
+			var/new_style = ss13tr_input("list", FALSE, valid_testicle_types, editor, "Choose [H]'s testicles type", "Testicles Customization", null)
 			if(new_style)
 				if(new_style == "none")
 					var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
@@ -2208,7 +2208,7 @@
 				var/datum/sprite_accessory/breasts/breasts = new breast_path()
 				valid_breast_types[breasts.name] = breast_path
 				qdel(breasts)
-			var/new_style = input(editor, "Choose [H]'s breast type", "Breast Customization") as null|anything in valid_breast_types
+			var/new_style = ss13tr_input("list", FALSE, valid_breast_types, editor, "Choose [H]'s breast type", "Breast Customization", null)
 			if(new_style)
 				if(new_style == "none")
 					var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
@@ -2230,7 +2230,7 @@
 
 		if("Vagina")
 			var/list/valid_vagina_types = list("none", "human", "hairy", "spade", "furred", "gaping", "cloaca")
-			var/new_style = input(editor, "Choose [H]'s vagina type", "Vagina Customization") as null|anything in valid_vagina_types
+			var/new_style = ss13tr_input("list", FALSE, valid_vagina_types, editor, "Choose [H]'s vagina type", "Vagina Customization", null)
 			if(new_style)
 				if(new_style == "none")
 					var/obj/item/organ/vagina/vagina = H.getorganslot(ORGAN_SLOT_VAGINA)
@@ -2256,7 +2256,7 @@
 
 		if("Breast Size")
 			var/list/breast_sizes = list("Flat", "Slight", "Small", "Moderate", "Large", "Generous", "Heavy", "Massive", "Heaping", "Obscene")
-			var/new_size = input(editor, "Choose [H]'s breast size", "Breast Size") as null|anything in breast_sizes
+			var/new_size = ss13tr_input("list", FALSE, breast_sizes, editor, "Choose [H]'s breast size", "Breast Size", null)
 			if(new_size)
 				var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
 				if(breasts)
@@ -2288,7 +2288,7 @@
 
 		if("Penis Size")
 			var/list/penis_sizes = list("small", "average", "large")
-			var/new_size = input(editor, "Choose [H]'s penis size", "Penis Size") as null|anything in penis_sizes
+			var/new_size = ss13tr_input("list", FALSE, penis_sizes, editor, "Choose [H]'s penis size", "Penis Size", null)
 			if(new_size)
 				var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
 				if(penis)
@@ -2306,7 +2306,7 @@
 
 		if("Testicle Size")
 			var/list/testicle_sizes = list("small", "average", "large")
-			var/new_size = input(editor, "Choose [H]'s testicle size", "Testicle Size") as null|anything in testicle_sizes
+			var/new_size = ss13tr_input("list", FALSE, testicle_sizes, editor, "Choose [H]'s testicle size", "Testicle Size", null)
 			if(new_size)
 				var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
 				if(testicles)
@@ -2328,7 +2328,7 @@
 				var/datum/sprite_accessory/tail/tail = new tail_path()
 				valid_tails[tail.name] = tail_path
 				qdel(tail)
-			var/new_style = input(editor, "Choose [H]'s tail", "Tail Customization") as null|anything in valid_tails
+			var/new_style = ss13tr_input("list", FALSE, valid_tails, editor, "Choose [H]'s tail", "Tail Customization", null)
 			if(new_style)
 				if(new_style == "none")
 					var/obj/item/organ/tail/tail = H.getorganslot(ORGAN_SLOT_TAIL)
@@ -2394,7 +2394,7 @@
 				var/datum/sprite_accessory/ears/ears = new ears_path()
 				valid_ears[ears.name] = ears_path
 				qdel(ears)
-			var/new_style = input(editor, "Choose [H]'s ears", "Ears Customization") as null|anything in valid_ears
+			var/new_style = ss13tr_input("list", FALSE, valid_ears, editor, "Choose [H]'s ears", "Ears Customization", null)
 			if(new_style)
 				var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
 				if(!ears)
@@ -2460,7 +2460,7 @@
 				var/datum/sprite_accessory/horns/horns = new horns_path()
 				valid_horns[horns.name] = horns_path
 				qdel(horns)
-			var/new_style = input(editor, "Choose [H]'s horns", "Horns Customization") as null|anything in valid_horns
+			var/new_style = ss13tr_input("list", FALSE, valid_horns, editor, "Choose [H]'s horns", "Horns Customization", null)
 			if(new_style)
 				if(new_style == "none")
 					var/obj/item/organ/horns/horns = H.getorganslot(ORGAN_SLOT_HORNS)
@@ -2506,7 +2506,7 @@
 				var/datum/sprite_accessory/wings/wings = new wings_path()
 				valid_wings[wings.name] = wings_path
 				qdel(wings)
-			var/new_style = input(editor, "Choose [H]'s wings", "Wings Customization") as null|anything in valid_wings
+			var/new_style = ss13tr_input("list", FALSE, valid_wings, editor, "Choose [H]'s wings", "Wings Customization", null)
 			if(new_style)
 				if(new_style == "none")
 					var/obj/item/organ/wings/wings = H.getorganslot(ORGAN_SLOT_WINGS)
@@ -2555,7 +2555,7 @@
 			for(var/path in species_choices)
 				var/datum/descriptor_choice/C = DESCRIPTOR_CHOICE(path)
 				choice_map[C.name] = path
-			var/choice_name = input(editor, "Which feature do you want to describe on [H]?", "Standard Descriptors") as null|anything in choice_map
+			var/choice_name = ss13tr_input("list", FALSE, choice_map, editor, "Which feature do you want to describe on [H]?", "Standard Descriptors", null)
 			if(!choice_name)
 				return FALSE
 			var/choice_type = choice_map[choice_name]
@@ -2565,7 +2565,7 @@
 				var/datum/mob_descriptor/descriptor = MOB_DESCRIPTOR(desc_type)
 				if(descriptor)
 					picklist[descriptor.name] = desc_type
-			var/picked_name = input(editor, "Choose a new description for [choice_name]:", "Describe Target") as null|anything in picklist
+			var/picked_name = ss13tr_input("list", FALSE, picklist, editor, "Choose a new description for [choice_name]:", "Describe Target", null)
 			if(picked_name)
 				for(var/old_name in picklist)
 					H.remove_mob_descriptor(picklist[old_name])
@@ -2604,7 +2604,7 @@
 			label = "[A.color_key_names[i]]"
 
 		var/list/modes = list("Skin", "Mutant 1", "Mutant 2", "Mutant 3", "Custom")
-		var/mode = input(editor, "Set [H]'s [label] (current: [colors[i]])", "Colors") as null|anything in modes
+		var/mode = ss13tr_input("list", FALSE, modes, editor, "Set [H]'s [label] (current: [colors[i]])", "Colors", null)
 		if(!mode)
 			continue
 

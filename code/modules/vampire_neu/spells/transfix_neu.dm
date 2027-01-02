@@ -75,7 +75,7 @@
 		revert_cast(user)
 		return
 
-	transfix_msg = input(user, "Soothe them. Dominate them. Speak and they will succumb.", "Transfix") as message|null
+	transfix_msg = ss13tr_input("message", FALSE, null, user, "Soothe them. Dominate them. Speak and they will succumb.", "Transfix", null)
 	if(!transfix_msg || length(transfix_msg) < 10)
 		to_chat(user, span_userdanger("This not enough to ensnare their mind!"))
 		revert_cast()

@@ -238,7 +238,7 @@
 					to_chat(recipient, span_danger("DISCLAIMER: This Second Choice option exists to support roleplay and backstory continuity, not to diminish the threat or narrative weight of vampires, werewolves, or similar antagonistic entities. You are a tortured survivor of the Otavan Inquisition, and your very LUX fears them. Failure to roleplay this appropriately may result in this option's removal. Have fun and don't be cringe."))
 			// blood color selection
 			if(choice != SC_PALLID)
-				var/blood_color = input(recipient, "Choose the color of your blood.", "Blood Color") as null | anything in list("Coal Black", "Dark Red", "Rust Red")
+				var/blood_color = ss13tr_input("list", FALSE, list("Coal Black", "Dark Red", "Rust Red"), recipient, "Choose the color of your blood.", "Blood Color", null)
 				switch(blood_color)
 					if("Dark Red")
 						recipient.dna.species.blood_color = "#530000"

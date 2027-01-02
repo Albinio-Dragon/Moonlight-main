@@ -12,7 +12,7 @@
 		to_chat(src, span_warning("You must wait [remaining] seconds before using Telepathy again!"))
 		return
 
-	var/msg = input(src, "Send a message", "COMMAND")
+	var/msg = ss13tr_input("text", TRUE, null, src, "Send a message", "COMMAND", null)
 	if(!msg)
 		return
 

@@ -20,7 +20,7 @@
 		to_chat(user, "<span class='boldwarning'>I cannot send IC messages (muted).</span>")
 		return FALSE
 	else if(!params)
-		var/custom_emote = copytext(sanitize(input(user, "What does your character subtly do?") as text|null), 1, MAX_MESSAGE_LEN)
+		var/custom_emote = copytext(sanitize(ss13tr_input("text", FALSE, null, user, "What does your character subtly do?", null, null)), 1, MAX_MESSAGE_LEN)
 		if(custom_emote)
 			message = custom_emote
 			emote_type = EMOTE_VISIBLE
@@ -46,7 +46,7 @@
 			mobsinview += L
 			if(!L.rogue_sneaking && L.name != "Unknown") // do not let hidden/unknown targets be added to list
 				mobspickable += L
-	var/choice = input(src, "Pick a target?", "Subtle Emote") in mobspickable
+	var/choice = ss13tr_input("list", TRUE, mobspickable, src, "Pick a target?", "Subtle Emote", null)
 	log_message("SUBTLE ([ismob(choice) ? "to [key_name(choice)]" : choice]) - [log_text]", LOG_SUBTLE)
 	to_chat(src, "<i>[message]</i>")
 

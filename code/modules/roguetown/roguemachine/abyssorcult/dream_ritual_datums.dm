@@ -544,7 +544,7 @@
 	if(!target)
 		return FALSE
 
-	var/message = input(leader, "Enter your vision (remember trailing punctuation!)", "REACHING OUT, THROUGH DREAM") as text
+	var/message = ss13tr_input("text", TRUE, null, leader, "Enter your vision (remember trailing punctuation!)", "REACHING OUT, THROUGH DREAM", null)
 	if(!message || !length(message))
 		return FALSE
 

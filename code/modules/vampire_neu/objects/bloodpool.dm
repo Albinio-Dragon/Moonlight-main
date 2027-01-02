@@ -768,7 +768,7 @@ GLOBAL_LIST_EMPTY(crimson_crucible_personal_servant_summons)
 		if("View Details")
 			project.show_details(user)
 		if("Cancel Project")
-			if(alert(user, "Cancel [project.display_name]?<BR>All invested vitae will be refunded.", "CANCELLATION", list("Yes", "No")) == "Yes")
+			if(ss13tr_alert(user, "Cancel [project.display_name]?<BR>All invested vitae will be refunded.", "CANCELLATION", list("Yes", "No")) == "Yes")
 				cancel_project(project_type)
 
 /obj/structure/vampire/bloodpool/proc/complete_project(project_type)
@@ -829,7 +829,7 @@ GLOBAL_LIST_EMPTY(crimson_crucible_personal_servant_summons)
 	return TRUE
 
 /datum/vampire_project/proc/confirm_start(mob/living/user)
-	return alert(user, "Begin [display_name]? [description]. Total Cost: [total_cost].You can contribute vitae over time.", "PROJECT START", "MAKE IT SO", "I RESCIND") == "MAKE IT SO"
+	return ss13tr_alert(user, "Begin [display_name]? [description]. Total Cost: [total_cost].You can contribute vitae over time.", "PROJECT START", "MAKE IT SO", "I RESCIND") == "MAKE IT SO"
 
 /datum/vampire_project/proc/on_start(mob/living/user)
 	return
@@ -841,7 +841,7 @@ GLOBAL_LIST_EMPTY(crimson_crucible_personal_servant_summons)
 
 	var/max_contribution = min(user.bloodpool, total_cost - paid_amount)
 
-	var/contribution = input(user, "How much vitae to contribute? (Max: [max_contribution])", "CONTRIBUTION") as num|null
+	var/contribution = ss13tr_input("num", FALSE, null, user, "How much vitae to contribute? (Max: [max_contribution])", "CONTRIBUTION", null)
 
 	//setting this to 1, since you don't want fractions below 1
 	if(!contribution || contribution < 1)

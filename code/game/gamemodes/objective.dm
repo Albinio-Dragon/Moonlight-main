@@ -53,7 +53,7 @@ GLOBAL_LIST(admin_objective_list) //Prefilled admin assignable objective list
 	if(target && target.current)
 		def_value = target.current
 
-	var/mob/new_target = input(admin,"Select target:", "Objective target", def_value) as null|anything in sortNames(possible_targets)
+	var/mob/new_target = ss13tr_input("list", FALSE, sortNames(possible_targets), admin, "Select target:", "Objective target", def_value)
 	if (!new_target)
 		return
 
@@ -483,12 +483,12 @@ GLOBAL_LIST_EMPTY(possible_items)
 
 /datum/objective/steal/admin_edit(mob/admin)
 	var/list/possible_items_all = GLOB.possible_items
-	var/new_target = input(admin,"Select target:", "Objective target", steal_target) as null|anything in sortNames(possible_items_all)+"custom"
+	var/new_target = ss13tr_input("list", FALSE, sortNames(possible_items_all)+"custom", admin, "Select target:", "Objective target", steal_target)
 	if (!new_target)
 		return
 
 	if (new_target == "custom") //Can set custom items.
-		var/custom_path = input(admin,"Search for target item type:","Type") as null|text
+		var/custom_path = ss13tr_input("text", FALSE, null, admin, "Search for target item type:", "Type", null)
 		if (!custom_path)
 			return
 		var/obj/item/custom_target = pick_closest_path(custom_path, make_types_fancy(subtypesof(/obj/item)))
@@ -548,7 +548,7 @@ GLOBAL_LIST_EMPTY(possible_items)
 	return captured_amount >= target_amount
 
 /datum/objective/capture/admin_edit(mob/admin)
-	var/count = input(admin,"How many mobs to capture ?","capture",target_amount) as num|null
+	var/count = ss13tr_input("num", FALSE, null, admin, "How many mobs to capture ?", "capture", target_amount)
 	if(count)
 		target_amount = count
 	update_explanation_text()

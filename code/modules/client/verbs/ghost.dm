@@ -22,7 +22,7 @@ GLOBAL_LIST_INIT(ghost_verbs, list(
 	set name = "Journey to the Underworld"
 	set category = "Spirit"
 
-	switch(alert(usr, "Descend to the Underworld?",,"Yes","No"))
+	switch(ss13tr_alert(usr, "Descend to the Underworld?",,"Yes","No"))
 		if("Yes")
 			if(istype(mob, /mob/living/carbon/human))
 				var/mob/living/carbon/human/D = mob
@@ -42,7 +42,7 @@ GLOBAL_LIST_INIT(ghost_verbs, list(
 	if(!(mob.stat == DEAD && isliving(mob)))
 		return
 
-	var/response = alert(src, "Are you sure you want to leave your body?", "Leave Your Body", "Leave Body", "Stay")
+	var/response = ss13tr_alert(src, "Are you sure you want to leave your body?", "Leave Your Body", "Leave Body", "Stay")
 	if(response != "Leave Body")
 		return
 	if(!(mob.stat == DEAD && isliving(mob)))

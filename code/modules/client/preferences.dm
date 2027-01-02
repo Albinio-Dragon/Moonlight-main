@@ -403,7 +403,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	custom_cmode_file = upload_path
 
-	var/songname = input(user, "Name your custom combat music:", "Song Name", filename) as text|null
+	var/songname = ss13tr_input("text", FALSE, null, user, "Name your custom combat music:", "Song Name", filename)
 	if(songname)
 		custom_cmode_name = sanitize_custom_combat_music_display_name(songname)
 	else

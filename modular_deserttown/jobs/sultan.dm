@@ -98,7 +98,7 @@
 					"Naledi" = /datum/virtue/origin/naledi,
 					"Zybantu" = /datum/virtue/origin/zybantian)
 					var/new_origin
-					var/choice = input(player, "Your origins are not compatible with the Sultanate. Where do you hail from?", "ANCESTRY") as anything in new_origins
+					var/choice = ss13tr_input("list", TRUE, new_origins, player, "Your origins are not compatible with the Sultanate. Where do you hail from?", "ANCESTRY", null)
 					if(choice)
 						new_origin = new_origins[choice]
 					else
@@ -353,7 +353,7 @@
 
 /obj/effect/proc_holder/spell/self/grant_title/sultan/cast(list/targets, mob/user = usr)
 	. = ..()
-	var/granted_title = input(user, "What title do you wish to grant?", "[name]") as null|text
+	var/granted_title = ss13tr_input("text", FALSE, null, user, "What title do you wish to grant?", "[name]", null)
 	granted_title = reject_bad_text(granted_title, title_length)
 	if(!granted_title)
 		return
@@ -366,7 +366,7 @@
 	if(!length(recruitment))
 		to_chat(user, span_warning("There are no potential honoraries in range."))
 		return
-	var/inputty = input(user, "Select an honorary!", "[name]") as anything in recruitment
+	var/inputty = ss13tr_input("list", TRUE, recruitment, user, "Select an honorary!", "[name]", null)
 	if(inputty)
 		var/mob/living/carbon/human/recruit = recruitment[inputty]
 		if(!QDELETED(recruit) && (recruit in get_hearers_in_view(title_range, user)))
@@ -419,7 +419,7 @@
 	if(!length(recruitment))
 		to_chat(user, span_warning("There are no potential honoraries in range."))
 		return
-	var/inputty = input(user, "Select an honorary!", "[name]") as anything in recruitment
+	var/inputty = ss13tr_input("list", TRUE, recruitment, user, "Select an honorary!", "[name]", null)
 	if(inputty)
 		var/mob/living/carbon/human/recruit = recruitment[inputty]
 		if(!QDELETED(recruit) && (recruit in get_hearers_in_view(nobility_range, user)))

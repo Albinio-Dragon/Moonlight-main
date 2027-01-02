@@ -445,7 +445,7 @@
 		return FALSE
 
 	var/datum/mind/commander = user.mind // TA EDIT
-	var/calltext = sanitize(input(user, "Send Your Will To Your Undead", "UNDEAD ANNOUNCE") as text|null)
+	var/calltext = sanitize(ss13tr_input("text", FALSE, null, user, "Send Your Will To Your Undead", "UNDEAD ANNOUNCE", null))
 	if(!calltext || QDELETED(src) || QDELETED(user) || user.stat || user.mind != commander || commander.current != user) // TA EDIT
 		return FALSE
 

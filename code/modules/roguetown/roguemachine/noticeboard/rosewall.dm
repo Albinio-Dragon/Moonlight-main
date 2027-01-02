@@ -312,7 +312,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 			to_chat(sender, span_notice("[responder.real_name] responded negatively to my offer."))
 			to_chat(responder, span_notice("I responded negatively to [sender.real_name]."))
 			if(is_bathhouse_worker(responder))
-				var/status_choice = alert(responder, "Would you like to change your Rosewall status?", "Rosewall Status", ROSEWALL_STATUS_HIRED, ROSEWALL_STATUS_DND, "Keep Current")
+				var/status_choice = ss13tr_alert(responder, "Would you like to change your Rosewall status?", "Rosewall Status", ROSEWALL_STATUS_HIRED, ROSEWALL_STATUS_DND, "Keep Current")
 				if(status_choice == ROSEWALL_STATUS_HIRED || status_choice == ROSEWALL_STATUS_DND)
 					if(set_worker_status(responder, status_choice))
 						to_chat(responder, span_notice("After declining the offer, I set my Rosewall status to: <b>[status_choice]</b>."))

@@ -23,7 +23,7 @@
 	if(BP.flesh_written_text)
 		to_chat(user,span_info("There are already letters carved into it. I have to wait untill it heals."))
 		return FALSE
-	text_to_write = input(user,"Which words would your cruelty carve upon thy flesh?")
+	text_to_write = ss13tr_input("text", TRUE, null, user, "Which words would your cruelty carve upon thy flesh?", null, null)
 	if(!text_to_write)
 		return FALSE
 	display_results(user, target, span_notice("I begin to write on [target]'s [parse_zone(target_zone)]..."),

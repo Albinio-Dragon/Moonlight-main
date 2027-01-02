@@ -533,7 +533,7 @@ SUBSYSTEM_DEF(bard_music)
 	var/obj/item/rogue/instrument/candidate_instrument = member.instrument
 	if(QDELETED(src) || !band_invite_active || prompt_token != band_invite_token || !band_ready(candidate, candidate_instrument))
 		return
-	var/answer = alert(candidate, "[band_invite_leader.real_name] предлагает сыграть с вами. Согласиться?", "Приглашение в группу", "Да", "Нет")
+	var/answer = ss13tr_alert(candidate, "[band_invite_leader.real_name] предлагает сыграть с вами. Согласиться?", "Приглашение в группу", "Да", "Нет")
 	if(QDELETED(src) || !band_invite_active || !band_accepting || prompt_token != band_invite_token)
 		return
 	if(answer != "Да" || !band_ready(candidate, candidate_instrument))
@@ -543,7 +543,7 @@ SUBSYSTEM_DEF(bard_music)
 		return
 	if(!band_repeating)
 		candidate_instrument.ensure_timed_tracks()
-		var/choice = input(candidate, "Which track will you perform?", "Band Track") as null|anything in candidate_instrument.song_list
+		var/choice = ss13tr_input("list", FALSE, candidate_instrument.song_list, candidate, "Which track will you perform?", "Band Track", null)
 		if(QDELETED(src) || !band_invite_active || !band_accepting || prompt_token != band_invite_token)
 			return
 		if(!choice || !band_ready(candidate, candidate_instrument))
@@ -554,7 +554,7 @@ SUBSYSTEM_DEF(bard_music)
 		member.track_title = choice
 		var/datum/bard_timed_track/track = candidate_instrument.timed_tracks[choice]
 		if(track?.custom && track.phrases.len)
-			member.sing = alert(candidate, "Use timed singing?", "Band Mode", "Sing", "Mute") == "Sing"
+			member.sing = ss13tr_alert(candidate, "Use timed singing?", "Band Mode", "Sing", "Mute") == "Sing"
 	if(QDELETED(src) || !band_invite_active || !band_accepting || prompt_token != band_invite_token)
 		return
 	if(!band_ready(candidate, candidate_instrument))
@@ -592,7 +592,7 @@ SUBSYSTEM_DEF(bard_music)
 		names += !QDELETED(member.player) ? member.player.real_name : "Unavailable"
 	// An unanswered confirmation must not keep preparation channels occupied.
 	clear_band_preloads()
-	var/answer = alert(band_invite_leader, "С вами готовы сыграть: [jointext(names, ", ")]. Начать?", "Группа готова", "Да", "Нет")
+	var/answer = ss13tr_alert(band_invite_leader, "С вами готовы сыграть: [jointext(names, ", ")]. Начать?", "Группа готова", "Да", "Нет")
 	if(QDELETED(src) || !band_invite_active || invite_token != band_invite_token)
 		return
 	if(answer == "Да")
@@ -867,7 +867,7 @@ SUBSYSTEM_DEF(bard_music)
 				return TRUE
 			lastfilechange = world.time
 			var/path = "[song_file]"
-			var/entry = input(user, "Name your song:", "Song Name") as text|null
+			var/entry = ss13tr_input("text", FALSE, null, user, "Name your song:", "Song Name", null)
 			if(QDELETED(src) || !user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 				return TRUE
 			var/songname = strip_html(entry, MAX_NAME_LEN)
@@ -894,7 +894,7 @@ SUBSYSTEM_DEF(bard_music)
 				stop_music(user)
 			else
 				var/datum/bard_timed_track/track = get_selected_track()
-				var/play_mode = saved_band_members.len ? "Group" : alert(user, "How do you want to perform [track?.title]?", "Play Music", "Solo", "Group", "Cancel")
+				var/play_mode = saved_band_members.len ? "Group" : ss13tr_alert(user, "How do you want to perform [track?.title]?", "Play Music", "Solo", "Group", "Cancel")
 				if(play_mode == "Solo")
 					play_track(user, track)
 				else if(play_mode == "Group")
@@ -904,7 +904,7 @@ SUBSYSTEM_DEF(bard_music)
 						var/list/names = list()
 						for(var/datum/bard_band_member/member as anything in saved_band_members)
 							names += member.player ? member.player.real_name : "Unknown"
-						var/choice = alert(user, "Вы играли вместе с: [jointext(names, ", ")].", "Группа", "Собрать заново", "Играть так же", "Выйти")
+						var/choice = ss13tr_alert(user, "Вы играли вместе с: [jointext(names, ", ")].", "Группа", "Собрать заново", "Играть так же", "Выйти")
 						if(choice == "Выйти")
 							saved_band_members = list()
 						else if(choice == "Собрать заново" || choice == "Играть так же")

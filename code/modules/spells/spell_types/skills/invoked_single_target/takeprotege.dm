@@ -67,7 +67,7 @@
 			reset_spell_cooldown()
 			return FALSE
 
-	if(alert(L, "[H.name] offers to take you as their protégé. They will have the read on you. Do you accept?", "Take Protégé", "I ACCEPT", "I REFUSE") == "I REFUSE")
+	if(ss13tr_alert(L, "[H.name] offers to take you as their protégé. They will have the read on you. Do you accept?", "Take Protégé", "I ACCEPT", "I REFUSE") == "I REFUSE")
 		to_chat(H, span_warning("[L.name] has declined the bond."))
 		reset_spell_cooldown()
 		return FALSE
@@ -290,7 +290,7 @@
 		to_chat(H, span_warning("I have already taken two protégés. I will take no more."))
 		reset_spell_cooldown()
 		return FALSE
-	if(alert(L, "[H.name] offers to take you as their protégé. They will teach you with more patience, but you will be a poor teacher yourself, for good. Do you accept?", "Take Protégé", "I ACCEPT", "I REFUSE") != "I ACCEPT")
+	if(ss13tr_alert(L, "[H.name] offers to take you as their protégé. They will teach you with more patience, but you will be a poor teacher yourself, for good. Do you accept?", "Take Protégé", "I ACCEPT", "I REFUSE") != "I ACCEPT")
 		to_chat(H, span_warning("[L.name] has declined."))
 		reset_spell_cooldown()
 		return FALSE

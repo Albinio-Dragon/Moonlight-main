@@ -872,7 +872,7 @@ GLOBAL_LIST_INIT(church_relic_colors, list(
 	if(!GLOB.church_devotion.can_use_shepherd(src))
 		return
 	visible_message(span_cult("[src] тихо возносит молитву.")) // TA EDIT
-	var/message = input(src, "Обратиться к духовенству.", "Глас Пастыря") as text|null // TA EDIT
+	var/message = ss13tr_input("text", FALSE, null, src, "Обратиться к духовенству.", "Глас Пастыря", null) // TA EDIT
 	if(!isnull(message))
 		GLOB.church_devotion.send_shepherd_message(src, message)
 

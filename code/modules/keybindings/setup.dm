@@ -29,7 +29,7 @@
 		"Classic" = SKIN_MACROSET_CLASSIC_INPUT,
 		"Modern" = SKIN_MACROSET_HOTKEYS
 	)
-	var/choice = input(src, "Select a keybinding mode:") as null|anything in macrosets
+	var/choice = ss13tr_input("list", FALSE, macrosets, src, "Select a keybinding mode:", null, null)
 	if(!choice)
 		return
 	winset(src, null, "mainwindow.macro=[macrosets[choice]]")

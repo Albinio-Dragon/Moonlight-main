@@ -16,7 +16,7 @@
 	for(var/path in gen_paths)
 		var/datum/mapGenerator/MP = path
 		options[initial(MP.buildmode_name)] = path
-	var/type = input(c,"Select Generator Type","Type") as null|anything in options
+	var/type = ss13tr_input("list", FALSE, options, c, "Select Generator Type", "Type", null)
 	if(!type)
 		return
 
@@ -38,7 +38,7 @@
 		var/datum/mapGenerator/G = new generator_path
 		G.defineRegion(cornerA, cornerB, 1)
 		highlight_region(G.map)
-		var/confirm = alert(c, "Are you sure you want to run the map generator?", "Run generator", "Yes", "No")
+		var/confirm = ss13tr_alert(c, "Are you sure you want to run the map generator?", "Run generator", "Yes", "No")
 		if(confirm == "Yes")
 			G.generate()
 			BM.log_action("ran map generator '[G.buildmode_name]' ([generator_path]) in the region from [AREACOORD(cornerA)] to [AREACOORD(cornerB)].") // TA EDIT START

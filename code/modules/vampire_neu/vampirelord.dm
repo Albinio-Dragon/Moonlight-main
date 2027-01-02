@@ -144,7 +144,7 @@
 		to_chat(src, span_warning("[ruler] is still conscious."))
 		return
 
-	switch(alert(ruler, "Submit and Pledge Allegiance to [name]?", "SUBMISSION", "Yes", "No"))
+	switch(ss13tr_alert(ruler, "Submit and Pledge Allegiance to [name]?", "SUBMISSION", "Yes", "No"))
 		if("Yes")
 			SSmapping.retainer.king_submitted = TRUE
 		if("No")

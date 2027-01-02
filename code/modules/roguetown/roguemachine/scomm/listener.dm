@@ -38,7 +38,7 @@
 	return ..()
 
 /obj/item/listeningdevice/attack_self(mob/living/user)
-	var/input = input(user, "SIX LETTERS", "BEND AN EAR")
+	var/input = ss13tr_input("text", TRUE, null, user, "SIX LETTERS", "BEND AN EAR", null)
 	if(!input)
 		label = null
 		inqdesc = "An ever-attentive ear... [span_notice("This ear hasn't been bent. It's unlabelled.")]"

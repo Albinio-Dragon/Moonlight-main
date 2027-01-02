@@ -219,7 +219,7 @@
 		return
 
 	var/mob/living/carbon/human/H = src
-	var/speak = input("What do you speak of?", "ZIZO") as text|null
+	var/speak = ss13tr_input("text", FALSE, null, "What do you speak of?", "ZIZO", null, null)
 	if(!speak)
 		return
 	whisper("O schlet'a ty'schkotot ty'skvoro...")
@@ -583,9 +583,9 @@
 		if(V.special_role == "Zizoid Lackey")
 			possible |= V.current
 
-	var/mob/living/carbon/human/choice = input(src, "Whom do you no longer have use for?", "TWILIGHT AXIS") as null|anything in possible
+	var/mob/living/carbon/human/choice = ss13tr_input("list", FALSE, possible, src, "Whom do you no longer have use for?", "TWILIGHT AXIS", null)
 	if(choice)
-		var/alert = alert(src, "Are you sure?", "TWILIGHT AXIS", "Yes", "Cancel")
+		var/alert = ss13tr_alert(src, "Are you sure?", "TWILIGHT AXIS", "Yes", "Cancel")
 		if(alert == "Yes")
 			visible_message(span_danger("[src] reaches out, ripping up [choice]'s soul!</span>"))
 			to_chat(choice, span_danger("I HAVE FAILED MY LEADER! I HAVE FAILED ZIZO! NOTHING ELSE BUT DEATH REMAINS FOR ME NOW!"))

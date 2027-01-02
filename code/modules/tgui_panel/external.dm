@@ -17,7 +17,7 @@
 	nuke_chat()
 
 	// Failed to fix, using tg_alert as fallback
-	action = alert(src, "Did that work?", "", "Yes", "No, switch to old ui")
+	action = ss13tr_alert(src, "Did that work?", "", "Yes", "No, switch to old ui")
 	if (action == "No, switch to old ui")
 		winset(src, "outputwindow.legacy_output_selector", "left=output_legacy")
 		log_tgui(src, "Failed to fix.", context = "verb/fix_tgui_panel")

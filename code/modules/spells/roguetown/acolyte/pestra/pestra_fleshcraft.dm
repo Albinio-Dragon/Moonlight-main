@@ -45,7 +45,7 @@
 		return FALSE
 
 	if(!(target == user))
-		var/consent = alert(target, "[user] offers a reshape. Accept?", "Fleshcraft", "Yes", "No")
+		var/consent = ss13tr_alert(target, "[user] offers a reshape. Accept?", "Fleshcraft", "Yes", "No")
 		if(consent != "Yes" || QDELETED(target))
 			to_chat(user, span_warning("The reshape was rejected."))
 			revert_cast()
@@ -355,7 +355,7 @@
 		to_chat(chooser, span_warning("You can only reset someone to the appearance of the character they are currently playing."))
 		return FALSE
 
-	var/confirm = alert(chooser, "Reset [H]'s appearance to match their character preferences? This will reapply physical features, colors, and descriptors but will not change name, skills, or abilities.", "Reset Appearance", "Yes", "No")
+	var/confirm = ss13tr_alert(chooser, "Reset [H]'s appearance to match their character preferences? This will reapply physical features, colors, and descriptors but will not change name, skills, or abilities.", "Reset Appearance", "Yes", "No")
 	if(confirm != "Yes")
 		return FALSE
 

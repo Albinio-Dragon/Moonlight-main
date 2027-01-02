@@ -130,7 +130,7 @@
 	var/mob/living/carbon/human/bonded = target
 
 	// Get second target
-	var/mob/living/carbon/human/second_target = input(owner, "Who will you bond [bonded] with?") as null|mob in (oviewers(5, owner) - bonded)
+	var/mob/living/carbon/human/second_target = ss13tr_input("list", FALSE, (oviewers(5, owner) - bonded), owner, "Who will you bond [bonded] with?", null, null)
 	if(!second_target || !ishuman(second_target))
 		to_chat(owner, span_warning("You need a second person to create a familial bond."))
 		return

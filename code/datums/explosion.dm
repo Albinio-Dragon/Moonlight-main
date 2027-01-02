@@ -399,7 +399,7 @@ GLOBAL_LIST_EMPTY(explosions)
 	set name = "Check Bomb Impact"
 	set category = "Debug"
 
-	var/newmode = alert(usr, "Use reactionary explosions?","Check Bomb Impact", "Yes", "No")
+	var/newmode = ss13tr_alert(usr, "Use reactionary explosions?","Check Bomb Impact", "Yes", "No")
 	var/turf/epicenter = get_turf(mob)
 	if(!epicenter)
 		return
@@ -408,7 +408,7 @@ GLOBAL_LIST_EMPTY(explosions)
 	var/heavy = 0
 	var/light = 0
 	var/list/choices = list("Small Bomb","Medium Bomb","Big Bomb","Custom Bomb")
-	var/choice = input(usr, "Bomb Size?") in choices
+	var/choice = ss13tr_input("list", TRUE, choices, usr, "Bomb Size?", null, null)
 	switch(choice)
 		if(null)
 			return 0
@@ -425,9 +425,9 @@ GLOBAL_LIST_EMPTY(explosions)
 			heavy = 5
 			light = 7
 		if("Custom Bomb")
-			dev = input(usr, "Extreme impact range (Tiles):") as num
-			heavy = input(usr, "Heavy impact range (Tiles):") as num
-			light = input(usr, "Light impact range (Tiles):") as num
+			dev = ss13tr_input("num", TRUE, null, usr, "Extreme impact range (Tiles):", null, null)
+			heavy = ss13tr_input("num", TRUE, null, usr, "Heavy impact range (Tiles):", null, null)
+			light = ss13tr_input("num", TRUE, null, usr, "Light impact range (Tiles):", null, null)
 
 	var/max_range = max(dev, heavy, light)
 	var/x0 = epicenter.x
