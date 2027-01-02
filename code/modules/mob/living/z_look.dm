@@ -1,5 +1,11 @@
 // Обзор через несколько Z-уровней: Shift+F / Shift+ПКМ, затем Shift+колесо.
 
+/// Типы тайлов для обзора.
+#define Z_LOOK_HOLE 0 // опенспейс: взгляд идёт свободно
+#define Z_LOOK_FLOOR 1 // пол или крыша: тратит радиус
+#define Z_LOOK_WINDOW 2 // окно: виден и открывает то, что за ним
+#define Z_LOOK_WALL 3 // стена: виден сам, дальше ничего
+
 /mob/living
 	/// Уровень обзора: больше 0 - вверх, меньше 0 - вниз, 0 - не смотрим.
 	var/z_look_depth = 0
@@ -15,6 +21,16 @@
 /// Настоящий мульти-Z опенспейс (дырка/небо), а не обычный пол/крыша.
 /proc/is_z_look_openspace(turf/T)
 	return istype(T, /turf/open/transparent/openspace)
+
+/proc/get_z_look_kind(turf/T)
+	if(is_z_look_openspace(T))
+		return Z_LOOK_HOLE
+	if(is_z_look_blocking(T))
+		return Z_LOOK_WALL
+	// Оконные турфы - это прозрачные стены, стеклянные окна - объект на полу.
+	if(isclosedturf(T) || (locate(/obj/structure/roguewindow) in T))
+		return Z_LOOK_WINDOW
+	return Z_LOOK_FLOOR
 
 /// Переносит камеру на тайл и применяет ограничения для этой глубины.
 /mob/living/proc/set_z_look(turf/eye, depth)
@@ -52,12 +68,10 @@
 		return
 	set_z_look(next, new_depth)
 
-/// Радиус от края опенспейса: 1 Z над игроком = 3, 2 Z = 2, 3 Z+ = 1.
-/mob/living/proc/get_z_look_radius()
-	var/levels = abs(z_look_depth)
-	if(levels < 1)
-		return null
-	return max(Z_LOOK_RADIUS_MIN, Z_LOOK_RADIUS_SECOND - (levels - 1))
+/// Радиус от края дырки для крыши на высоте height уровней над (под) игроком.
+/// 1 Z: 3, 2 Z: 2, 3 Z+: 1.
+/mob/living/proc/get_z_look_radius(height)
+	return max(Z_LOOK_RADIUS_MIN, Z_LOOK_RADIUS_SECOND - (height - 1))
 
 /mob/living/proc/get_z_look_blur()
 	var/levels = abs(z_look_depth)
@@ -73,122 +87,252 @@
 	z_look_images = null
 	z_look_client = null
 
-/// Плоскость, на которой рисуем затемнение.
-/mob/living/proc/get_z_look_shade_plane()
-	if(hud_used)
-		for(var/key in hud_used.plane_masters)
-			var/atom/movable/screen/plane_master/master = hud_used.plane_masters[key]
-			if(istype(master, /atom/movable/screen/plane_master/game_world_highest))
-				return master.plane
-	return ABOVE_LIGHTING_PLANE
+/// Не загораживает ли тайл прямой взгляд.
+/proc/is_z_look_blocking(turf/T)
+	if(T.opacity)
+		return TRUE
+	for(var/atom/movable/thing as anything in T)
+		if(thing.opacity)
+			return TRUE
+	return FALSE
 
-/// Обычная маска взгляда (dview) на уровне target_z из столбца камеры.
-/mob/living/proc/get_z_look_level_mask(view_range, target_z)
-	var/list/mask = list()
-	var/turf/center = locate(z_look_eye.x, z_look_eye.y, target_z)
+/// Луч от камеры (origin) до target по её уровню. Проверяются все тайлы, которые пересекает
+/// отрезок между центрами. Стена на пути закрывает сразу. Пол (не опенспейс) закрывает взгляд
+/// после max_floors тайлов: считаются шаги по длинной оси луча, чтобы диагональ,
+/// задевающая углы, не тратила лимит вдвое быстрее. Цель тоже входит в счёт.
+/proc/has_z_look_line(turf/origin, turf/target, max_floors)
+	var/total_x = abs(target.x - origin.x)
+	var/total_y = abs(target.y - origin.y)
+	var/step_x = target.x > origin.x ? 1 : -1
+	var/step_y = target.y > origin.y ? 1 : -1
+	var/done_x = 0
+	var/done_y = 0
+	var/x = origin.x
+	var/y = origin.y
+	var/floors = 0
+	var/last_floor
+	while(done_x < total_x || done_y < total_y)
+		var/side = (1 + 2 * done_x) * total_y - (1 + 2 * done_y) * total_x
+		if(side <= 0) // при side == 0 отрезок идёт ровно через угол: шагаем по обеим осям
+			x += step_x
+			done_x++
+		if(side >= 0)
+			y += step_y
+			done_y++
+		var/turf/between = locate(x, y, origin.z)
+		if(!between)
+			return FALSE
+		if(between != target && is_z_look_blocking(between))
+			return FALSE
+		if(is_z_look_openspace(between))
+			continue
+		var/along = total_x >= total_y ? x : y
+		if(along != last_floor)
+			last_floor = along
+			floors++
+			if(floors > max_floors)
+				return FALSE
+	return TRUE
+
+/// Видна ли крыша: лежит ли она в radius тайлах по прямой от дырки, в которую камера (eye)
+/// смотрит напрямую, не перелетая ни одного пола. Так вдоль краёв получается ровная полоса,
+/// а щели за домом и их берега остаются скрыты. По диагонали - только соседний тайл (уголки).
+/mob/living/proc/is_z_look_roof_seen(turf/eye, turf/roof, radius)
+	for(var/dir in GLOB.alldirs)
+		var/turf/cur = roof
+		for(var/i in 1 to radius)
+			cur = get_step(cur, dir)
+			if(!cur)
+				break
+			var/kind = get_z_look_kind(cur)
+			if(kind == Z_LOOK_HOLE)
+				if(has_z_look_line(eye, cur, 0))
+					return TRUE
+				break
+			if(kind == Z_LOOK_WALL || (dir & (dir - 1)))
+				break
+	return FALSE
+
+/// Что игрок видит на своём уровне обычным взглядом BYOND, ключи "x,y".
+/mob/living/proc/get_z_look_own_view(view_range)
+	var/list/seen_keys = list()
+	var/turf/center = locate(z_look_eye.x, z_look_eye.y, z)
 	if(!center)
-		return mask
+		return seen_keys
 	FOR_DVIEW(var/turf/seen, view_range, center, 0)
-		mask["[seen.x],[seen.y]"] = TRUE
+		seen_keys["[seen.x],[seen.y]"] = TRUE
 	FOR_DVIEW_END
-	return mask
+	return seen_keys
 
-/// Маска уровня игрока, урезанная всеми промежуточными уровнями до камеры.
-/mob/living/proc/get_z_look_combined_mask(view_range)
-	var/list/combined = get_z_look_level_mask(view_range, z)
-	var/step_dir = z_look_depth > 0 ? UP : DOWN
-	var/turf/cur = locate(z_look_eye.x, z_look_eye.y, z)
-	for(var/i in 1 to abs(z_look_depth) - 1)
-		cur = get_step_multiz(cur, step_dir)
-		if(!cur)
-			break
-		var/list/level_mask = get_z_look_level_mask(view_range, cur.z)
-		for(var/key in combined.Copy())
-			if(!level_mask[key])
-				combined -= key
-	return combined
-
-/// Круг обзора от края видимого опенспейса:
-/// для всех опенспейс-тайлов на уровне дырки, которые видны снизу (combined_mask),
-/// открываем RANGE_TURFS(radius, projected) на уровне камеры.
-/mob/living/proc/get_z_look_visible_roof(radius, half_x, half_y, list/combined_mask)
-	var/list/visible = list()
-	if(!z_look_eye)
-		return visible
-
-	var/search_range = max(half_x, half_y) + radius
-	var/turf/hole_center = z_look_depth > 0 ? z_look_eye : get_step_multiz(z_look_eye, UP)
-	if(!hole_center)
-		return visible
-
-	var/turf/scan_center = locate(z_look_eye.x, z_look_eye.y, hole_center.z)
-	if(!scan_center)
-		return visible
-
-	for(var/turf/check as anything in RANGE_TURFS(search_range, scan_center))
-		if(!is_z_look_openspace(check))
+/// Что открывают окна на уровне eye, ключи "x,y". Окно должно стоять у дырки, в которую
+/// камера смотрит напрямую, а при взгляде вниз (depth_below > 0) - у открытого сверху тайла. За окном открывается полоса шириной в 3 тайла:
+///   W O
+///   O O   (слева фасад: стена, окно, стена; справа то, что за ним)
+///   W O
+/// Глубина полосы = radius - 1, само окно считается первым тайлом радиуса.
+/mob/living/proc/get_z_look_window_view(turf/eye, radius, search_range, depth_below = 0)
+	var/list/seen_keys = list()
+	for(var/turf/window as anything in RANGE_TURFS(search_range, eye))
+		if(get_z_look_kind(window) != Z_LOOK_WINDOW)
 			continue
-		if(combined_mask && !combined_mask["[check.x],[check.y]"])
+		// Внизу окно учитывается только под полом (это его крыша). Под открытым небом - обычный тайл.
+		if(depth_below && is_z_look_open_above(window, depth_below))
 			continue
+		for(var/dir in GLOB.cardinals) // dir - направление внутрь, от дырки
+			var/turf/outside = get_step(window, turn(dir, 180))
+			if(!outside)
+				continue
+			if(depth_below)
+				if(!is_z_look_open_above(outside, depth_below))
+					continue
+			else if(!is_z_look_openspace(outside) || !has_z_look_line(eye, outside, 0))
+				continue
+			seen_keys["[window.x],[window.y]"] = TRUE
+			var/turf/behind = window
+			for(var/i in 1 to radius - 1)
+				behind = get_step(behind, dir)
+				if(!behind)
+					break
+				for(var/turf/part as anything in list(behind, get_step(behind, turn(dir, 90)), get_step(behind, turn(dir, -90))))
+					if(part)
+						seen_keys["[part.x],[part.y]"] = TRUE
+				if(get_z_look_kind(behind) == Z_LOOK_WALL)
+					break
+	return seen_keys
 
-		var/turf/projected = locate(check.x, check.y, z_look_eye.z)
-		if(!projected)
-			continue
+/// Взгляд вниз: открыт ли тайл сверху, то есть опенспейс на всех height уровнях над ним.
+/mob/living/proc/is_z_look_open_above(turf/target, height)
+	return is_z_look_open_column(locate(target.x, target.y, z), height)
 
-		for(var/turf/near as anything in RANGE_TURFS(radius, projected))
-			visible[near] = TRUE
+/// Взгляд вниз, тайл под полом: виден, если он в radius тайлах по прямой от открытого сверху.
+/// Стена обрывает полосу, по диагонали - только соседний тайл.
+/mob/living/proc/is_z_look_under_floor_seen(turf/target, height, radius)
+	for(var/dir in GLOB.alldirs)
+		var/turf/cur = target
+		for(var/i in 1 to radius)
+			cur = get_step(cur, dir)
+			if(!cur)
+				break
+			if(is_z_look_open_above(cur, height))
+				return TRUE
+			if(get_z_look_kind(cur) == Z_LOOK_WALL || (dir & (dir - 1)))
+				break
+	return FALSE
 
-	return visible
+/// Открыт ли столбец сверху донизу: height тайлов опенспейса начиная с top.
+/mob/living/proc/is_z_look_open_column(turf/top, height)
+	var/turf/cur = top
+	for(var/i in 1 to height)
+		if(!cur || !is_z_look_openspace(cur))
+			return FALSE
+		if(i < height)
+			cur = get_step_multiz(cur, DOWN)
+	return TRUE
 
-/// Одна чёрная плитка маски. Заодно перехватывает клики по скрытому.
-/mob/living/proc/make_z_look_shade(turf/target, shade_plane)
-	var/image/shade = image('icons/turf/floors.dmi', target, "grey")
-	shade.color = "#000000"
-	shade.plane = shade_plane
-	shade.appearance_flags = RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM
-	shade.mouse_opacity = MOUSE_OPACITY_OPAQUE
-	return shade
+/// Вся чернота одной картинкой: плитки сначала складываются вместе (KEEP_TOGETHER) и только
+/// потом масштабируются под экран, поэтому на стыках ничего не просвечивает.
+/mob/living/proc/make_z_look_darkness(list/hidden)
+	var/image/darkness = image(null, z_look_eye)
+	darkness.plane = ABOVE_LIGHTING_PLANE // выше освещения, не размывается вместе с миром
+	darkness.layer = 100
+	darkness.appearance_flags = KEEP_TOGETHER | RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM
+	darkness.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	for(var/turf/target as anything in hidden)
+		var/mutable_appearance/part = mutable_appearance('icons/turf/floors.dmi', "grey")
+		part.color = "#000000"
+		part.pixel_x = (target.x - z_look_eye.x) * world.icon_size
+		part.pixel_y = (target.y - z_look_eye.y) * world.icon_size
+		darkness.overlays += part
+	return darkness
 
-/// Накладывает маску:
-/// - опенспейс на уровне камеры виден, только если игрок видит его снизу (combined_mask);
-/// - крыша/пол/стены видны в радиусе от края видимого опенспейса (visible_roof);
-/// - скрытое закрывается чёрным, в том числе на соседнем уровне, и блокирует мышь.
+/// Почти прозрачная плитка над скрытым тайлом: перехватывает клики и наведение.
+/mob/living/proc/make_z_look_blocker(turf/target)
+	var/image/blocker = image('icons/turf/floors.dmi', target, "grey")
+	blocker.color = "#000000"
+	blocker.alpha = 1
+	blocker.plane = ABOVE_LIGHTING_PLANE
+	blocker.layer = 101
+	blocker.appearance_flags = RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM
+	blocker.mouse_opacity = MOUSE_OPACITY_OPAQUE
+	return blocker
+
+/// Накладывает маску. Каждый столбец экрана судится по своей поверхности -
+/// первому сверху тайлу, который не опенспейс, считая от уровня камеры:
+/// - крыша на высоте h: полоса вдоль краёв на ЕЁ уровне, ширина = радиус этой высоты;
+/// Взгляд вниз: открытое сверху видно всегда, под полом действует правило глубины.
+/// - земля: всё, что игрок видит снизу, плюс то, до чего доходит луч на всех уровнях
+///   над ней (пол закрывает взгляд через радиус уровня).
+/// Поэтому крыша выглядит одинаково, с какой бы высоты на неё ни смотрела камера.
 /mob/living/proc/update_z_look_mask()
 	clear_z_look_mask()
 
-	var/radius = get_z_look_radius()
-	if(isnull(radius) || !client || !z_look_eye)
+	if(!z_look_depth || !client || !z_look_eye)
 		return
 
 	var/list/view_size = getviewsize(client.view)
 	var/half_x = round(view_size[1] / 2) + 1
 	var/half_y = round(view_size[2] / 2) + 1
-	var/search_range = max(half_x, half_y) + radius
+	// Дырка чуть за краем экрана тоже открывает крышу на экране.
+	var/search_range = max(half_x, half_y) + Z_LOOK_RADIUS_SECOND
 
-	var/list/combined_mask = get_z_look_combined_mask(search_range)
-	var/list/visible_roof = get_z_look_visible_roof(radius, half_x, half_y, combined_mask)
+	var/list/eyes = list() // eyes[высота] = тайл в столбце камеры на этой высоте
+	var/list/below_windows
+	var/list/own_view
+	var/list/window_views = list() // window_views[высота] = открытое через окна
 
-	var/cam_z = z_look_eye.z
-	var/turf/adj_turf = get_step_multiz(z_look_eye, z_look_depth > 0 ? DOWN : UP)
-	var/shade_plane = get_z_look_shade_plane()
+	if(z_look_depth > 0)
+		own_view = get_z_look_own_view(search_range)
+		var/turf/level_turf = locate(z_look_eye.x, z_look_eye.y, z)
+		for(var/height in 1 to z_look_depth)
+			level_turf = level_turf && get_step_multiz(level_turf, UP)
+			if(!level_turf)
+				return
+			eyes += level_turf
+			window_views += list(get_z_look_window_view(level_turf, get_z_look_radius(height), search_range))
+	else
+		below_windows = get_z_look_window_view(z_look_eye, get_z_look_radius(-z_look_depth), search_range, -z_look_depth)
 
 	z_look_client = client
 	z_look_images = list()
+	var/list/hidden = list()
 
 	for(var/tx in max(1, z_look_eye.x - half_x) to min(world.maxx, z_look_eye.x + half_x))
 		for(var/ty in max(1, z_look_eye.y - half_y) to min(world.maxy, z_look_eye.y + half_y))
-			var/turf/target = locate(tx, ty, cam_z)
+			var/turf/target = locate(tx, ty, z_look_eye.z)
 			if(!target)
 				continue
-			var/is_visible = is_z_look_openspace(target) ? combined_mask["[tx],[ty]"] : visible_roof[target]
-			if(is_visible)
-				continue
-			z_look_images += make_z_look_shade(target, shade_plane)
-			if(adj_turf)
-				var/turf/adj_target = locate(tx, ty, adj_turf.z)
-				if(adj_target)
-					z_look_images += make_z_look_shade(adj_target, shade_plane)
+			var/key = "[tx],[ty]"
+			var/is_visible = FALSE
+			if(z_look_depth > 0)
+				var/turf/surface = target
+				var/height = z_look_depth
+				while(height > 0 && is_z_look_openspace(surface))
+					var/turf/under = get_step_multiz(surface, DOWN)
+					if(!under)
+						break
+					surface = under
+					height--
+				if(height > 0)
+					var/turf/eye = eyes[height]
+					var/list/through_window = window_views[height]
+					is_visible = through_window[key] || is_z_look_roof_seen(eye, surface, get_z_look_radius(height))
+				else
+					is_visible = own_view[key]
+					if(!is_visible)
+						is_visible = TRUE
+						for(var/level in 1 to z_look_depth)
+							var/turf/eye = eyes[level]
+							if(!has_z_look_line(eye, locate(tx, ty, eye.z), get_z_look_radius(level)))
+								is_visible = FALSE
+								break
+			else
+				var/depth = -z_look_depth
+				is_visible = is_z_look_open_above(target, depth) || below_windows[key] || is_z_look_under_floor_seen(target, depth, get_z_look_radius(depth))
+			if(!is_visible)
+				hidden += target
+				z_look_images += make_z_look_blocker(target)
 
+	z_look_images += make_z_look_darkness(hidden)
 	client.images += z_look_images
 
 /mob/living/proc/update_z_look_blur()
