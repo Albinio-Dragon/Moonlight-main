@@ -21,7 +21,7 @@
 		user_unbuckle_mob(user, user)
 		return TRUE
 	if(buckled_mobs && buckled_mobs.len > 1)
-		var/unbuckled = input(user, "Who do you wish to remove?","?") as null|mob in sortNames(buckled_mobs)
+		var/unbuckled = ss13tr_input("list", FALSE, sortNames(buckled_mobs), user, "Who do you wish to remove?", "?", null)
 		if(unbuckled && user_unbuckle_mob(unbuckled,user))
 			return TRUE
 	else if(buckled_mobs && buckled_mobs.len)

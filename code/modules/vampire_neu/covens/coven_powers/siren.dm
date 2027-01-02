@@ -23,7 +23,7 @@
 
 /datum/coven_power/siren/the_missing_voice/activate(atom/movable/target)
 	. = ..()
-	var/new_say = input(owner, "What will [target] say?") as null|text
+	var/new_say = ss13tr_input("text", FALSE, null, owner, "What will [target] say?", null, null)
 	if(!new_say)
 		return
 
@@ -81,11 +81,11 @@
 
 /datum/coven_power/siren/phantom_speaker/activate()
 	. = ..()
-	var/mob/living/target = input(owner, "Who will you project your voice to?") as null|mob in (GLOB.player_list - owner)
+	var/mob/living/target = ss13tr_input("list", FALSE, (GLOB.player_list - owner), owner, "Who will you project your voice to?", null, null)
 	if(!target)
 		return
 
-	var/input_message = input(owner, "What message will you project to them?") as null|text
+	var/input_message = ss13tr_input("text", FALSE, null, owner, "What message will you project to them?", null, null)
 	if (!input_message)
 		return
 

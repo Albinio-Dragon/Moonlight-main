@@ -427,7 +427,7 @@
 	if(!holder)
 		return
 
-	var/weather_type = input(usr, "Choose a weather", "Weather")	as null|anything in sortList(subtypesof(/datum/weather), /proc/cmp_typepaths_asc)
+	var/weather_type = ss13tr_input("list", FALSE, sortList(subtypesof(/datum/weather), /proc/cmp_typepaths_asc), usr, "Choose a weather", "Weather", null)
 	if(!weather_type)
 		return
 
@@ -447,7 +447,7 @@
 	if(!holder)
 		return
 
-	var/weather_type = input(usr, "Choose a weather", "Weather")	as null|anything in sortList(subtypesof(/datum/weather), /proc/cmp_typepaths_asc)
+	var/weather_type = ss13tr_input("list", FALSE, sortList(subtypesof(/datum/weather), /proc/cmp_typepaths_asc), usr, "Choose a weather", "Weather", null)
 	if(!weather_type)
 		return
 
@@ -462,7 +462,7 @@
 	"Gold" = "#f9a602"
 	)
 
-	var/color = input(usr, "Choose a weather color", "Weather")	as null|anything in selectable_colors
+	var/color = ss13tr_input("list", FALSE, selectable_colors, usr, "Choose a weather color", "Weather", null)
 	SSweather.run_weather(weather_type, TRUE, selectable_colors[color] || "#ccffff") // TA EDIT
 
 	message_admins("[key_name_admin(usr)] started weather of type [weather_type].")

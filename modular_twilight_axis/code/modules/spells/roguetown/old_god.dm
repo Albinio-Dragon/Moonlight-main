@@ -59,7 +59,7 @@
 
 	if(length(warnings))
 		warnings += "Continue?"
-		var/answer = alert(caster, warnings.Join("\n\n"),
+		var/answer = ss13tr_alert(caster, warnings.Join("\n\n"),
 			"VICARIATE WARNING", "YES", "NO")
 		if(answer != "YES")
 			return SPELL_CANCEL_CAST

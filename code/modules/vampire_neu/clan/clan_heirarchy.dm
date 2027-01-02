@@ -174,7 +174,7 @@
 		to_chat(user, "<span class='warning'>Invalid target!</span>")
 		return
 
-	var/command = sanitize(input(user, "What is your command?", "Command") as text|null)
+	var/command = sanitize(ss13tr_input("text", FALSE, null, user, "What is your command?", "Command", null))
 
 	if(!command || length(command) > 200)
 		to_chat(user, "<span class='warning'>Invalid command!</span>")
@@ -319,7 +319,7 @@
 		to_chat(user, "<span class='warning'>You have no subordinates, assign them in the clan menu!</span>")
 		return
 
-	var/command = sanitize(input(user, "What is your mass command?", "Mass Command") as text|null)
+	var/command = sanitize(ss13tr_input("text", FALSE, null, user, "What is your mass command?", "Mass Command", null))
 
 	if(!command || length(command) > 300)
 		to_chat(user, "<span class='warning'>Invalid command!</span>")

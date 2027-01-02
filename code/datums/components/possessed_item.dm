@@ -210,7 +210,7 @@
 		if(!COOLDOWN_FINISHED(curse, possession_prompt))
 			to_chat(curse.spirit, span_warning("I cannot attempt another possession request for [COOLDOWN_TIMELEFT(curse, possession_prompt) / (1 SECONDS)] seconds."))
 			return
-		else if (alert(curse.bearer, "You feel powerful energies from [cursed_item] flood your very self, seeking to take over...! Do you resist?", "POSSESSION IS IMMINENT", "Yes, my body is my own!", "No, let them in!") != "No, let them in!")
+		else if (ss13tr_alert(curse.bearer, "You feel powerful energies from [cursed_item] flood your very self, seeking to take over...! Do you resist?", "POSSESSION IS IMMINENT", "Yes, my body is my own!", "No, let them in!") != "No, let them in!")
 			to_chat(curse.spirit, span_warning("[curse.bearer] resists my possession... for now."))
 			COOLDOWN_START(curse, possession_prompt, POSSESSION_PROMPT_COOLDOWN)
 			return

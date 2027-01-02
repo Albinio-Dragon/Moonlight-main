@@ -120,7 +120,7 @@
 	playsound(get_turf(user), 'sound/magic/haste.ogg', 80, TRUE, soundping = TRUE)
 	user.visible_message(span_love("[user]'s body begins shrouded in a corrosive purple haze that obscures his silhouette!"))
 	var/mirage_type = list("Feature", "Nevermind") // list("Name", "Feature", "Nevermind")
-	var/selection = input(user, "Rituals of Gedonism", src) as null|anything in mirage_type
+	var/selection = ss13tr_input("list", FALSE, mirage_type, user, "Rituals of Gedonism", src, null)
 	ADD_TRAIT(user, TRAIT_MIRAGE, TRAIT_MIRACLE)
 	ADD_TRAIT(user, TRAIT_EDIT_DESCRIPTORS, TRAIT_MIRACLE)
 	switch(selection) // put ur rite selection here
@@ -140,7 +140,7 @@
 
 	var/mob/living/carbon/human/H = user
 	var/should_update = FALSE
-	var/newname = copytext(sanitize_name(input(H, "Who are we again?", "Name change", H.name) as null|text),1,MAX_NAME_LEN)
+	var/newname = copytext(sanitize_name(ss13tr_input("text", FALSE, null, H, "Who are we again?", "Name change", H.name)),1,MAX_NAME_LEN)
 
 	if(!newname)
 		return

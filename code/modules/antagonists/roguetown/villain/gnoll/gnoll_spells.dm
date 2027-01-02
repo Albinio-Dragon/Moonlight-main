@@ -65,7 +65,7 @@
 
 /datum/action/cooldown/spell/gnoll/howl/cast(atom/cast_on)
 	. = ..()
-	var/message = capitalize(sanitize(input(owner, "Howl at the hidden moon...", "MOONCURSED") as text|null))
+	var/message = capitalize(sanitize(ss13tr_input("text", FALSE, null, owner, "Howl at the hidden moon...", "MOONCURSED", null)))
 	if(!message)
 		return FALSE
 	if(!owner.client?.prefs?.no_autopunctuate)

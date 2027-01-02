@@ -186,12 +186,12 @@
 		var/choice
 
 		if(W.smeltresult)
-			choice = alert(user, "Fuel [src] with [W]?", "ROGUETOWN", "Fuel", "Smelt")
+			choice = ss13tr_alert(user, "Fuel [src] with [W]?", "ROGUETOWN", "Fuel", "Smelt")
 			if(choice != "Fuel")
 				refueling = FALSE
 				return TRUE
 
-		if(alert(user, "Fuel [src] with [W]?", "ROGUETOWN", "Yes", "No") != "Yes")
+		if(ss13tr_alert(user, "Fuel [src] with [W]?", "ROGUETOWN", "Yes", "No") != "Yes")
 			refueling = FALSE
 			return TRUE
 

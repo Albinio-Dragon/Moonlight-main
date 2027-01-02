@@ -366,7 +366,7 @@
 	obj_flags = UNIQUE_RENAME
 
 /obj/item/natural/stone/sending/attack_self(mob/user)
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = ss13tr_input("text", TRUE, null, user, "Enter your message:", "Message", null)
 	if(input_text)
 		paired_with.say(input_text)
 

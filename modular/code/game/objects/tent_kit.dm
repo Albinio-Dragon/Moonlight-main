@@ -430,7 +430,7 @@
 		to_chat(user, span_warning("You are too far away!"))
 		return TRUE
 
-	var/confirm = alert(user, "Are you sure you want to pack up the [parent_tent.name]?", "Dismantle", "Yes", "No")
+	var/confirm = ss13tr_alert(user, "Are you sure you want to pack up the [parent_tent.name]?", "Dismantle", "Yes", "No")
 	if(confirm == "Yes" && get_dist(user, src) <= 1)
 		parent_tent.disassemble_tent(user)
 	return TRUE
@@ -486,7 +486,7 @@
 		to_chat(user, span_warning("You are too far away!"))
 		return TRUE
 
-	var/confirm = alert(user, "Are you sure you want to pack up the [parent_tent.name]?", "Dismantle", "Yes", "No")
+	var/confirm = ss13tr_alert(user, "Are you sure you want to pack up the [parent_tent.name]?", "Dismantle", "Yes", "No")
 	if(confirm == "Yes" && get_dist(user, src) <= 1)
 		parent_tent.disassemble_tent(user)
 	return TRUE

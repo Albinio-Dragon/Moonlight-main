@@ -27,7 +27,7 @@
 	if(familiar.stat == DEAD)
 		// they're dead; track the vestige
 		return track_vestige(user,familiar)
-	var/message = sanitize(input(user, FAMILIAR_MSG_CONNECT_PROMPT))
+	var/message = sanitize(ss13tr_input("text", TRUE, null, user, FAMILIAR_MSG_CONNECT_PROMPT, null, null))
 	if(!message)
 		return FALSE
 	to_chat_immediate(familiar, "Arcane whispers fill the back of my head, resolving into [user]'s voice: <font color=#7246ff>[message]</font>")
@@ -94,7 +94,7 @@
 		to_chat(user, span_warning("You cannot sense your summoner's mind."))
 		return FALSE
 
-	var/message = sanitize(input(user, FAMILIAR_MSG_CONNECT_PROMPT))
+	var/message = sanitize(ss13tr_input("text", TRUE, null, user, FAMILIAR_MSG_CONNECT_PROMPT, null, null))
 	if(!message)
 		return FALSE
 	to_chat_immediate(summoner, "Arcane whispers fill the back of my head, resolving into [user.real_name]'s voice: <font color=#7246ff>[message]</font>")

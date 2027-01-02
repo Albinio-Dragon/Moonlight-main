@@ -1423,7 +1423,7 @@
 		if(!check_rights(NONE))
 			return
 		var/list/hallucinations = subtypesof(/datum/hallucination)
-		var/result = input(usr, "Choose the hallucination to apply","Send Hallucination") as null|anything in sortList(hallucinations, GLOBAL_PROC_REF(cmp_typepaths_asc))
+		var/result = ss13tr_input("list", FALSE, sortList(hallucinations, GLOBAL_PROC_REF(cmp_typepaths_asc)), usr, "Choose the hallucination to apply", "Send Hallucination", null)
 		if(!usr)
 			return
 		if(QDELETED(src))

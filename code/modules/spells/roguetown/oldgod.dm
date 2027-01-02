@@ -861,7 +861,7 @@
 		messages += ""
 		messages += "Continue?"
 
-		if(alert(C, messages.Join("\n"), "ABSOLUTION WARNING", "YES", "NO") != "YES")
+		if(ss13tr_alert(C, messages.Join("\n"), "ABSOLUTION WARNING", "YES", "NO") != "YES")
 			return SPELL_CANCEL_CAST
 
 	H.visible_message(span_red("[C] <i>dangerously</i> connects their Lux with [H]'s own."))
@@ -878,11 +878,11 @@
 			return SPELL_CANCEL_CAST
 		if(!H.check_revive(C))
 			return SPELL_CANCEL_CAST
-		if(alert(C,"REACH OUT AND PULL?","THERE'S NO LUX IN THERE","YES","NO") != "YES")
+		if(ss13tr_alert(C,"REACH OUT AND PULL?","THERE'S NO LUX IN THERE","YES","NO") != "YES")
 			return SPELL_CANCEL_CAST
 		C.visible_message(span_danger("[C] grabs [H] by the wrists, attempting to ABSOLVE them!"))
 		C.emote("whimper")
-		if(alert(H,"They want to ABSOLVE you. Will you let them?","ABSOLUTION","I accept!","I refuse..") != "I accept!")
+		if(ss13tr_alert(H,"They want to ABSOLVE you. Will you let them?","ABSOLUTION","I accept!","I refuse..") != "I accept!")
 			return SPELL_CANCEL_CAST
 		reviving = TRUE
 

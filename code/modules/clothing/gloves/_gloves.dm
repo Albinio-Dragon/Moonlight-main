@@ -110,7 +110,7 @@
 					options["[C.name] (Hidden)"] = C
 				else
 					options["[C.name] (Shown)"] = C
-			var/choice = input(user, "Choose clothing to layer:","Layering") as null|anything in options
+			var/choice = ss13tr_input("list", FALSE, options, user, "Choose clothing to layer:", "Layering", null)
 			if(choice)
 				var/clothes_to_change = options[choice]
 				if(isclothing(clothes_to_change))

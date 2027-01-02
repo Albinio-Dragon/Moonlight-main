@@ -475,7 +475,7 @@
 		revert_cast()
 		return FALSE
 
-	var/consent = alert(target, "[user] offers a lifebond. Accept?", "Heartweave", "Yes", "No")
+	var/consent = ss13tr_alert(target, "[user] offers a lifebond. Accept?", "Heartweave", "Yes", "No")
 	if(consent != "Yes" || QDELETED(target))
 		to_chat(user, span_warning("The bond was rejected."))
 		revert_cast()

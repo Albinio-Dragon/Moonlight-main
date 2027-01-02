@@ -25,7 +25,7 @@
 /obj/item/clothing/suit/roguetown/shirt/twilight_elven/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a color.", "Elven colors") as anything in elven_colors
+		var/choice = ss13tr_input("list", TRUE, elven_colors, user, "Choose a color.", "Elven colors", null)
 		picked = TRUE
 		detail_tag = "_[choice]"
 		update_icon()
@@ -52,7 +52,7 @@
 /obj/item/clothing/suit/roguetown/shirt/twilight_elven/coat/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a color.", "Elven colors") as anything in elven_colors
+		var/choice = ss13tr_input("list", TRUE, elven_colors, user, "Choose a color.", "Elven colors", null)
 		picked = TRUE
 		detail_tag = "_[choice]"
 		update_icon()
@@ -77,7 +77,7 @@
 /obj/item/clothing/suit/roguetown/shirt/twilight_elven/coat/alt/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a color.", "Elven colors") as anything in elven_colors
+		var/choice = ss13tr_input("list", TRUE, elven_colors, user, "Choose a color.", "Elven colors", null)
 		picked = TRUE
 		detail_tag = "_[choice]"
 		update_icon()
@@ -114,7 +114,7 @@
 	..()
 	if(!picked)
 		var/iconH = icon_state
-		var/choiceC = input(user, "Choose a color.", "Hammerhold colors") as anything in hammerhold_colors
+		var/choiceC = ss13tr_input("list", TRUE, hammerhold_colors, user, "Choose a color.", "Hammerhold colors", null)
 		if(choiceC == "white")
 			iconH = "white_shirt"
 			hammerhold_variants += list("e", "g")
@@ -123,14 +123,14 @@
 			hammerhold_variants += list("e", "g")
 		if(choiceC == "red")
 			iconH = "red_shirt"
-		var/choiceV = input(user, "Choose a variant.", "Hammerhold variants") as anything in hammerhold_variants
+		var/choiceV = ss13tr_input("list", TRUE, hammerhold_variants, user, "Choose a variant.", "Hammerhold variants", null)
 		iconH = iconH + "_[choiceV]"
 		icon_state = iconH
 		item_state = iconH
 		base_icon_state = iconH
 		hammerhold_final_icon = iconH
 		update_icon()
-		if(alert("Are you pleased with your shirt?", "Shirt", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your shirt?", "Shirt", "Yes", "No") != "Yes")
 			icon_state = "white_shirt_a"
 			item_state = "white_shirt_a"
 			base_icon_state = "white_shirt_a"
@@ -167,7 +167,7 @@
 
 /obj/item/clothing/suit/roguetown/shirt/twilight_hammerhold/coat/attack_right(mob/user)
 	if(!picked)
-		var/choiceC = input(user, "Choose a color.", "Hammerhold colors") as anything in hammerhold_colors
+		var/choiceC = ss13tr_input("list", TRUE, hammerhold_colors, user, "Choose a color.", "Hammerhold colors", null)
 		if(choiceC == "beige")
 			icon_state = "coat_a"
 			item_state = "coat_a"
@@ -177,7 +177,7 @@
 			item_state = "coat_b"
 			hammerhold_final_icon = "coat_b"
 		update_icon()
-		if(alert("Are you pleased with your coat?", "Coat", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your coat?", "Coat", "Yes", "No") != "Yes")
 			icon_state = "coat_a"
 			item_state = "coat_a"
 			hammerhold_final_icon = "coat_a"
@@ -205,7 +205,7 @@
 /obj/item/clothing/suit/roguetown/shirt/twilight_hammerhold/dress/attack_right(mob/user)
 	if(!picked)
 		var/iconH = icon_state
-		var/choiceC = input(user, "Choose a color.", "Hammerhold colors") as anything in hammerhold_colors
+		var/choiceC = ss13tr_input("list", TRUE, hammerhold_colors, user, "Choose a color.", "Hammerhold colors", null)
 		if(choiceC == "white")
 			iconH = "white_dress"
 			hammerhold_variants += list("c")
@@ -216,7 +216,7 @@
 			iconH = "blue_dress"
 		if(choiceC == "red")
 			iconH = "red_dress"
-		var/choiceV = input(user, "Choose a variant.", "Hammerhold variants") as anything in hammerhold_variants
+		var/choiceV = ss13tr_input("list", TRUE, hammerhold_variants, user, "Choose a variant.", "Hammerhold variants", null)
 		iconH = iconH + "_[choiceV]"
 		icon_state = iconH
 		item_state = iconH
@@ -225,7 +225,7 @@
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_shirt()
-		if(alert("Are you pleased with your dress?", "Dress", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your dress?", "Dress", "Yes", "No") != "Yes")
 			icon_state = "white_dress_a"
 			item_state = "white_dress_a"
 			hammerhold_final_icon = "white_dress_a"
@@ -260,7 +260,7 @@
 
 /obj/item/clothing/suit/roguetown/shirt/twilight_hammerhold/dress/furcoat/attack_right(mob/user)
 	if(!picked)
-		var/choiceC = input(user, "Choose a color.", "Hammerhold colors") as anything in hammerhold_colors
+		var/choiceC = ss13tr_input("list", TRUE, hammerhold_colors, user, "Choose a color.", "Hammerhold colors", null)
 		if(choiceC == "white")
 			icon_state = "white_mage_coat"
 			item_state = "white_mage_coat"
@@ -273,7 +273,7 @@
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_shirt()
-		if(alert("Are you pleased with your furcoat?", "Furcoat", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your furcoat?", "Furcoat", "Yes", "No") != "Yes")
 			icon_state = "white_mage_coat"
 			item_state = "white_mage_coat"
 			hammerhold_final_icon = "white_mage_coat"
@@ -322,7 +322,7 @@
 
 /obj/item/clothing/suit/roguetown/shirt/twilight_hammerhold/dress/robe/attack_right(mob/user)
 	if(!picked)
-		var/choiceC = input(user, "Choose a color.", "Hammerhold colors") as anything in hammerhold_colors
+		var/choiceC = ss13tr_input("list", TRUE, hammerhold_colors, user, "Choose a color.", "Hammerhold colors", null)
 		if(choiceC == "white")
 			icon_state = "white_mage_robe"
 			item_state = "white_mage_robe"
@@ -336,7 +336,7 @@
 			var/mob/living/carbon/H = user
 			H.update_inv_shirt()
 			H.update_inv_armor()
-		if(alert("Are you pleased with your furcoat?", "Furcoat", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your furcoat?", "Furcoat", "Yes", "No") != "Yes")
 			icon_state = "white_mage_robe"
 			item_state = "white_mage_robe"
 			hammerhold_final_icon = "white_mage_robe"
@@ -416,7 +416,7 @@
 	..()
 	if(!picked)
 		var/iconH = icon_state
-		var/choiceC = input(user, "Choose a color.", "Kimono colors") as anything in kimono_colors
+		var/choiceC = ss13tr_input("list", TRUE, kimono_colors, user, "Choose a color.", "Kimono colors", null)
 		if(choiceC == "white")
 			iconH = "white_kimono"
 		if(choiceC == "black")
@@ -428,7 +428,7 @@
 		base_icon_state = iconH
 		kimono_final_icon = iconH
 		update_icon()
-		if(alert("Are you pleased with your kimono?", "Kimono", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your kimono?", "Kimono", "Yes", "No") != "Yes")
 			icon_state = "white_kimono"
 			item_state = "white_kimono"
 			base_icon_state = "white_kimono"

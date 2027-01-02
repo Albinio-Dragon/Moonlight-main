@@ -658,7 +658,7 @@
 	if(H.cmode || target.cmode)
 		to_chat(H, span_warning("[H.cmode ? "I am" : "they are"] too tense!"))
 		return FALSE
-	if(alert(target, "You feel a tug from [H]... do you wish to enter the Divine Dream?", "THE ABYSS YAWNS", "Yes", "No") != "Yes")
+	if(ss13tr_alert(target, "You feel a tug from [H]... do you wish to enter the Divine Dream?", "THE ABYSS YAWNS", "Yes", "No") != "Yes")
 		to_chat(H, span_warning("[target] resists!"))
 		return FALSE
 	teleport_to_dream(H, force = TRUE, silent = TRUE, weapons = FALSE)
@@ -694,7 +694,7 @@
 	if(!creator || !istype(get_turf(src), valid_turf_type))
 		return
 	var/turf/origin = get_turf(creator)
-	if(alert(creator, "You feel a your spirit tugged towards the waves - will you answer the call of your talisman?", "THE WAVES SWELL", "Yes", "No") != "No" && create_undine(creator, get_turf(src)))
+	if(ss13tr_alert(creator, "You feel a your spirit tugged towards the waves - will you answer the call of your talisman?", "THE WAVES SWELL", "Yes", "No") != "No" && create_undine(creator, get_turf(src)))
 		origin.visible_message(span_warning("[creator] vanishes into the scent of the sea!"))
 		qdel(src)
 	else

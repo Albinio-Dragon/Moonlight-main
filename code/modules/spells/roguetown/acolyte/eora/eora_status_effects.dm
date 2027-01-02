@@ -170,7 +170,7 @@
 
 		if (M.mind)
 			waiting_for_prompt = TRUE
-			if(alert(M, "Are you ready to face the world, once more?", "HAS YOUR TIME COME?", "I must go on!", "Let me rest..") != "I must go on!")
+			if(ss13tr_alert(M, "Are you ready to face the world, once more?", "HAS YOUR TIME COME?", "I must go on!", "Let me rest..") != "I must go on!")
 				M.visible_message(span_warning("[M]'s body shudders but falls still again."))
 				M.remove_status_effect(src)
 				return

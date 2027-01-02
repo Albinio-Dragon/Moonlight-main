@@ -122,7 +122,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 				origin_type = new /datum/virtue/origin/unknown
 			player.prefs.virtue_origin = origin_type
 		else if(istype(origin_type, /datum/virtue/origin/azuria) && SSmapping.config.map_name == "Rockhill")
-			var/pick = alert(character, "Ваш персонаж имеет азурийское происхождение. Хотели бы Вы изменить его на происхождение с Энигмы?", "ПРОШЛОЕ", "Да", "Нет")
+			var/pick = ss13tr_alert(character, "Ваш персонаж имеет азурийское происхождение. Хотели бы Вы изменить его на происхождение с Энигмы?", "ПРОШЛОЕ", "Да", "Нет")
 			if(!pick)
 				pick = "Нет"
 			if(pick == "Да")

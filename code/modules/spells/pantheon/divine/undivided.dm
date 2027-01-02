@@ -272,7 +272,7 @@
 	var/choice = chosen_bundle
 	if(!chosen_bundle)
 		choosing_bundle = TRUE
-		choice = alert(owner, "What type of miracles did the Divines bless you with?", "CHOOSE PATH", "Generalist", "Acolyte", "Templar")
+		choice = ss13tr_alert(owner, "What type of miracles did the Divines bless you with?", "CHOOSE PATH", "Generalist", "Acolyte", "Templar")
 		chosen_bundle = choice
 		choosing_bundle = FALSE
 	switch(choice)

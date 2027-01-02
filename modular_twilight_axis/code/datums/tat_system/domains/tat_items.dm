@@ -1323,7 +1323,7 @@
 /datum/tat_items/proc/pick_tat_dye(mob/user, current_color = "#FFFFFF", prompt_title = "Loadout Dye")
 	if(!user)
 		return null
-	if(alert(user, "Input Choice", prompt_title, "Color Wheel", "Color Preset") == "Color Wheel")
+	if(ss13tr_alert(user, "Input Choice", prompt_title, "Color Wheel", "Color Preset") == "Color Wheel")
 		var/c = sanitize_hexcolor(color_pick_sanitized(user, "Choose your dye:", "Dyes", current_color), 6, TRUE)
 		return (c == "#000000") ? "#FFFFFF" : c
 
@@ -1334,7 +1334,7 @@
 		colors_to_pick["Secondary Keep Color"] = GLOB.lordsecondary
 	colors_to_pick += COLOR_MAP
 	colors_to_pick += GLOB.pridelist
-	var/picked = input(user, "Choose your dye:", "Dyes", null) as null|anything in colors_to_pick
+	var/picked = ss13tr_input("list", FALSE, colors_to_pick, user, "Choose your dye:", "Dyes", null)
 	if(!picked)
 		return null
 	return colors_to_pick[picked]

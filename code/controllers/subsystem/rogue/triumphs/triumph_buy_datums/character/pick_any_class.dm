@@ -43,5 +43,5 @@
 			continue
 		possible_classes += CHECKS
 
-	var/datum/advclass/C = input(H.client, "What is my class?", "Adventure") as null|anything in possible_classes
+	var/datum/advclass/C = ss13tr_input("list", FALSE, possible_classes, H.client, "What is my class?", "Adventure", null)
 	C.equipme(H)

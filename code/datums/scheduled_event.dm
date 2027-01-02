@@ -80,7 +80,7 @@
 			log_admin_private("[key_name(usr)] refunded scheduled event [event.name].")
 			SSgamemode.refund_scheduled_event(src)
 		if("reschedule")
-			var/new_schedule = input(usr, "New schedule time (in seconds):", "Reschedule Event") as num|null
+			var/new_schedule = ss13tr_input("num", FALSE, null, usr, "New schedule time (in seconds):", "Reschedule Event", null)
 			if(isnull(new_schedule) || QDELETED(src))
 				return
 			start_time = world.time + new_schedule * 1 SECONDS

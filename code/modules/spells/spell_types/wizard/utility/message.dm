@@ -62,16 +62,16 @@
 		var/message_color = "#7246ff"
 		var/is_projection = FALSE
 
-		if(alert(user, "Transmit as a wordlessly projected vision or as a whispered message?", "", "Projection", "Message") == "Projection")
+		if(ss13tr_alert(user, "Transmit as a wordlessly projected vision or as a whispered message?", "", "Projection", "Message") == "Projection")
 			is_projection = TRUE
 
-		var/message = capitalize(sanitize(input(user,"You successfully make a connection! [is_projection ? "What sensory vision are you trying to send into their mind?" : "What are you trying to whisper into their mind?"]")))
+		var/message = capitalize(sanitize(ss13tr_input("text", TRUE, null, user, "You successfully make a connection! [is_projection ? "What sensory vision are you trying to send into their mind?" : "What are you trying to whisper into their mind?"]", null, null)))
 		if(!message)
 			return FALSE
 		if(!user.client?.prefs?.no_autopunctuate)
 			message = autopunct_bare(message)
 
-		if(alert(user, "Send anonymously?", "", "Yes", "No") == "No")
+		if(ss13tr_alert(user, "Send anonymously?", "", "Yes", "No") == "No")
 			identify_difficulty = 0
 
 		HL.playsound_local(HL, 'sound/magic/message.ogg', 100)

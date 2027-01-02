@@ -4885,4 +4885,6 @@
 #include "modular_deserttown\mobs\sandworms.dm"
 #include "modular_deserttown\mobs\antlion.dm"
 #include "modular_deserttown\mobs\dunewell.dm"
+#include "modular_twilight_axis\code\translator\ss13tr_hooks.dm"
+#include "modular_twilight_axis\code\translator\ss13tr_dialogs.dm"
 // END_INCLUDE

@@ -245,7 +245,7 @@
 
 			var/smith_exp = user.get_skill_level(recipe.appro_skill)
 			if(smith_exp < recipe.craftdiff)
-				if(alert(user, "This recipe needs [SSskills.level_names_plain[recipe.craftdiff]] skill.","IT'S TOO DIFFICULT!","CONFIRM","CANCEL") != "CONFIRM")
+				if(ss13tr_alert(user, "This recipe needs [SSskills.level_names_plain[recipe.craftdiff]] skill.","IT'S TOO DIFFICULT!","CONFIRM","CANCEL") != "CONFIRM")
 					return TRUE
 
 			// Half to check this again because we alert()ed

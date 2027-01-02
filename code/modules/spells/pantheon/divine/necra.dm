@@ -848,7 +848,7 @@ GLOBAL_DATUM_INIT(_corpse_sort_ref, /mob, null)
 			to_chat(user, span_notice("They have already pledged a vow."))
 			revert_cast()
 			return FALSE
-		var/choice = alert(H, "You are being asked to pledge a vow. Your chances of revival or recovery of limb will be greatly reduced. You will harm undeath and heal yourself at a slow rate. Do you agree?", "VOW", "Yes", "No")
+		var/choice = ss13tr_alert(H, "You are being asked to pledge a vow. Your chances of revival or recovery of limb will be greatly reduced. You will harm undeath and heal yourself at a slow rate. Do you agree?", "VOW", "Yes", "No")
 		if(choice != "Yes")
 			to_chat(user, span_notice("They declined."))
 			return TRUE
@@ -992,7 +992,7 @@ GLOBAL_DATUM_INIT(_corpse_sort_ref, /mob, null)
 		revert_cast()
 		return
 	var/holyskill = user.get_skill_level(/datum/skill/magic/holy)
-	var/label = input(user, "Name this grave for your sight:", "Mark Holy Object") as text|null
+	var/label = ss13tr_input("text", FALSE, null, user, "Name this grave for your sight:", "Mark Holy Object", null)
 	if(!label || !length(label))
 		label = "[O.name]"
 

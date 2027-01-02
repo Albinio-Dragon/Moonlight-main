@@ -51,7 +51,7 @@
 
 /obj/item/mattcoin/attack_right(mob/living/carbon/human/user)
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = ss13tr_input("text", TRUE, null, user, "Enter your message:", "Message", null)
 	if(input_text)
 		var/usedcolor = user.voice_color
 		if(user.voicecolor_override)

@@ -538,7 +538,7 @@
 		user.visible_message("<span class='info'>[user] Carves a name into the passage.</span>")
 		if(do_after(user, 10))
 			var/passagename
-			passagename = sanitize(input(user, "What name would you like to carve into the passage?"))
+			passagename = sanitize(ss13tr_input("text", TRUE, null, user, "What name would you like to carve into the passage?", null, null))
 			if (passagename)
 				name = passagename + "(passage)"
 				desc = "a passage with a name carved into it"
@@ -610,7 +610,7 @@
 		user.visible_message("<span class='info'>[user] Carves a name into the grille.</span>")
 		if(do_after(user, 10))
 			var/grillename
-			grillename = sanitize(input(user, "What name would you like to carve into the grille?"))
+			grillename = sanitize(ss13tr_input("text", TRUE, null, user, "What name would you like to carve into the grille?", null, null))
 			if (grillename)
 				name = grillename + "(grille)"
 				desc = "a grille with a name carved into it"
@@ -2051,7 +2051,7 @@ GLOBAL_LIST_INIT(offering_treasure_types, list(
 /// Prompts a betrothed until a valid character name is entered; blank/cancel keeps the current name.
 /proc/prompt_marriage_name(mob/living/carbon/human/who, prompt)
 	while(!QDELETED(who))
-		var/entered = input(who, prompt, "Marriage") as text|null
+		var/entered = ss13tr_input("text", FALSE, null, who, prompt, "Marriage", null)
 		if(!entered)
 			return who.real_name
 		var/clean_name = reject_bad_name(entered, max_length = MAX_NAME_LEN)

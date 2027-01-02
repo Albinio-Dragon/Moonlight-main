@@ -616,12 +616,12 @@
 //This needs to check if an input is valid via reject_bad_text, and if not prompt the user again.
 /obj/item/book/rogue/playerbook/proc/prompt_for_contents(mob/living/in_round_player_mob)
 	while(!player_book_author_ckey) // doesn't have to be this, but better than defining a bool.
-		player_book_title = capitalize(STRIP_HTML_SIMPLE(input(in_round_player_mob, "What title do you want to give the book? (max 42 characters)", "Title", "Unknown"), MAX_NAME_LEN))
-		player_book_author = STRIP_HTML_SIMPLE(input(in_round_player_mob, "What do you want the author text to be? (max 42 characters)", "Author", ""), MAX_NAME_LEN)
+		player_book_title = capitalize(STRIP_HTML_SIMPLE(ss13tr_input("text", TRUE, null, in_round_player_mob, "What title do you want to give the book? (max 42 characters)", "Title", "Unknown"), MAX_NAME_LEN))
+		player_book_author = STRIP_HTML_SIMPLE(ss13tr_input("text", TRUE, null, in_round_player_mob, "What do you want the author text to be? (max 42 characters)", "Author", ""), MAX_NAME_LEN)
 		player_book_icon = book_icons[input(in_round_player_mob, "Choose a book style", "Book Style") as anything in book_icons]
 		player_book_author_ckey = in_round_player_mob.ckey
 		//This gives the icon_state name, not the descriptive name, i. e. "book8", instead of "Sickly green with embossed Bronze"
-		if(alert(in_round_player_mob, "Confirm?:\nTitle: [player_book_title]\nAuthor: [player_book_author]\nBook Cover: [player_book_icon]", "", "Yes", "No") == "No")
+		if(ss13tr_alert(in_round_player_mob, "Confirm?:\nTitle: [player_book_title]\nAuthor: [player_book_author]\nBook Cover: [player_book_icon]", "", "Yes", "No") == "No")
 			player_book_author_ckey = null
 		message_admins("[player_book_author_ckey]([in_round_player_mob.real_name]) has generated the player book: [player_book_title]")
 
@@ -685,7 +685,7 @@
 		if(icon_input)
 			icon_state = icon_input
 			base_icon_state = replacetextEx(icon_input, regex(@"_[0-1]"), "")
-			if(alert(user, "Are you happy with this?", "Book Cover", "Yes", "No") != "Yes")
+			if(ss13tr_alert(user, "Are you happy with this?", "Book Cover", "Yes", "No") != "Yes")
 				icon_state = initial(icon_state)
 				base_icon_state = initial(base_icon_state)
 				return

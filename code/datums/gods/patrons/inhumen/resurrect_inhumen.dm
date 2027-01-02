@@ -69,7 +69,7 @@
 		return FALSE
 
 	var/mob/dead/observer/underworld_spirit = target.get_spirit()
-	if(alert(underworld_spirit || target, "They are calling for you. Are you ready?", "Revival", "I need to wake up", "Don't let me go") != "I need to wake up")
+	if(ss13tr_alert(underworld_spirit || target, "They are calling for you. Are you ready?", "Revival", "I need to wake up", "Don't let me go") != "I need to wake up")
 		target.visible_message(span_astrata("Nothing happens. They are not being let go."))
 		return FALSE
 

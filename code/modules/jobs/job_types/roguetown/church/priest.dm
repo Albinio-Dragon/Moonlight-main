@@ -290,7 +290,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 		to_chat(src, span_warning("I need to do this in the chapel."))
 		return FALSE
 
-	var/announcementinput = input(src, "Bellow to the Peaks", "Make an Announcement") as text|null
+	var/announcementinput = ss13tr_input("text", FALSE, null, src, "Bellow to the Peaks", "Make an Announcement", null)
 	if(announcementinput)
 		if(was_vicar && !GLOB.church_election.is_vicar(src))
 			to_chat(src, span_warning("Ваши полномочия Викария завершены.")) // TA EDIT

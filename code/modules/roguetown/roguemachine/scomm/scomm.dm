@@ -187,7 +187,7 @@
 		update_icon()
 	else
 		say("Input SCOM designation.", spans = list("info"))
-		var/nightcall = input(user, "Input the number you have been provided with.", "INTERFACING") as null|num
+		var/nightcall = ss13tr_input("num", FALSE, null, user, "Input the number you have been provided with.", "INTERFACING", null)
 		if(!nightcall)
 			return
 		if(nightcall == scom_number)

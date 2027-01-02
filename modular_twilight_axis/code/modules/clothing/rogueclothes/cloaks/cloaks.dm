@@ -84,7 +84,7 @@
 /obj/item/clothing/cloak/twilight_elven/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a style.", "Elven styles") as anything in elven_colors
+		var/choice = ss13tr_input("list", TRUE, elven_colors, user, "Choose a style.", "Elven styles", null)
 		picked = TRUE
 		switch(choice)
 			if("Blue Cloak")
@@ -135,7 +135,7 @@
 /obj/item/clothing/cloak/twilight_scarf/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a color.", "Elven colors") as anything in elven_colors
+		var/choice = ss13tr_input("list", TRUE, elven_colors, user, "Choose a color.", "Elven colors", null)
 		picked = TRUE
 		detail_tag = "_[choice]"
 		update_icon()
@@ -165,7 +165,7 @@
 /obj/item/clothing/cloak/twilight_cape/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choiceC = input(user, "Choose a color.", "Hammerhold colors") as anything in hammerhold_colors
+		var/choiceC = ss13tr_input("list", TRUE, hammerhold_colors, user, "Choose a color.", "Hammerhold colors", null)
 		if(choiceC == "white")
 			icon_state = "white_mage_neckwear"
 			item_state = "white_mage_neckwear"
@@ -178,7 +178,7 @@
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_cloak()
-		if(alert("Are you pleased with your cape?", "Cape", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your cape?", "Cape", "Yes", "No") != "Yes")
 			icon_state = "white_mage_neckwear"
 			item_state = "white_mage_neckwear"
 			hammerhold_final_icon = "white_mage_neckwear"
@@ -235,7 +235,7 @@
 /obj/item/clothing/cloak/templar/eoran/alt/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choiceC = input(user, "Choose a color.", "Eora colors") as anything in eora_colors
+		var/choiceC = ss13tr_input("list", TRUE, eora_colors, user, "Choose a color.", "Eora colors", null)
 		if(choiceC == "Blue Tabard")
 			icon_state = "tabard_blue"
 			item_state = "tabard_blue"
@@ -248,7 +248,7 @@
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_cloak()
-		if(alert("Are you pleased with your tabard?", "Tabard", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your tabard?", "Tabard", "Yes", "No") != "Yes")
 			icon_state = "tabard_blue"
 			item_state = "tabard_blue"
 			eora_final_icon = "tabard_blue"

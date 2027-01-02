@@ -29,7 +29,7 @@
 		return
 
 	if(attuned && !filled)
-		var/reset_choice = alert(user, "This canister is already attuned to [current_aspect_name]. Do you want to reset it?", "Canister Reset", "Reset", "Keep")
+		var/reset_choice = ss13tr_alert(user, "This canister is already attuned to [current_aspect_name]. Do you want to reset it?", "Canister Reset", "Reset", "Keep")
 		if(reset_choice == "Reset")
 			reset_canister(user)
 		return

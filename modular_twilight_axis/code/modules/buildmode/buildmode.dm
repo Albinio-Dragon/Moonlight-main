@@ -59,7 +59,7 @@
 	if(!length(selected_mobs))
 		to_chat(c, span_notice("No AI mobs are currently selected."))
 		return
-	if(alert(c, "Clear the current AI group selection?", "AI Group", "Clear", "Cancel") == "Clear")
+	if(ss13tr_alert(c, "Clear the current AI group selection?", "AI Group", "Clear", "Cancel") == "Clear")
 		var/cleared_count = length(selected_mobs)
 		clear_selection()
 		to_chat(c, span_notice("AI group selection cleared."))

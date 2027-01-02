@@ -311,7 +311,7 @@
 		return
 
 	var/cost = 50
-	var/choice = alert(user, "Print a continuously updated list of active bounties for [cost] mammon?", "Print Bounty Scroll", "Yes", "No")
+	var/choice = ss13tr_alert(user, "Print a continuously updated list of active bounties for [cost] mammon?", "Print Bounty Scroll", "Yes", "No")
 	if(choice != "Yes")
 		return
 
@@ -337,7 +337,7 @@
 		return
 
 	var/cost = 50
-	var/choice = alert(user, "Print a key of absolution for [cost] mammon?", "Print Key of Absolution", "Yes", "No")
+	var/choice = ss13tr_alert(user, "Print a key of absolution for [cost] mammon?", "Print Key of Absolution", "Yes", "No")
 	if(choice != "Yes")
 		return
 
@@ -655,7 +655,7 @@
 	unbuckle_all_mobs()
 
 /obj/structure/chair/arrestchair/proc/giveup(mob/living/carbon/human/M)
-	if(alert(M, "Submit to the collar, or resist and die? You have 10 seconds to decide.", "CHOICE OF LYFE", "Submit", "Perish") == "Perish")
+	if(ss13tr_alert(M, "Submit to the collar, or resist and die? You have 10 seconds to decide.", "CHOICE OF LYFE", "Submit", "Perish") == "Perish")
 		message_admins("[M.real_name] chose to die to the EXCIDIUM.")
 		log_admin("[M.real_name] opted to die to the EXCIDIUM.")
 		if(M.Adjacent(src))	//No buffering this for later

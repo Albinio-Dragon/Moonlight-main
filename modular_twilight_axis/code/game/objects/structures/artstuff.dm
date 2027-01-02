@@ -31,8 +31,8 @@
 
 /obj/item/canvas/attackby(obj/item/I, mob/living/user, params)
 	if(istype(I, /obj/item/natural/feather))
-		var/new_author = input(user, "Кто автор этой картины?", "Подпись", user.real_name)
-		var/new_title = input(user, "Как называется эта картина?", "Название", "Без названия")
+		var/new_author = ss13tr_input("text", TRUE, null, user, "Кто автор этой картины?", "Подпись", user.real_name)
+		var/new_title = ss13tr_input("text", TRUE, null, user, "Как называется эта картина?", "Название", "Без названия")
 
 		if(new_author && new_title)
 			author = new_author

@@ -233,7 +233,7 @@ GLOBAL_LIST_EMPTY(miracle_tiers)
 	if(!devotion)
 		return FALSE
 
-	var/changeamt = input(src, "My devotion is [devotion.devotion]. How much to change?", "How much to change?") as null|num
+	var/changeamt = ss13tr_input("num", FALSE, null, src, "My devotion is [devotion.devotion]. How much to change?", "How much to change?", null)
 	if(!changeamt)
 		return FALSE
 	devotion.update_devotion(changeamt)
@@ -392,7 +392,7 @@ GLOBAL_LIST_EMPTY(miracle_tiers)
 		if(!silent)
 			to_chat(holder, span_boldnotice("Your innate ink affinity draws you onto the Path of the Painter."))
 	else
-		choice = input(holder, "Choose your studies under the Deepfather:", "Call Of The Deep") as null|anything in list("Path of the Dreamer (offense)", "Path of the Painter (support)")
+		choice = ss13tr_input("list", FALSE, list("Path of the Dreamer (offense)", "Path of the Painter (support)"), holder, "Choose your studies under the Deepfather:", "Call Of The Deep", null)
 		if(!choice)
 			choice = "Path of the Dreamer (offense)"
 

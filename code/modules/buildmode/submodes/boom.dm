@@ -14,19 +14,19 @@
 	to_chat(c, span_notice("***********************************************************"))
 
 /datum/buildmode_mode/boom/change_settings(client/c)
-	devastation = input(c, "Range of total devastation. -1 to none", text("Input")) as num|null
+	devastation = ss13tr_input("num", FALSE, null, c, "Range of total devastation. -1 to none", text("Input"), null)
 	if(devastation == null)
 		devastation = -1
-	heavy = input(c, "Range of heavy impact. -1 to none", text("Input")) as num|null
+	heavy = ss13tr_input("num", FALSE, null, c, "Range of heavy impact. -1 to none", text("Input"), null)
 	if(heavy == null)
 		heavy = -1
-	light = input(c, "Range of light impact. -1 to none", text("Input")) as num|null
+	light = ss13tr_input("num", FALSE, null, c, "Range of light impact. -1 to none", text("Input"), null)
 	if(light == null)
 		light = -1
-	flash = input(c, "Range of flash. -1 to none", text("Input")) as num|null
+	flash = ss13tr_input("num", FALSE, null, c, "Range of flash. -1 to none", text("Input"), null)
 	if(flash == null)
 		flash = -1
-	flames = input(c, "Range of flames. -1 to none", text("Input")) as num|null
+	flames = ss13tr_input("num", FALSE, null, c, "Range of flames. -1 to none", text("Input"), null)
 	if(flames == null)
 		flames = -1
 	BM.log_action("configured explosion ranges: devastation=[devastation], heavy=[heavy], light=[light], flash=[flash], flames=[flames].") // TA EDIT

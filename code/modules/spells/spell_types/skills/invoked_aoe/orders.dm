@@ -257,19 +257,19 @@
 /mob/living/carbon/human/mind/proc/setorders()
 	set name = "Rehearse Orders"
 	set category = "RoleUnique.Voice of Command"
-	mind.movemovemovetext = input(src, "Send a message.", "Order: Move") as text|null
+	mind.movemovemovetext = ss13tr_input("text", FALSE, null, src, "Send a message.", "Order: Move", null)
 	if(!mind.movemovemovetext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.holdtext = input(src, "Send a message.", "Order: Hold") as text|null
+	mind.holdtext = ss13tr_input("text", FALSE, null, src, "Send a message.", "Order: Hold", null)
 	if(!mind.holdtext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.takeaimtext = input(src, "Send a message.", "Order: Take aim") as text|null
+	mind.takeaimtext = ss13tr_input("text", FALSE, null, src, "Send a message.", "Order: Take aim", null)
 	if(!mind.takeaimtext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.onfeettext = input(src, "Send a message.", "Order: On your feet") as text|null
+	mind.onfeettext = ss13tr_input("text", FALSE, null, src, "Send a message.", "Order: On your feet", null)
 	if(!mind.onfeettext)
 		to_chat(src, "I must rehearse something for this order...")
 		return

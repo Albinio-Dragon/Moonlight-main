@@ -14,7 +14,7 @@
 
 /obj/effect/proc_holder/spell/self/howl/cast(mob/user = usr)
 	..()
-	var/message = capitalize(sanitize(input(user, "Howl at the hidden moon...", "MOONCURSED") as text|null))
+	var/message = capitalize(sanitize(ss13tr_input("text", FALSE, null, user, "Howl at the hidden moon...", "MOONCURSED", null)))
 	if(!message) return
 	if(!user.client?.prefs?.no_autopunctuate)
 		message = autopunct_bare(message)

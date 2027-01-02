@@ -1096,7 +1096,7 @@ rough example of the "cone" made by the 3 dirs checked
 
 /proc/pick_closest_path(value, list/matches = get_fancy_list_of_atom_types())
 	if (value == FALSE) //nothing should be calling us with a number, so this is safe
-		value = input(usr, "Enter type to find (blank for all, cancel to cancel)", "Search for type") as null|text
+		value = ss13tr_input("text", FALSE, null, usr, "Enter type to find (blank for all, cancel to cancel)", "Search for type", null)
 		if (isnull(value))
 			return
 	value = trim(value)
@@ -1110,7 +1110,7 @@ rough example of the "cone" made by the 3 dirs checked
 	if(matches.len==1)
 		chosen = matches[1]
 	else
-		chosen = input(usr, "Select a type", "Pick Type", matches[1]) as null|anything in sortList(matches)
+		chosen = ss13tr_input("list", FALSE, sortList(matches), usr, "Select a type", "Pick Type", matches[1])
 		if(!chosen)
 			return
 	chosen = matches[chosen]

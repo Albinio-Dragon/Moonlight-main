@@ -1294,7 +1294,7 @@
 	if(choicename)
 		return
 	var/current_time = world.time
-	var/namechoice = input(user, "Input a new name", "Rename Object")
+	var/namechoice = ss13tr_input("text", TRUE, null, user, "Input a new name", "Rename Object", null)
 	if(namechoice)
 		name = namechoice
 		choicename = TRUE

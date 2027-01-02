@@ -73,9 +73,9 @@ GLOBAL_VAR_INIT(donatorLoaded, 0)
 	set name = "BC - Add Donator Ckey"
 	set category = "Server"
 
-	var/key = input(usr, "CKey to Add", "Add Donator CKey") as null|text
+	var/key = ss13tr_input("text", FALSE, null, usr, "CKey to Add", "Add Donator CKey", null)
 	if(key)
-		var/confirm = alert(usr, "Add [key] to the donator list as tier 1?", , "Yes", "No")
+		var/confirm = ss13tr_alert(usr, "Add [key] to the donator list as tier 1?", , "Yes", "No")
 		if(confirm == "Yes")
 			message_admins("[key_name(usr)] added [key] to the donator list as tier 1.")
 			log_admin("[key_name(usr)] added [key] to the donator list as tier 1.")
@@ -92,9 +92,9 @@ GLOBAL_VAR_INIT(donatorLoaded, 0)
 	var/list/current_donators = GLOB.allpatreons.Copy()
 	for(var/donator_key in GLOB.donatorCkeys)
 		current_donators |= donator_key
-	var/key = input(usr, "CKey to Remove", "Remove Donator CKey") as null|anything in current_donators
+	var/key = ss13tr_input("list", FALSE, current_donators, usr, "CKey to Remove", "Remove Donator CKey", null)
 	if(key)
-		var/confirm = alert(usr, "Remove [key] from the donator list?", , "Yes", "No")
+		var/confirm = ss13tr_alert(usr, "Remove [key] from the donator list?", , "Yes", "No")
 		if(confirm == "Yes")
 			message_admins("[key_name(usr)] removed [key] from the donator list.")
 			log_admin("[key_name(usr)] removed [key] from the donator list.")

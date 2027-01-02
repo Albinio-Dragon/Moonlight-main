@@ -8,7 +8,7 @@
 	if(!I)
 		to_chat(src, span_warning("I need to be holding or grabbing something!"))
 		return
-	var/message = input(usr, "What do you want to ventriloquate?", "Ventriloquism!") as text | null
+	var/message = ss13tr_input("text", FALSE, null, usr, "What do you want to ventriloquate?", "Ventriloquism!", null)
 	if(!message)
 		return
 	I.say(message)

@@ -1242,7 +1242,7 @@
 
 /obj/item/roguekey/custom/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/hammer))
-		var/input = sanitize(input(user, "What would you name this key?", "", "") as text)
+		var/input = sanitize(ss13tr_input("text", TRUE, null, user, "What would you name this key?", "", ""))
 		if(input)
 			name = input + " key"
 			to_chat(user, span_notice("You rename the key to [name]."))
@@ -1261,7 +1261,7 @@
 
 /obj/item/customblank/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/hammer))
-		var/input = input(user, "What would you like to set the key ID to?", "", 0) as num
+		var/input = ss13tr_input("num", TRUE, null, user, "What would you like to set the key ID to?", "", 0)
 		input = max(0, input)
 		to_chat(user, span_notice("You set the key ID to [input]."))
 		lockhash = 10000 + input //having custom lock ids start at 10000 leaves it outside the range that opens normal doors, so you can't make a key that randomly unlocks existing key ids like the church
@@ -1296,7 +1296,7 @@
 
 /obj/item/customlock/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/hammer))
-		var/input = input(user, "What would you like to set the lock ID to?", "", 0) as num
+		var/input = ss13tr_input("num", TRUE, null, user, "What would you like to set the lock ID to?", "", 0)
 		input = max(0, input)
 		to_chat(user, span_notice("You set the lock ID to [input]."))
 		lockhash = 10000 + input //same deal as the customkey
@@ -1336,7 +1336,7 @@
 
 /obj/item/customlock/finished/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/hammer))
-		src.holdname = input(user, "What would you like to name this?", "", "") as text
+		src.holdname = ss13tr_input("text", TRUE, null, user, "What would you like to name this?", "", "")
 		if(holdname)
 			to_chat(user, span_notice("You label the [name] with [holdname]."))
 	else

@@ -67,7 +67,7 @@ GLOBAL_LIST_INIT(preferred_ui_languages, build_preferred_ui_languages())
 	var/current_language = get_preferred_ui_language()
 
 	var/current_language_display_name = get_preferred_ui_language_display_name(current_language) || "English"
-	var/selection = input(src, "Choose your preferred UI language.", "Preferred Language", current_language_display_name) as null|anything in language_choices
+	var/selection = ss13tr_input("list", FALSE, language_choices, src, "Choose your preferred UI language.", "Preferred Language", current_language_display_name)
 	if(!selection)
 		return
 

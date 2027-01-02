@@ -90,7 +90,7 @@ GLOBAL_VAR(moneymaster)
 	if(.)
 		return
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/inputt = alert(user,"Gold, Silver, or Bronze?",,"BRONZE","SILVER","GOLD")
+	var/inputt = ss13tr_alert(user,"Gold, Silver, or Bronze?",,"BRONZE","SILVER","GOLD")
 	if(inputt && Adjacent(user))
 		to_chat(user, span_info("I pull on the [inputt] tongue."))
 		if(inputt == "BRONZE" && budget >= 50)

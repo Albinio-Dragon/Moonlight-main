@@ -143,7 +143,7 @@
 		start_playing()
 
 	if(button_selection=="Change Volume")
-		var/volume_selection = input(user, "How loud do you wish me to be?", "\The [src] (Volume Currently : [curvol]/[100])") as num|null
+		var/volume_selection = ss13tr_input("num", FALSE, null, user, "How loud do you wish me to be?", "\The [src] (Volume Currently : [curvol]/[100])", null)
 		if(!Adjacent(user))
 			return
 		if(!volume_selection)

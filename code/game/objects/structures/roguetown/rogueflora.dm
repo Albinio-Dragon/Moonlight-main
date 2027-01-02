@@ -30,7 +30,7 @@
 /obj/structure/flora/roguetree/attack_right(mob/user)
 	if(user.mind && isliving(user))
 		if(user.mind.special_items && user.mind.special_items.len)
-			var/item = input(user, "What will I take?", "STASH") as null|anything in user.mind.special_items
+			var/item = ss13tr_input("list", FALSE, user.mind.special_items, user, "What will I take?", "STASH", null)
 			if(item)
 				if(user.Adjacent(src))
 					if(user.mind.special_items[item])
@@ -850,7 +850,7 @@
 /obj/structure/flora/rogueshroom/attack_right(mob/user)
 	if(user.mind && isliving(user))
 		if(user.mind.special_items && user.mind.special_items.len)
-			var/item = input(user, "What will I take?", "STASH") as null|anything in user.mind.special_items
+			var/item = ss13tr_input("list", FALSE, user.mind.special_items, user, "What will I take?", "STASH", null)
 			if(item)
 				if(user.Adjacent(src))
 					if(user.mind.special_items[item])

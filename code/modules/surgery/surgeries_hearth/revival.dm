@@ -50,7 +50,7 @@
 		return FALSE
 	if (target.mind)
 		var/mob/dead/observer/underworld_spirit = target.get_spirit()
-		if(alert(underworld_spirit || target, "Are you ready to face the world, once more?", "THE HEART'S BEAT, TUNED TO YOUR WILL.", "I must go on!", "Let me rest..") != "I must go on!")
+		if(ss13tr_alert(underworld_spirit || target, "Are you ready to face the world, once more?", "THE HEART'S BEAT, TUNED TO YOUR WILL.", "I must go on!", "Let me rest..") != "I must go on!")
 			display_results(user, target, span_notice("[target]'s heart refuses the lux. They're only in sweet dreams, now."),
 				"[user] works the lux into [target]'s innards, but nothing happens.",
 				"[user] works the lux into [target]'s innards, but nothing happens.")

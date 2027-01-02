@@ -125,7 +125,7 @@
 	var/p_input = tgui_input_list(src, "Choose your character's pronouns", "Pronouns", GLOB.pronouns_list)
 	if(p_input)
 		src.pronouns = p_input
-	if(alert(src, "Do you wish to change your frame?", "Body Type", "Yes", "No") == "Yes")
+	if(ss13tr_alert(src, "Do you wish to change your frame?", "Body Type", "Yes", "No") == "Yes")
 		src.gender = (src.gender == MALE) ? FEMALE : MALE
 	src.regenerate_icons()
 

@@ -175,7 +175,7 @@ GLOBAL_VAR_INIT(ta_climate_heated_floor_hud_overlay, mutable_appearance(
 	if(!prefs)
 		return
 	var/list/options = list("Обычная" = "none", "Дейтеранопия" = "deuten", "Протанопия" = "protan", "Тританопия" = "tritan")
-	var/selection = input(src, "Выберите цветовую палитру термометра", "Температурный HUD") as null|anything in options
+	var/selection = ss13tr_input("list", FALSE, options, src, "Выберите цветовую палитру термометра", "Температурный HUD", null)
 	if(!selection)
 		return
 	prefs.ta_climate_temperature_palette = options[selection]

@@ -52,7 +52,7 @@
 
 	if(isliving(massagee)) //target needs to be living
 		if(massagee in range(1, massager))
-			switch(alert(massager,"Are you sure you want give [massagee.name] a massage?", "Do you want give a Massage?","Yes","No"))
+			switch(ss13tr_alert(massager,"Are you sure you want give [massagee.name] a massage?", "Do you want give a Massage?","Yes","No"))
 				if("Yes")
 					to_chat(massager, span_warning("I ask if they are ready.")) //make sure this is who I want to massage
 					agreementone = TRUE
@@ -63,7 +63,7 @@
 					to_chat(massager, span_warning("I decided not to."))
 					return
 
-			switch(alert(massagee, "Do you want to be given a massage by [massager.name]?", "Do you want a Massage?", "No", "Yes"))
+			switch(ss13tr_alert(massagee, "Do you want to be given a massage by [massager.name]?", "Do you want a Massage?", "No", "Yes"))
 				if("No")
 					to_chat(massager, span_warning("They declined."))
 					return

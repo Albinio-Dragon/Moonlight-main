@@ -194,12 +194,12 @@
 			return FALSE
 		if(!(advclass.type in resident_advclass))
 			return FALSE
-	var/alert = alert(user, "Is this my home?", "Home", "Yes", "No")
+	var/alert = ss13tr_alert(user, "Is this my home?", "Home", "Yes", "No")
 	if(alert != "Yes")
 		return
 	if(!grant_resident_key)
 		return
-	var/spare_key = alert(user, "Have I got a spare key?", "Home", "Yes", "No")
+	var/spare_key = ss13tr_alert(user, "Have I got a spare key?", "Home", "Yes", "No")
 	if(!grant_resident_key)
 		return
 	if(spare_key == "Yes")
@@ -441,7 +441,7 @@
 			playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
 			user.visible_message("<span class='info'>[user] Carves a name into the door.</span>")
 			if(do_after(user, 10))
-				doorname = sanitize(input(user, "What name would you like to carve into the door?"))
+				doorname = sanitize(ss13tr_input("text", TRUE, null, user, "What name would you like to carve into the door?", null, null))
 				if (doorname)
 					name = doorname + "(door)"
 					desc = "a door with a name carved into it"

@@ -281,7 +281,7 @@
 	set category = "Preferences.Options"
 	set name = "Change Attack Sound Frequency"
 
-	var/choice = input(src, "How often do you wish to hear your character emote on successful hits?", "ATTACK NOISE FREQUENCY") as null|anything in GLOB.attack_blip_pref_list
+	var/choice = ss13tr_input("list", FALSE, GLOB.attack_blip_pref_list, src, "How often do you wish to hear your character emote on successful hits?", "ATTACK NOISE FREQUENCY", null)
 	if(!choice)
 		return
 

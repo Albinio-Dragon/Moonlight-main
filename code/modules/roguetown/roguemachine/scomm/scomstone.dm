@@ -57,7 +57,7 @@
 		return
 	user.changeNext_move(CLICK_CD_INTENTCAP)
 	visible_message(span_notice ("[user] presses [user.p_their()] [src.name] against [user.p_their()] mouth."))
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = ss13tr_input("text", TRUE, null, user, "Enter your message:", "Message", null)
 	if(!input_text)
 		return
 	var/usedcolor = user.voice_color
@@ -181,7 +181,7 @@
 		to_chat(user, span_warning("My mouth is covered!"))
 		return
 	visible_message(span_notice ("[user] presses [user.p_their()] [src.name] against [user.p_their()] mouth."))
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = ss13tr_input("text", TRUE, null, user, "Enter your message:", "Message", null)
 	if(!input_text)
 		return
 	var/usedcolor = user.voice_color
