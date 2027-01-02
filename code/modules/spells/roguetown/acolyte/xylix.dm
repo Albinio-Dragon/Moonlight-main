@@ -15,7 +15,7 @@
 /obj/effect/proc_holder/spell/invoked/ventriloquism/cast(list/targets, mob/user = usr)
 	if(isobj(targets[1]))
 		var/obj/target = targets[1]
-		var/input_message = sanitize(input(usr, "What shall [target] say?", src) as null|text)
+		var/input_message = sanitize(ss13tr_input("text", FALSE, null, usr, "What shall [target] say?", src, null))
 		if(input_message)
 			var/turf/target_turf = get_turf(target)
 			if(target_turf)

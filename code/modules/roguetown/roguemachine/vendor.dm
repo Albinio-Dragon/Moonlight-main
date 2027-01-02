@@ -197,7 +197,7 @@
 			return
 
 		var/prename = held_items[matches[1]]["NAME"]
-		var/newname = sanitize(input(usr, "SET A NEW NAME FOR THIS PRODUCT", src, prename))
+		var/newname = sanitize(ss13tr_input("text", TRUE, null, usr, "SET A NEW NAME FOR THIS PRODUCT", src, prename))
 		// explicit null check: input returns null on cancel; empty string allowed? we block empty.
 		if(newname != null && newname != "")
 			for(var/obj/item/I in matches)
@@ -215,7 +215,7 @@
 			return
 
 		var/preprice = held_items[matches[1]]["PRICE"] || 0
-		var/newprice = input(usr, "SET A NEW PRICE FOR THIS PRODUCT", src, preprice) as null|num
+		var/newprice = ss13tr_input("num", FALSE, null, usr, "SET A NEW PRICE FOR THIS PRODUCT", src, preprice)
 		// explicit null check so 0 is accepted
 		if(newprice != null)
 			// validation: no negative prices, no decimals

@@ -192,7 +192,7 @@
 
 /atom/proc/SelectDiagDirection()
 	var/list/options = list("NORTHWEST", "SOUTHWEST", "SOUTHEAST", "NORTHEAST")
-	var/select = input(usr, "Please select a direction.", "", null) in options
+	var/select = ss13tr_input("list", TRUE, options, usr, "Please select a direction.", "", null)
 	if(!select)
 		return FALSE
 	switch(select)

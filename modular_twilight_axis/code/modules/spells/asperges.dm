@@ -246,7 +246,7 @@
 		to_chat(caster, span_info("Their faith is manifest as armor, bound to their very flesh... what could I possibly hope to accomplish here?"))
 		return FALSE
 
-	if(alert(caster, "Do you wish to attempt to convert [new_convert] to PSYDON? THIS IS NOT SOMETHING TO BE DONE LIGHTLY. READ THE SPELL DESCRIPTION IF YOU DO NOT KNOW WHAT THIS DOES.", "FOCUS THE RITE", "Yes", "No") != "Yes")
+	if(ss13tr_alert(caster, "Do you wish to attempt to convert [new_convert] to PSYDON? THIS IS NOT SOMETHING TO BE DONE LIGHTLY. READ THE SPELL DESCRIPTION IF YOU DO NOT KNOW WHAT THIS DOES.", "FOCUS THE RITE", "Yes", "No") != "Yes")
 		return FALSE
 
 	visible_message(span_info("[src] whispers rapid prayers, performing a rite to bring [new_convert] before Psydon's gaze..."), span_info("You whisper prayers to PSYDON, casting His gaze upon [new_convert]..."))

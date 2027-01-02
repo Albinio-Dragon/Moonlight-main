@@ -415,24 +415,24 @@
 
 /datum/riddle/proc/create_riddle(mob/living/carbon/human/riddler)
 	var/proceed = FALSE
-	var/text_riddle = input(riddler, "Create a riddle:", "Riddle", "Is it something?") as null|text
+	var/text_riddle = ss13tr_input("text", FALSE, null, riddler, "Create a riddle:", "Riddle", "Is it something?")
 	if(text_riddle)
 		riddle_text = trim(copytext_char(sanitize(text_riddle), 1, MAX_MESSAGE_LEN))
-		var/right_answer = input(riddler, "Create a right answer:", "Riddle", "Something") as null|text
+		var/right_answer = ss13tr_input("text", FALSE, null, riddler, "Create a right answer:", "Riddle", "Something")
 		if(right_answer)
 			riddle_answer = trim(copytext_char(sanitize(right_answer), 1, MAX_MESSAGE_LEN))
 			riddle_options += trim(copytext_char(sanitize(right_answer), 1, MAX_MESSAGE_LEN))
 			proceed = TRUE
-			var/answer1 = input(riddler, "Create another answer:", "Riddle", "Anything") as null|text
+			var/answer1 = ss13tr_input("text", FALSE, null, riddler, "Create another answer:", "Riddle", "Anything")
 			if(answer1)
 				riddle_options += trim(copytext_char(sanitize(answer1), 1, MAX_MESSAGE_LEN))
-				var/answer2 = input(riddler, "Create another answer:", "Riddle", "Anything") as null|text
+				var/answer2 = ss13tr_input("text", FALSE, null, riddler, "Create another answer:", "Riddle", "Anything")
 				if(answer2)
 					riddle_options += trim(copytext_char(sanitize(answer2), 1, MAX_MESSAGE_LEN))
-					var/answer3 = input(riddler, "Create another answer:", "Riddle", "Anything") as null|text
+					var/answer3 = ss13tr_input("text", FALSE, null, riddler, "Create another answer:", "Riddle", "Anything")
 					if(answer3)
 						riddle_options += trim(copytext_char(sanitize(answer3), 1, MAX_MESSAGE_LEN))
-						var/answer4 = input(riddler, "Create another answer:", "Riddle", "Anything") as null|text
+						var/answer4 = ss13tr_input("text", FALSE, null, riddler, "Create another answer:", "Riddle", "Anything")
 						if(answer4)
 							riddle_options += trim(copytext_char(sanitize(answer4), 1, MAX_MESSAGE_LEN))
 	if(proceed)

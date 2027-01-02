@@ -29,7 +29,7 @@
 		var/datum/special_intent/S = intent // Hate this DM quirk.
 		special_options[S::name] = S
 
-	var/choice = input(user, "Choose the Manoeuvre", "MANOEUVRE") as anything in special_options
+	var/choice = ss13tr_input("list", TRUE, special_options, user, "Choose the Manoeuvre", "MANOEUVRE", null)
 	if(choice)
 		qdel(special)
 		var/datum/special_intent/S = special_options[choice]

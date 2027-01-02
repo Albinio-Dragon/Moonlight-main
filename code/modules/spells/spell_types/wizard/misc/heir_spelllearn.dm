@@ -24,7 +24,7 @@
 	. = ..()
 	var/choice = chosen_bundle
 	if(!chosen_bundle)
-		choice = alert(user, "What type of spells have you been studying?", "CHOOSE PATH", "Utility", "Offense", "Support")
+		choice = ss13tr_alert(user, "What type of spells have you been studying?", "CHOOSE PATH", "Utility", "Offense", "Support")
 		chosen_bundle = choice
 	switch(choice)
 		if("Utility")

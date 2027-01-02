@@ -90,7 +90,7 @@ GLOBAL_LIST_EMPTY(used_colors)
 	interact(user)
 
 /obj/machinery/gear_painter/proc/pick_dye(mob/user, current_color, prompt_title)
-	if(alert(user, "Input Choice", prompt_title, "Color Wheel", "Color Preset") == "Color Wheel")
+	if(ss13tr_alert(user, "Input Choice", prompt_title, "Color Wheel", "Color Preset") == "Color Wheel")
 		var/c = sanitize_hexcolor(color_pick_sanitized(user, "Choose your dye:", "Dyes", current_color), 6, TRUE)
 		return (c == "#000000") ? "#FFFFFF" : c
 
@@ -369,7 +369,7 @@ GLOBAL_LIST_EMPTY(used_colors)
 		to_chat(user, span_warning("[src] is already carrying <font color=[dye]>dye</font>. I need to wash it."))
 		return
 
-	var/choice_mode = alert(user, "Input Choice", "Brush Dye", "Color Wheel", "Color Preset")
+	var/choice_mode = ss13tr_alert(user, "Input Choice", "Brush Dye", "Color Wheel", "Color Preset")
 	if(choice_mode == "Color Preset")
 		var/list/presets = COLOR_MAP
 		presets += GLOB.pridelist

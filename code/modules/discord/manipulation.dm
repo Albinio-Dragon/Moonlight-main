@@ -17,14 +17,14 @@
 		to_chat(usr, span_warning("TGS is not enabled"))
 		return
 
-	var/lookup_choice = alert(usr, "Do you wish to lookup account by ID or ckey?", "Lookup Type", "ID", "Ckey", "Cancel")
+	var/lookup_choice = ss13tr_alert(usr, "Do you wish to lookup account by ID or ckey?", "Lookup Type", "ID", "Ckey", "Cancel")
 	switch(lookup_choice)
 		if("ID")
-			var/lookup_id = input(usr,"Enter Discord ID to lookup ckey") as text|null
+			var/lookup_id = ss13tr_input("text", FALSE, null, usr, "Enter Discord ID to lookup ckey", null, null)
 			var/returned_ckey = SSdiscord.lookup_ckey(lookup_id)
 			log_admin("[key_name(usr)] looked up the ckey for Discord ID [lookup_id]: [returned_ckey || "none found"]")
 			if(returned_ckey)
-				var/unlink_choice = alert(usr, "Discord ID [lookup_id] is linked to Ckey [returned_ckey]. Do you wish to unlink or cancel?", "Account Found", "Unlink", "Cancel")
+				var/unlink_choice = ss13tr_alert(usr, "Discord ID [lookup_id] is linked to Ckey [returned_ckey]. Do you wish to unlink or cancel?", "Account Found", "Unlink", "Cancel")
 				if(unlink_choice == "Unlink")
 					SSdiscord.unlink_account(returned_ckey)
 					message_admins("[key_name_admin(usr)] unlinked Discord ID [lookup_id] from ckey [returned_ckey].")
@@ -32,7 +32,7 @@
 			else
 				to_chat(usr, span_warning("Discord ID <b>[lookup_id]</b> has no associated ckey"))
 		if("Ckey")
-			var/lookup_ckey = input(usr,"Enter Ckey to lookup ID") as text|null
+			var/lookup_ckey = ss13tr_input("text", FALSE, null, usr, "Enter Ckey to lookup ID", null, null)
 			var/returned_id = SSdiscord.lookup_id(lookup_ckey)
 			log_admin("[key_name(usr)] looked up the Discord ID for ckey [lookup_ckey]: [returned_id || "none found"]")
 			if(returned_id)

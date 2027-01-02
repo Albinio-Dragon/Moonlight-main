@@ -59,7 +59,7 @@
 /obj/item/clothing/suit/roguetown/armor/regenerating/baotha/attack_right(mob/living/carbon/human/user)
 	if(user.patron.type == /datum/patron/inhumen/baotha)
 		var/mimicry = list("shirt", "formal silks", "rags", "tunic", "dress", "silky dress", "undervestments", "royal gown", "white foreign shirt", "silk shirt", "fancy coat", "low cut tunic", "pristine dress", "gilded dress shirt", "Undo")
-		var/mimicry_choise = input("Variants:", "camouflage") as anything in mimicry
+		var/mimicry_choise = ss13tr_input("list", TRUE, mimicry, "Variants:", "camouflage", null, null)
 		switch(mimicry_choise)
 			if("shirt")
 				name = "shirt"

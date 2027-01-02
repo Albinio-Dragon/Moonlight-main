@@ -149,7 +149,7 @@
 	var/mob/living/L = usr
 	if(L.stat == DEAD)
 		return
-	if(alert(usr, "Are you done living?", "", "Yes", "No") == "No")
+	if(ss13tr_alert(usr, "Are you done living?", "", "Yes", "No") == "No")
 		return
 	if(!L.succumb_timer || (world.time < L.succumb_timer + 1 SECONDS) ) //TA_Edit
 		var/ttime =  round(((L.succumb_timer + 1 SECONDS) - world.time) / 10) //TA edit

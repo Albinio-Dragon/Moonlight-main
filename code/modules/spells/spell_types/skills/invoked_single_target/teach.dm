@@ -103,7 +103,7 @@
 				var/datum/skill/item = choices[chosen_skill]
 				if(!item)
 					return	// student canceled
-				if(alert(L, "Are you sure you want to study [item.name]?", "Learning", "Learn", "Cancel") == "Cancel")
+				if(ss13tr_alert(L, "Are you sure you want to study [item.name]?", "Learning", "Learn", "Cancel") == "Cancel")
 					return
 				if(HAS_TRAIT(L, TRAIT_STUDENT))
 					to_chat(L, span_warning("There's no way I could handle all that knowledge!"))

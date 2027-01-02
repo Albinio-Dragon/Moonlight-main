@@ -15,7 +15,7 @@
 
 /proc/bountychoice_poacher(mob/living/carbon/human/H)
 	var/crimes = list("I'm nobody", "They fear me")
-	var/crimeschoice = input(H, "Who is me", "How much have I done?") as anything in crimes
+	var/crimeschoice = ss13tr_input("list", TRUE, crimes, H, "Who is me", "How much have I done?", null)
 	switch(crimeschoice)
 		if("I'm nobody")
 			H.change_stat(STATKEY_CON, -1)
@@ -27,7 +27,7 @@
 
 /proc/bountychoice_spellblade(mob/living/carbon/human/H)
 	var/crimes = list("I'm nobody", "They fear me")
-	var/crimeschoice = input(H, "Who is me", "How much have I done?") as anything in crimes
+	var/crimeschoice = ss13tr_input("list", TRUE, crimes, H, "Who is me", "How much have I done?", null)
 	switch(crimeschoice)
 		if("I'm nobody")
 			GLOB.excommunicated_players += H.real_name
@@ -38,7 +38,7 @@
 
 /proc/bountychoice_heretic(mob/living/carbon/human/H)
 	var/crimes = list("I'm nobody", "They fear me")
-	var/crimeschoice = input(H, "Who is me", "How much have I done?") as anything in crimes
+	var/crimeschoice = ss13tr_input("list", TRUE, crimes, H, "Who is me", "How much have I done?", null)
 	switch(crimeschoice)
 		if("I'm nobody")
 			GLOB.excommunicated_players += H.real_name
@@ -52,7 +52,7 @@
 /proc/bountychoice_hereticspy(mob/living/carbon/human/H)
 	var/crimes = list("I'm nobody", "They fear me")
 	if(H.patron?.type == /datum/patron/inhumen/baotha)
-		var/crimeschoice_baotha = input(H, "Who is me", "How much have I done?") as anything in crimes
+		var/crimeschoice_baotha = ss13tr_input("list", TRUE, crimes, H, "Who is me", "How much have I done?", null)
 		switch(crimeschoice_baotha)
 			if("I'm nobody")
 				to_chat(H, span_purple("Я хорошо скрывался, но и тренировался плохо..."))
@@ -64,7 +64,7 @@
 				H.change_stat(STATKEY_SPD, 1)
 				H.change_stat(STATKEY_INT, 1)
 	else
-		var/crimeschoice = input(H, "Who is me", "How much have I done?") as anything in crimes
+		var/crimeschoice = ss13tr_input("list", TRUE, crimes, H, "Who is me", "How much have I done?", null)
 		switch(crimeschoice)
 			if("I'm nobody")
 				GLOB.excommunicated_players += H.real_name
@@ -78,7 +78,7 @@
 
 /proc/bountychoice_vigilante(mob/living/carbon/human/H)
 	var/crimes = list("I'm nobody", "They fear me")
-	var/crimeschoice = input(H, "Who is me", "How much have I done?") as anything in crimes
+	var/crimeschoice = ss13tr_input("list", TRUE, crimes, H, "Who is me", "How much have I done?", null)
 	switch(crimeschoice)
 		if("I'm nobody")
 			return
@@ -87,7 +87,7 @@
 
 /proc/bountychoice_lunacy(mob/living/carbon/human/H)
 	var/crimes = list("I'm nobody", "They fear me")
-	var/crimeschoice = input(H, "Who is me", "How much have I done?") as anything in crimes
+	var/crimeschoice = ss13tr_input("list", TRUE, crimes, H, "Who is me", "How much have I done?", null)
 	switch(crimeschoice)
 		if("I'm nobody")
 			GLOB.excommunicated_players += H.real_name

@@ -27,7 +27,7 @@
 		var/distance = get_dist(teacher, user)
 		if(distance <= 2)
 			to_chat(usr, span_notice("I ask [teacher] to teach me one of [teacher.p_their()] skills."))
-			if(alert(teacher, "Teach [user] one of your skills?", "Teaching", "Yes", "No") == "Yes")
+			if(ss13tr_alert(teacher, "Teach [user] one of your skills?", "Teaching", "Yes", "No") == "Yes")
 				to_chat(user, span_nicegreen("[teacher] has decided to teach you. Stay close and let them decide what they will reveal..."))
 
 				var/list/known_skills = list()

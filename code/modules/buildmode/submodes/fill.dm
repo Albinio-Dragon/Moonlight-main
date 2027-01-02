@@ -12,16 +12,16 @@
 	to_chat(c, span_notice("***********************************************************"))
 
 /datum/buildmode_mode/fill/change_settings(client/c)
-	var/target_path = input(c, "Enter typepath:" ,"Typepath","/obj/structure/closet")
+	var/target_path = ss13tr_input("text", TRUE, null, c, "Enter typepath:", "Typepath", "/obj/structure/closet")
 	objholder = text2path(target_path)
 	if(!ispath(objholder))
 		objholder = pick_closest_path(target_path)
 		if(!objholder)
-			alert(c, "No path has been selected.")
+			ss13tr_alert(c, "No path has been selected.")
 			return
 		else if(ispath(objholder, /area))
 			objholder = null
-			alert(c, "Area paths are not supported for this mode, use the area edit mode instead.")
+			ss13tr_alert(c, "Area paths are not supported for this mode, use the area edit mode instead.")
 			return
 	deselect_region()
 	BM.log_action("configured fill mode object type as [objholder].") // TA EDIT

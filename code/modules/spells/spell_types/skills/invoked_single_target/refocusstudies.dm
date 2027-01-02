@@ -82,7 +82,7 @@
 				var/datum/skill/item = choices[chosen_skill]
 				if(!item)
 					return	// student canceled
-				if(alert(L, "Are you sure> you want lose a level in [item.name]?", "Learning", "Sacrifice", "Cancel") == "Cancel")
+				if(ss13tr_alert(L, "Are you sure> you want lose a level in [item.name]?", "Learning", "Sacrifice", "Cancel") == "Cancel")
 					return
 				if(L.has_status_effect(/datum/status_effect/buff/refocus))
 					to_chat(L, span_warning("I've refocused too recently"))

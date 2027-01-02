@@ -238,7 +238,7 @@
 				return
 			var/turf/T = get_turf(H)
 			var/sum
-			var/choice = alert(user,"How would you like to take it? Fast and Loud or Slow and Quiet?","CHOOSE","Fast","Slow","Never mind")
+			var/choice = ss13tr_alert(user,"How would you like to take it? Fast and Loud or Slow and Quiet?","CHOOSE","Fast","Slow","Never mind")
 			switch(choice)
 				if("Fast")
 					is_active = TRUE

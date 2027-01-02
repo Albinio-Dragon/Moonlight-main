@@ -62,7 +62,7 @@
 //			H.mirror_set_nudeshot_url()
 		//TA addition end - new ERP SYSTEM
 		if("Headshost")
-			var/new_headshot = input(H, "You can see your own face shifting it's form...", "Choose your face")
+			var/new_headshot = ss13tr_input("text", TRUE, null, H, "You can see your own face shifting it's form...", "Choose your face", null)
 			if(valid_headshot_link(H,new_headshot))
 				H.headshot_link = new_headshot
 		if("Hairstyle")
@@ -1096,7 +1096,7 @@
 			label = "[A.color_key_names[i]]"
 
 		var/list/modes = list("Skin", "Mutant 1", "Mutant 2", "Mutant 3", "Custom")
-		var/mode = input(H, "Set [label] (current: [colors[i]])", "Colors") as null|anything in modes
+		var/mode = ss13tr_input("list", FALSE, modes, H, "Set [label] (current: [colors[i]])", "Colors", null)
 		if(!mode)
 			continue
 

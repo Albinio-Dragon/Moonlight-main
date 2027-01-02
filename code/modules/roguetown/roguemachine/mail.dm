@@ -972,15 +972,15 @@
 		if(inqcoins)
 			to_chat(user, span_warning("The machine doesn't respond."))
 			return
-		if(alert(user, "Send Mail?",,"YES","NO") == "YES")
-			var/send2place = sanitize_mail_destination(input(user, "Where to? (Person or #number)", "ROGUETOWN", null))
+		if(ss13tr_alert(user, "Send Mail?",,"YES","NO") == "YES")
+			var/send2place = sanitize_mail_destination(ss13tr_input("text", TRUE, null, user, "Where to? (Person or #number)", "ROGUETOWN", null))
 			if(!send2place)
 				return
 			// TA EDIT BEGIN
 			var/free_send = check_free_send(user, send2place)
 
 			if(free_send)
-				var/secret_sender = sanitize_mail_sender(input(user, "Who is this from? (Leave blank to send anonymously)", "ROGUETOWN", null)) // TA EDIT
+				var/secret_sender = sanitize_mail_sender(ss13tr_input("text", TRUE, null, user, "Who is this from? (Leave blank to send anonymously)", "ROGUETOWN", null)) // TA EDIT
 				P.mailer = secret_sender
 				P.mailedto = send2place
 				if(istype(P, /obj/item/paper))

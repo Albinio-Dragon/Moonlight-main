@@ -33,7 +33,7 @@
 /obj/item/clothing/head/roguetown/onhelm/tw_d_castle_red/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/chooseA = input(user, "What will you choose?", "Which colour?") as anything in towavid
+		var/chooseA = ss13tr_input("list", TRUE, towavid, user, "What will you choose?", "Which colour?", null)
 		if(chooseA == "red")
 			icon_state = "d_castle_red"
 			towers_final_icon = "d_castle_red"
@@ -44,7 +44,7 @@
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_head()
-		if(alert("Are you pleased with your burlet?", "Burlet", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your burlet?", "Burlet", "Yes", "No") != "Yes")
 			icon_state = "d_castle_red"
 			towers_final_icon = "d_castle_red"
 			update_icon()
@@ -130,7 +130,7 @@
 /obj/item/clothing/head/roguetown/onhelm/tw_d_dragon_red/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/chooseB = input(user, "What will you choose?", "Which colour?") as anything in drvid
+		var/chooseB = ss13tr_input("list", TRUE, drvid, user, "What will you choose?", "Which colour?", null)
 		if(chooseB == "red")
 			icon_state = "d_dragon_red"
 			dragon_final_icon = "d_dragon_red"
@@ -141,7 +141,7 @@
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_head()
-		if(alert("Are you pleased with your burlet?", "Burlet", "Yes", "No") != "Yes")
+		if(ss13tr_alert("Are you pleased with your burlet?", "Burlet", "Yes", "No") != "Yes")
 			icon_state = "d_dragon_red"
 			dragon_final_icon = "d_dragon_red"
 			update_icon()

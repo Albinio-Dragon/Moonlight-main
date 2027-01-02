@@ -87,7 +87,7 @@
 		return ..()
 	if(quantity == 1)
 		if(HAS_TRAIT(user, TRAIT_BLACKLEG))
-			switch(alert(user, "What will you rig the next coin flip to?","XYLIX","Heads","Tails","Play fair"))
+			switch(ss13tr_alert(user, "What will you rig the next coin flip to?","XYLIX","Heads","Tails","Play fair"))
 				if("Heads")
 					rigged_outcome = 1
 				if("Tails")
@@ -107,7 +107,7 @@
 		var/amt_text = " (1 to [quantity])"
 		if(quantity == 1)
 			amt_text = ""
-		var/amount = input(user, "How many [plural_name] to split?[amt_text]", null, round(quantity/2, 1)) as null|num
+		var/amount = ss13tr_input("num", FALSE, null, user, "How many [plural_name] to split?[amt_text]", null, round(quantity/2, 1))
 		if(QDELETED(user) || QDELETED(src) || !user.Adjacent(src)) // if coins were consumed/user was deleted/moved away, don't split
 			return
 		amount = clamp(amount, 0, quantity)

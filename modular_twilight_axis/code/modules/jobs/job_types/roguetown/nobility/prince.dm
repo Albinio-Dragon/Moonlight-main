@@ -41,7 +41,7 @@
 				"Naledi" = /datum/virtue/origin/naledi,
 				"Zybantu" = /datum/virtue/origin/zybantian)
 				var/new_origin
-				var/choice = input(player, "Your origins are not compatible with the Sultanate. Where do you hail from?", "ANCESTRY") as anything in new_origins
+				var/choice = ss13tr_input("list", TRUE, new_origins, player, "Your origins are not compatible with the Sultanate. Where do you hail from?", "ANCESTRY", null)
 				if(choice)
 					new_origin = new_origins[choice]
 				else

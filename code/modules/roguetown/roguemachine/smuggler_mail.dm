@@ -79,7 +79,7 @@
 	if(world.time < next_send_time)
 		to_chat(user, span_warning("The tube's mechanism is still resetting."))
 		return
-	if(alert(user, "Send through the tube?",,"YES","NO") != "YES")
+	if(ss13tr_alert(user, "Send through the tube?",,"YES","NO") != "YES")
 		return
 	P.mailer = MAILER_ANONYMOUS
 	P.mailedto = "Clandestine Tube"

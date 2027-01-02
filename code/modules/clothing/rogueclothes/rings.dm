@@ -237,7 +237,7 @@
 /obj/item/clothing/ring/signet/attack_right(mob/user)
 	. = ..()
 	if(tallowed)
-		if(alert(user, "SCRAPE THE TALLOW OFF?", "SIGNET RING", "YES", "NO") != "NO")
+		if(ss13tr_alert(user, "SCRAPE THE TALLOW OFF?", "SIGNET RING", "YES", "NO") != "NO")
 			tallowed = FALSE
 			update_icon()
 
@@ -347,8 +347,8 @@
 	if(choicedesc)
 		return
 	var/current_time = world.time
-	var/namechoice = input(user, "Input a new name", "Rename Object")
-	var/descchoice = input(user, "Input a new description", "Describe Object")
+	var/namechoice = ss13tr_input("text", TRUE, null, user, "Input a new name", "Rename Object", null)
+	var/descchoice = ss13tr_input("text", TRUE, null, user, "Input a new description", "Describe Object", null)
 	if(namechoice)
 		name = namechoice
 		choicename = TRUE

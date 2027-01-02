@@ -1034,7 +1034,7 @@ SUBSYSTEM_DEF(vote)
 				if(ticker_managed_storyteller_vote && mode == STORYTELLER_VOTE)
 					to_chat(usr, span_warning("The roundstart gamemode vote ends when the round starts."))
 					return
-				if(alert(usr, "End this [mode] vote in 5 seconds?", "End Vote Early", "Yes", "No") != "Yes")
+				if(ss13tr_alert(usr, "End this [mode] vote in 5 seconds?", "End Vote Early", "Yes", "No") != "Yes")
 					return
 				if(!mode)
 					return
@@ -1052,7 +1052,7 @@ SUBSYSTEM_DEF(vote)
 			if(usr.client.holder)
 				if(!mode)
 					return
-				if(alert(usr, "Are you sure you want to cancel this [mode] vote?", "Cancel Vote", "Yes", "No") != "Yes")
+				if(ss13tr_alert(usr, "Are you sure you want to cancel this [mode] vote?", "Cancel Vote", "Yes", "No") != "Yes")
 					return
 				if(!mode)
 					return

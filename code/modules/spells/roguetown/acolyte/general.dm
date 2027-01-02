@@ -529,7 +529,7 @@
 	var/choice = chosen_bundle
 	if(!chosen_bundle)
 		choosing_bundle = TRUE
-		choice = alert(owner, "Which path did your studies lead you down?", "CHOOSE PATH", "Focus - T4", "Diversity - T3")
+		choice = ss13tr_alert(owner, "Which path did your studies lead you down?", "CHOOSE PATH", "Focus - T4", "Diversity - T3")
 		chosen_bundle = choice
 		choosing_bundle = FALSE
 	switch(choice)
@@ -631,7 +631,7 @@
 		to_chat(owner, span_warning("I need a holy cross."))
 		return FALSE
 	if(target.mob_biotypes & MOB_UNDEAD) //positive energy harms the undead
-		if(alert(owner, "[target]'s body rattles and seizes under the divine force. This will likely unmake them permanently. Continue?", "Divine Revival", "PURGE THE UNCLEAN!", "Stop") != "PURGE THE UNCLEAN!")
+		if(ss13tr_alert(owner, "[target]'s body rattles and seizes under the divine force. This will likely unmake them permanently. Continue?", "Divine Revival", "PURGE THE UNCLEAN!", "Stop") != "PURGE THE UNCLEAN!")
 			to_chat(owner, span_notice("You halt the rite before the divine force can fully take hold."))
 			return FALSE
 		target.visible_message(span_danger("[target] is unmade by divine magic!"), span_userdanger("Holy power tears my undead form apart!"))
@@ -640,7 +640,7 @@
 		return TRUE
 
 	var/mob/dead/observer/underworld_spirit = target.get_spirit()
-	if(alert(underworld_spirit || target, "They are calling for you. Are you ready?", "Revival", "I need to wake up", "Don't let me go") != "I need to wake up")
+	if(ss13tr_alert(underworld_spirit || target, "They are calling for you. Are you ready?", "Revival", "I need to wake up", "Don't let me go") != "I need to wake up")
 		target.visible_message(span_astrata("Nothing happens. They are not being let go."))
 		return FALSE
 	target.adjustOxyLoss(-target.getOxyLoss()) //Ye Olde CPR

@@ -823,7 +823,7 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 		for(var/AC in atomrefs)
 			var/AD = "[AC] ([atomcounts[AC]])"
 			atomy[AD] = atomrefs[AC]
-	var/atom/AB = input(user, "What will I take?","Items on [src.name ? "\the [src.name]:" : "the floor:"]",null) as null|anything in atomy
+	var/atom/AB = ss13tr_input("list", FALSE, atomy, user, "What will I take?", "Items on [src.name ? "\the [src.name]:" : "the floor:"]", null)
 	if(!AB)
 		return
 	if(QDELETED(atomy[AB]))

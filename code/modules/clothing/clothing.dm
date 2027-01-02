@@ -551,7 +551,7 @@ BLIND		// can't see anything
 		return 0
 
 	var/list/modes = list("Off", "Binary vitals", "Exact vitals", "Tracking beacon")
-	var/switchMode = input(usr, "Select a sensor mode:", "Suit Sensor Mode", modes[sensor_mode + 1]) in modes
+	var/switchMode = ss13tr_input("list", TRUE, modes, usr, "Select a sensor mode:", "Suit Sensor Mode", modes[sensor_mode + 1])
 	if(get_dist(usr, src) > 1)
 		to_chat(usr, span_warning("I have moved too far away!"))
 		return

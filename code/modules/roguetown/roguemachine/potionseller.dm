@@ -304,10 +304,9 @@
 			if(budget_vol <= 0)
 				say("MY POTIONS ARE TOO EXPENSIVE FOR YOU, TRAVELER")
 				return
-			quantity = input(usr,"How many drams to buy (can afford up to [budget_vol])?", "\The [held_items[R.type]["NAME"]]") as num|null
+			quantity = ss13tr_input("num", FALSE, null, usr, "How many drams to buy (can afford up to [budget_vol])?", "\The [held_items[R.type]["NAME"]]", null)
 		else
-			quantity = input(usr,
-				"How many drams to pour?", "\The [held_items[R.type]["NAME"]]") as num|null
+			quantity = ss13tr_input("num", FALSE, null, usr, "How many drams to pour?", "\The [held_items[R.type]["NAME"]]", null)
 
 		if(isnull(quantity) || !usr.Adjacent(src))
 			return
@@ -327,7 +326,7 @@
 		if(!R || !ishuman(usr) || !usr.canUseTopic(src, BE_CLOSE) || locked)
 			return
 
-		var/quantity = input(usr,"How many drams to pour?", "\The [held_items[R.type]["NAME"]]") as num|null
+		var/quantity = ss13tr_input("num", FALSE, null, usr, "How many drams to pour?", "\The [held_items[R.type]["NAME"]]", null)
 
 		if(isnull(quantity) || !usr.Adjacent(src))
 			return
@@ -388,7 +387,7 @@
 			return
 		if(ishuman(usr))
 			var/prename = held_items[R.type]["NAME"]
-			var/newname = input(usr, "SET A NEW NAME FOR THIS POTION", src, prename)
+			var/newname = ss13tr_input("text", TRUE, null, usr, "SET A NEW NAME FOR THIS POTION", src, prename)
 			if(newname)
 				held_items[R.type]["NAME"] = newname
 
@@ -398,7 +397,7 @@
 			return
 		if(ishuman(usr))
 			var/preprice = held_items[R.type]["PRICE"]
-			var/newprice = input(usr,"SET A NEW PRICE FOR THIS POTION PER DRAM (0 IS FREE)", src, preprice) as null|num
+			var/newprice = ss13tr_input("num", FALSE, null, usr, "SET A NEW PRICE FOR THIS POTION PER DRAM (0 IS FREE)", src, preprice)
 
 			if(isnull(newprice))
 				return

@@ -424,7 +424,7 @@
 	var/agreementtwo
 	if(patient.mind)
 		if(patient == user)
-			switch(alert(user,"Do I want to cut off my [limb_snip_candidate.name]?", "Do you want amputate?","No","Yes"))
+			switch(ss13tr_alert(user,"Do I want to cut off my [limb_snip_candidate.name]?", "Do you want amputate?","No","Yes"))
 				if("Yes")
 					to_chat(user, span_warning("I prepare the device...")) //make sure this is who we want to amputate
 					agreementone = TRUE
@@ -435,7 +435,7 @@
 					to_chat(user, span_warning("I decided not to"))
 					return
 		else if(patient in range(1, user))
-			switch(alert(user,"Are you sure you want amputate [patient.name] [limb_snip_candidate.name]?", "Do you want amputate?","No","Yes"))
+			switch(ss13tr_alert(user,"Are you sure you want amputate [patient.name] [limb_snip_candidate.name]?", "Do you want amputate?","No","Yes"))
 				if("Yes")
 					to_chat(user, span_warning("I prepare the device...")) //make sure this is who we want to amputate
 					agreementone = TRUE
@@ -448,7 +448,7 @@
 			if((patient.mobility_flags & MOBILITY_STAND))
 				to_chat(user, span_warning("My patient must be laying down."))
 				return
-			switch(alert(patient, "Do you agree to have your [limb_snip_candidate.name] amputated by [user.name]?", "Do you agree to an amputation?", "Resist", "Accept"))
+			switch(ss13tr_alert(patient, "Do you agree to have your [limb_snip_candidate.name] amputated by [user.name]?", "Do you agree to an amputation?", "Resist", "Accept"))
 				if("Resist")
 					to_chat(user, span_warning("the device fails, the patient is not willing"))
 					return

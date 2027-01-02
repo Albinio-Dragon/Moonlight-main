@@ -140,7 +140,7 @@
 			return FALSE
 
 		if(target.mob_biotypes & MOB_UNDEAD && harms_undead) //positive energy harms the undead
-			if(alert(user, "[target]'s body rattles and seizes under the divine force. This will likely unmake them permanently. Continue?", "Divine Revival", "PURGE THE UNCLEAN!", "Stop") != "PURGE THE UNCLEAN!")
+			if(ss13tr_alert(user, "[target]'s body rattles and seizes under the divine force. This will likely unmake them permanently. Continue?", "Divine Revival", "PURGE THE UNCLEAN!", "Stop") != "PURGE THE UNCLEAN!")
 				to_chat(user, span_notice("You halt the rite before the divine force can fully take hold."))
 				revert_cast()
 				return FALSE
@@ -150,7 +150,7 @@
 			return TRUE
 
 		var/mob/dead/observer/underworld_spirit = target.get_spirit()
-		if(alert(underworld_spirit || target, "They are calling for you. Are you ready?", "TEETERING BETWEEN PARADISE AND PERDITION.", "I need to wake up!", "Don't let me go..") != "I need to wake up!")
+		if(ss13tr_alert(underworld_spirit || target, "They are calling for you. Are you ready?", "TEETERING BETWEEN PARADISE AND PERDITION.", "I need to wake up!", "Don't let me go..") != "I need to wake up!")
 			target.visible_message(span_notice("Nothing happens. They are not being let go."))
 			return FALSE
 		if(!items_are_available(items_to_consume, target))

@@ -166,9 +166,9 @@ SUBSYSTEM_DEF(event_scheduler)
 		ui_interact(usr)
 
 	if(href_list["force_start"])
-		var/confirm = alert(usr, "CAUTION: Forcing the fog when not scheduled by the table before round start will break some things. Are you sure?", "Force Start Fog", "Yes", "No")
+		var/confirm = ss13tr_alert(usr, "CAUTION: Forcing the fog when not scheduled by the table before round start will break some things. Are you sure?", "Force Start Fog", "Yes", "No")
 		if(confirm == "Yes")
-			var/timer_input = input(usr, "Enter countdown in minutes until fog arrival:", "Fog Timer", 30) as num|null
+			var/timer_input = ss13tr_input("num", FALSE, null, usr, "Enter countdown in minutes until fog arrival:", "Fog Timer", 30)
 			if(!isnull(timer_input) && timer_input >= 0)
 				schedule_fog(timer_input)
 				log_admin("[key_name(usr)] FORCED a fog event with a [timer_input] minute delay.")
@@ -176,7 +176,7 @@ SUBSYSTEM_DEF(event_scheduler)
 
 	if(href_list["edit_day"])
 		var/day = href_list["edit_day"]
-		var/new_time = input(usr, "Enter new time for [uppertext(day)] (HH:MM format):", "Fog Schedule", fog_schedule[day]) as text|null
+		var/new_time = ss13tr_input("text", FALSE, null, usr, "Enter new time for [uppertext(day)] (HH:MM format):", "Fog Schedule", fog_schedule[day])
 		if(!isnull(new_time))
 			if(new_time != "" && !findtext(new_time, ":"))
 				to_chat(usr, span_warning("Invalid format! Use HH:MM."))

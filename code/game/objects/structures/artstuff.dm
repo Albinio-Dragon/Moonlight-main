@@ -652,7 +652,7 @@
 	var/add_color = input(user, "Choose a color to add") as color|null
 	if(!add_color)
 		return
-	var/color_name = input(user, "Choose a name for this color")
+	var/color_name = ss13tr_input("text", TRUE, null, user, "Choose a name for this color", null, null)
 	if(!color_name)
 		return
 	if(length(colors) >= 5)

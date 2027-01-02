@@ -480,7 +480,7 @@
 			src.apply_unlife_path(user)
 			*/
 			// ORIGINAL END
-			switch(alert(user, "You will become a skeleton! Should the head also become skeleton?", "Skeletonize","Yes","No"))
+			switch(ss13tr_alert(user, "You will become a skeleton! Should the head also become skeleton?", "Skeletonize","Yes","No"))
 				if("Yes")
 					src.apply_unlife_path(user, TRUE)
 				else

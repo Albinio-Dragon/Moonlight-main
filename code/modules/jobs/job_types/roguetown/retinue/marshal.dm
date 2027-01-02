@@ -168,7 +168,7 @@
 	set category = "RoleUnique.Voice of Command"
 	if(stat)
 		return
-	var/inputty = input(src, "Write a new law", "SHERIFF") as text|null
+	var/inputty = ss13tr_input("text", FALSE, null, src, "Write a new law", "SHERIFF", null)
 	if(inputty)
 		if(hasomen(OMEN_NOLORD))
 			make_law(inputty)
@@ -184,7 +184,7 @@
 	set category = "RoleUnique.Voice of Command"
 	if(stat)
 		return
-	var/inputty = input(src, "Remove a law", "SHERIFF") as text|null
+	var/inputty = ss13tr_input("text", FALSE, null, src, "Remove a law", "SHERIFF", null)
 	var/law_index = text2num(inputty) || 0
 	if(law_index && GLOB.laws_of_the_land[law_index])
 		if(hasomen(OMEN_NOLORD))
@@ -215,7 +215,7 @@
 	set category = "RoleUnique.Voice of Command"
 	if(stat)
 		return
-	var/inputty = input(src, "Outlaw a person", "SHERIFF") as text|null
+	var/inputty = ss13tr_input("text", FALSE, null, src, "Outlaw a person", "SHERIFF", null)
 	if(inputty)
 		if(hasomen(OMEN_NOLORD))
 			make_outlaw(inputty)
@@ -236,7 +236,7 @@
 	return lord
 
 /proc/lord_law_requested(mob/living/bailiff, mob/living/carbon/human/lord, requested_law)
-	var/choice = alert(lord, "The sheriff requests a new law!\n[requested_law]", "SHERIFF LAW REQUEST", "Yes", "No")
+	var/choice = ss13tr_alert(lord, "The sheriff requests a new law!\n[requested_law]", "SHERIFF LAW REQUEST", "Yes", "No")
 	if(choice != "Yes" || QDELETED(lord) || lord.stat > CONSCIOUS)
 		if(bailiff)
 			to_chat(bailiff, span_warning("The lord has denied the request for a new law!"))
@@ -246,7 +246,7 @@
 /proc/lord_law_removal_requested(mob/living/bailiff, mob/living/carbon/human/lord, requested_law)
 	if(!requested_law || !GLOB.laws_of_the_land[requested_law])
 		return
-	var/choice = alert(lord, "The sheriff requests the removal of a law!\n[GLOB.laws_of_the_land[requested_law]]", "SHERIFF LAW REQUEST", "Yes", "No")
+	var/choice = ss13tr_alert(lord, "The sheriff requests the removal of a law!\n[GLOB.laws_of_the_land[requested_law]]", "SHERIFF LAW REQUEST", "Yes", "No")
 	if(choice != "Yes" || QDELETED(lord) || lord.stat > CONSCIOUS)
 		if(bailiff)
 			to_chat(bailiff, span_warning("The lord has denied the request for a law removal!"))
@@ -254,7 +254,7 @@
 	remove_law(requested_law)
 
 /proc/lord_purge_requested(mob/living/bailiff, mob/living/carbon/human/lord)
-	var/choice = alert(lord, "The sheriff requests a purge of all laws!", "SHERIFF PURGE REQUEST", "Yes", "No")
+	var/choice = ss13tr_alert(lord, "The sheriff requests a purge of all laws!", "SHERIFF PURGE REQUEST", "Yes", "No")
 	if(choice != "Yes" || QDELETED(lord) || lord.stat > CONSCIOUS)
 		if(bailiff)
 			to_chat(bailiff, span_warning("The lord has denied the request for a purge of all laws!"))
@@ -262,7 +262,7 @@
 	purge_laws()
 
 /proc/lord_outlaw_requested(mob/living/bailiff, mob/living/carbon/human/lord, requested_outlaw)
-	var/choice = alert(lord, "The sheriff requests to outlaw someone!\n[requested_outlaw]", "SHERIFF OUTLAW REQUEST", "Yes", "No")
+	var/choice = ss13tr_alert(lord, "The sheriff requests to outlaw someone!\n[requested_outlaw]", "SHERIFF OUTLAW REQUEST", "Yes", "No")
 	if(choice != "Yes" || QDELETED(lord) || lord.stat > CONSCIOUS)
 		if(bailiff)
 			to_chat(bailiff, span_warning("The lord has denied the request for declaring an outlaw!"))

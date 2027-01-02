@@ -60,7 +60,7 @@
 	var/mob/living/carbon/follower = user
 	var/datum/patron/patron = follower.patron
 
-	var/prayer = sanitize(input(user, "Whisper your prayer:", "Prayer") as text|null)
+	var/prayer = sanitize(ss13tr_input("text", FALSE, null, user, "Whisper your prayer:", "Prayer", null))
 	if(!prayer)
 		return
 
@@ -111,7 +111,7 @@
 	var/mob/living/L = user
 	var/lastmsg = params
 	if(!lastmsg)
-		lastmsg = input(L, "Whisper your final words:", "Last Words") as text|null
+		lastmsg = ss13tr_input("text", FALSE, null, L, "Whisper your final words:", "Last Words", null)
 	if(!lastmsg)
 		return FALSE
 
@@ -1507,7 +1507,7 @@
 		to_chat(user, span_boldwarning("I cannot send IC messages (muted)."))
 		return FALSE
 	else if(!params)
-		var/custom_emote = copytext(sanitize(input(user, "What does your character do?") as text|null), 1, MAX_MESSAGE_LEN)
+		var/custom_emote = copytext(sanitize(ss13tr_input("text", FALSE, null, user, "What does your character do?", null, null)), 1, MAX_MESSAGE_LEN)
 		if(custom_emote && !check_invalid(user, custom_emote))
 /*			var/type = input(user, "Is this a visible or hearable emote?") as null|anything in list("Visible", "Hearable")
 			switch(type)

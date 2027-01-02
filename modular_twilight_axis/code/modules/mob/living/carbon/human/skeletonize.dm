@@ -65,7 +65,7 @@
 
 	// Offer to clear flavor text / OOC notes since they likely don't match a skeleton
 	if(flavortext || ooc_notes)
-		var/clear_choice = alert(src, "Your character is now a skeleton. Would you like to clear your flavor text and OOC notes?", "Skeleton Transformation", "Clear Both", "Keep Both")
+		var/clear_choice = ss13tr_alert(src, "Your character is now a skeleton. Would you like to clear your flavor text and OOC notes?", "Skeleton Transformation", "Clear Both", "Keep Both")
 		if(clear_choice == "Clear Both")
 			if(flavortext)
 				flavortext = null

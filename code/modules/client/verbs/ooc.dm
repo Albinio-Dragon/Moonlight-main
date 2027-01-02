@@ -353,7 +353,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	set hidden = 1
 	if(!check_rights(0))
 		return*/
-	var/confirm = alert(src, "Should I really kill myself?", "Feed the crows", "Yes", "No")
+	var/confirm = ss13tr_alert(src, "Should I really kill myself?", "Feed the crows", "Yes", "No")
 	if(confirm == "Yes")
 		log_admin("[key_name(usr)] used killself.")
 		message_admins(span_adminnotice("[key_name_admin(usr)] used killself."))

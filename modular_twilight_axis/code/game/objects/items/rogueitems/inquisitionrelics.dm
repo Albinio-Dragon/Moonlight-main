@@ -518,7 +518,7 @@ GLOBAL_VAR_INIT(inquisition_suspicion_next_failure_log, 0)
 			to_chat(user, span_warning("The recorded patron has been sealed and cannot be changed."))
 			return
 		var/list/patron_choices = inquisition_suspicion_patron_choices()
-		var/chosen = input(user, "Which patron does [target_name] profess to worship?", "Record Professed Patron") as null|anything in patron_choices
+		var/chosen = ss13tr_input("list", FALSE, patron_choices, user, "Which patron does [target_name] profess to worship?", "Record Professed Patron", null)
 		if(!chosen || QDELETED(src) || !user.canUseTopic(src, BE_CLOSE))
 			return
 		if((target_signed || inquisitor_signed) && declared_patron_type)

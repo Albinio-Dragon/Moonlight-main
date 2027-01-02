@@ -206,14 +206,14 @@
 
 	if(href_list[VV_HK_MASS_DEL_TYPE])
 		if(check_rights(R_DEBUG|R_SERVER))
-			var/action_type = alert(usr, "Strict type ([type]) or type and all subtypes?",,"Strict type","Type and subtypes","Cancel")
+			var/action_type = ss13tr_alert(usr, "Strict type ([type]) or type and all subtypes?",,"Strict type","Type and subtypes","Cancel")
 			if(action_type == "Cancel" || !action_type)
 				return
 
-			if(alert(usr, "Are you really sure you want to delete all objects of type [type]?",,"Yes","No") != "Yes")
+			if(ss13tr_alert(usr, "Are you really sure you want to delete all objects of type [type]?",,"Yes","No") != "Yes")
 				return
 
-			if(alert(usr, "Second confirmation required. Delete?",,"Yes","No") != "Yes")
+			if(ss13tr_alert(usr, "Second confirmation required. Delete?",,"Yes","No") != "Yes")
 				return
 
 			var/O_type = type
@@ -263,7 +263,7 @@
 		var/output = icon2html(src, M, unique_reskin[V])
 		to_chat(M, "[V]: <span class='reallybig'>[output]</span>")
 
-	var/choice = input(M,"Warning, you can only reskin [src] once!","Reskin Object") as null|anything in sortList(unique_reskin)
+	var/choice = ss13tr_input("list", FALSE, sortList(unique_reskin), M, "Warning, you can only reskin [src] once!", "Reskin Object", null)
 	if(!QDELETED(src) && choice && !current_skin && !M.incapacitated() && in_range(M,src))
 		if(!unique_reskin[choice])
 			return

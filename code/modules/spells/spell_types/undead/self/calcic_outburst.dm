@@ -23,7 +23,7 @@
 	if(user.stat == DEAD)
 		revert_cast()
 		return FALSE
-	if(alert(user, "Do you wish to sacrifice this vessel in a powerful explosion?", "ELDRITCH BLAST", "Yes", "No") == "No")
+	if(ss13tr_alert(user, "Do you wish to sacrifice this vessel in a powerful explosion?", "ELDRITCH BLAST", "Yes", "No") == "No")
 		revert_cast()
 		return FALSE
 
@@ -90,7 +90,7 @@
 	if(user.stat == DEAD)
 		revert_cast()
 		return FALSE
-	if(alert(user, "Do you wish to sacrifice this vessel in a specialised powerful explosion?", "ELDRITCH SAPPER BLAST", "Yes", "No") == "No")
+	if(ss13tr_alert(user, "Do you wish to sacrifice this vessel in a specialised powerful explosion?", "ELDRITCH SAPPER BLAST", "Yes", "No") == "No")
 		revert_cast()
 		return FALSE
 

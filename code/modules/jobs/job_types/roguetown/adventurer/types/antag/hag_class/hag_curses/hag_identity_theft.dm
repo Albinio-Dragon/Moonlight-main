@@ -122,7 +122,7 @@ GLOBAL_LIST_EMPTY(orphaned_names)
 			if(candidate.real_name == ID.identity.name) // found them
 				H = candidate
 		// even if they are around, they might have been given a name they like better!
-		if(!H || (alert(H, "The bearer of your stolen name is no more. Reclaim it?", "ONOMASTIC GRACE", "Yes", "No, I like my current name") != "Yes")) // time for our last resort
+		if(!H || (ss13tr_alert(H, "The bearer of your stolen name is no more. Reclaim it?", "ONOMASTIC GRACE", "Yes", "No, I like my current name") != "Yes")) // time for our last resort
 			GLOB.orphaned_names[ID.identity.name] = ID.identity
 			QDEL_NULL(ID)
 			return

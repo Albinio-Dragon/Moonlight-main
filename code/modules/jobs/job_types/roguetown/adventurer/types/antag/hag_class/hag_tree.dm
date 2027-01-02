@@ -111,7 +111,7 @@
 
 	// Message the hag
 	if(href_list["action"] == "message")
-		var/input = sanitize(input(usr, "WHAT DO YOU SAY?", "THE ROOTS HEAR ALL") as text|null)
+		var/input = sanitize(ss13tr_input("text", FALSE, null, usr, "WHAT DO YOU SAY?", "THE ROOTS HEAR ALL", null))
 		if(!input)
 			return
 		if(!usr.key)

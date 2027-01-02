@@ -170,7 +170,7 @@
 			if(signedname)
 				to_chat(user, span_warning("[signedname]"))
 				return
-			switch(alert(user, "Sign your name?",,"Yes","No"))
+			switch(ss13tr_alert(user, "Sign your name?",,"Yes","No"))
 				if("Yes")
 					if(user.mind && user.mind.assigned_role)
 						if(do_after(user, 20, target = src))
@@ -288,7 +288,7 @@
 	marquevalue = 16 //Ditto.
 
 /obj/item/paper/inqslip/proc/attemptsign(mob/living/carbon/human/target, mob/living/carbon/human/user)
-	if(alert(target, "SIGN THE [(sliptype == 2) ? "CONFESSION" : "SLIP"]?", "CONFIRM OR DENY", "YES", "NO") == "NO")
+	if(ss13tr_alert(target, "SIGN THE [(sliptype == 2) ? "CONFESSION" : "SLIP"]?", "CONFIRM OR DENY", "YES", "NO") == "NO")
 		return
 	signed = TRUE
 	signee = target

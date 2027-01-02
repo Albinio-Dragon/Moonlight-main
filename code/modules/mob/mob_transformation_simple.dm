@@ -9,7 +9,7 @@
 		return
 
 	if(!new_type)
-		new_type = input(usr, "Mob type path:", "Mob type") as text|null
+		new_type = ss13tr_input("text", FALSE, null, usr, "Mob type path:", "Mob type", null)
 
 	if(istext(new_type))
 		new_type = text2path(new_type)

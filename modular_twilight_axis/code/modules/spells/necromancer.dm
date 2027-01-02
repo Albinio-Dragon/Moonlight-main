@@ -252,7 +252,7 @@
 		return FALSE
 
 	var/tasks = list("TOIL","FIGHT","GUARD","SEEK")
-	var/tasks_choice = input(user, "WHAT IS THY BIDDING?", "IN HER NAME") as anything in tasks
+	var/tasks_choice = ss13tr_input("list", TRUE, tasks, user, "WHAT IS THY BIDDING?", "IN HER NAME", null)
 	if(!tasks_choice)
 		to_chat(user, span_warning("You must assign a task for your skeleton!"))
 		return FALSE

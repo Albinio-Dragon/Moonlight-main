@@ -237,7 +237,7 @@ GLOBAL_LIST_EMPTY(mushroom_circles)
 		to_chat(user, span_warning("There are no other active fey mushroom circles within the network."))
 		return
 
-	var/choice = input(user, "Which circle do you wish to travel to?", "Fey Mushroom Circle Network") as null|anything in choices
+	var/choice = ss13tr_input("list", FALSE, choices, user, "Which circle do you wish to travel to?", "Fey Mushroom Circle Network", null)
 	if(isnull(choice) || QDELETED(src) || QDELETED(user))
 		return
 

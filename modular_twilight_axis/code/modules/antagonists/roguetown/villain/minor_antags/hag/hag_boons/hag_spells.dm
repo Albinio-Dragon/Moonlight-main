@@ -192,7 +192,7 @@
 	if(HAS_TRAIT(victim, TRAIT_FEYTOUCHED) || HAS_TRAIT(victim, TRAIT_FEYBOUND) || HAS_TRAIT(victim, TRAIT_ANCIENT_HAG))
 		to_chat(user, span_warning("I can't make fey a fey..?"))
 		return FALSE
-	if(alert(victim, "[user] is attempting to take your soul! You will become a feytouched and you WILL HAVE to LISTEN to the hag, but your debts will be payed. Do you want to allow this? Nothing bad will happen if you say no.", "FAIRY TOUCH", "Yes", "No") != "Yes")
+	if(ss13tr_alert(victim, "[user] is attempting to take your soul! You will become a feytouched and you WILL HAVE to LISTEN to the hag, but your debts will be payed. Do you want to allow this? Nothing bad will happen if you say no.", "FAIRY TOUCH", "Yes", "No") != "Yes")
 		to_chat(user, span_warning("They refused to your attempts."))
 		to_chat(victim, span_warning("Your soul is safe, for now."))
 		log_game("FEYTOUCH: [victim.real_name] ([victim.ckey]) has rejected to become fey of [user.real_name] ([user.ckey]).")

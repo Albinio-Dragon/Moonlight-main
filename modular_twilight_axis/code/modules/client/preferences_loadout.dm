@@ -325,7 +325,7 @@
 	if(!channel_name)
 		return FALSE
 	var/current_color = resolve_loadout_color_setting(get_loadout_item_color(item_name, channel))
-	var/pick_method = alert(user, "Выберите способ выбора цвета.", channel_name, "Палитра", "Готовые цвета", "Отмена")
+	var/pick_method = ss13tr_alert(user, "Выберите способ выбора цвета.", channel_name, "Палитра", "Готовые цвета", "Отмена")
 	var/new_color
 	switch(pick_method)
 		if("Палитра")
@@ -337,7 +337,7 @@
 			)
 			colors_to_pick += COLOR_MAP
 			colors_to_pick += GLOB.pridelist
-			var/picked_color = input(user, "Выберите цвет.", channel_name, null) as null|anything in colors_to_pick
+			var/picked_color = ss13tr_input("list", FALSE, colors_to_pick, user, "Выберите цвет.", channel_name, null)
 			if(!picked_color)
 				return FALSE
 			new_color = colors_to_pick[picked_color]
@@ -353,7 +353,7 @@
 	set category = "OOC"
 	var/boostyurl = CONFIG_GET(string/boostyurl)
 	if(boostyurl)
-		if(alert("This will open the boosty in your browser. Are you sure?",, "Yes", "No") != "Yes")
+		if(ss13tr_alert("This will open the boosty in your browser. Are you sure?",, "Yes", "No") != "Yes")
 			return
 		src << link(boostyurl)
 	else

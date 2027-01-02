@@ -148,7 +148,7 @@
 			M.Knockdown(30)
 			return
 
-		if(alert(M, "The poultice is burning my nature from my veins! Do I resist the anointment?", "Silver Poultice", "YIELD", "RESIST") == "RESIST") //Opt in convert, opt in deconvert
+		if(ss13tr_alert(M, "The poultice is burning my nature from my veins! Do I resist the anointment?", "Silver Poultice", "YIELD", "RESIST") == "RESIST") //Opt in convert, opt in deconvert
 			to_chat(M, span_userdanger("This wretched silver weighs heavy on my brow. But I am consigned to my reverie, and my heart remains still."))
 			user.visible_message(span_danger("The quicksilver poultice viciously boils away from [M]'s brow, viscerally rejecting the divine anointment."))
 			M.Stun(30)

@@ -25,7 +25,7 @@
 	if(!T) return FALSE
 
 	var/azimuth = Get_Angle(user, T)
-	var/in_dist = input(user, "Enter Target Distance (0-50 tiles):", "Ballistics", 0) as num|null
+	var/in_dist = ss13tr_input("num", FALSE, null, user, "Enter Target Distance (0-50 tiles):", "Ballistics", 0)
 	if(isnull(in_dist) || user.stat != CONSCIOUS)
 		revert_cast()
 		return FALSE

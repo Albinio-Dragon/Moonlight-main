@@ -433,13 +433,13 @@ GLOBAL_LIST_EMPTY(species_list)
 
 	if(!existing)
 		lobbyer = src
-		var/choice = alert(src,"Are you sure you wish to observe? Playing is a lot more fun.","VOYEUR","Yes","No")
+		var/choice = ss13tr_alert(src,"Are you sure you wish to observe? Playing is a lot more fun.","VOYEUR","Yes","No")
 
 		if(QDELETED(src) || !client || choice != "Yes")
 			lobbyer.ready = PLAYER_NOT_READY
 			return FALSE
 	else
-		var/choice = alert(src, "Are you sure you wish to let go and observe?", "LET GO", "Yes", "No")
+		var/choice = ss13tr_alert(src, "Are you sure you wish to let go and observe?", "LET GO", "Yes", "No")
 
 		if(stat != DEAD || choice != "Yes")
 			return FALSE

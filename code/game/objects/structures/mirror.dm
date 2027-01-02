@@ -278,7 +278,7 @@
 
 	switch(choice)
 		if("name")
-			var/newname = copytext(sanitize_name(input(H, "Who are we again?", "Name change", H.name) as null|text),1,MAX_NAME_LEN)
+			var/newname = copytext(sanitize_name(ss13tr_input("text", FALSE, null, H, "Who are we again?", "Name change", H.name)),1,MAX_NAME_LEN)
 
 			if(!newname)
 				return
@@ -327,7 +327,7 @@
 			should_update = TRUE
 
 		if("hair")
-			var/hairchoice = alert(H, "Hairstyle or hair color?", "Change Hair", "Style", "Color")
+			var/hairchoice = ss13tr_alert(H, "Hairstyle or hair color?", "Change Hair", "Style", "Color")
 			if(!user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 				return
 			if(hairchoice == "Style") //So you just want to use a mirror then?

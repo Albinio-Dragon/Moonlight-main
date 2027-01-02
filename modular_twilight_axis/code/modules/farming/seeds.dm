@@ -132,7 +132,7 @@
 		"Purple & pink flowers" = /obj/structure/flora/ausbushes/ppflowers,
 		"Lavender"              = /obj/structure/flora/ausbushes/lavendergrass
 	)
-	var/choice = input(user, "Which flower would you like to cultivate from these seeds?", "Choose Flower") as null|anything in options
+	var/choice = ss13tr_input("list", FALSE, options, user, "Which flower would you like to cultivate from these seeds?", "Choose Flower", null)
 	if(isnull(choice))
 		return
 	flower_sprout_type = options[choice]

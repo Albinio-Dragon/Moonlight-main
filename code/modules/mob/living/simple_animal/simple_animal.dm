@@ -608,7 +608,7 @@ GLOBAL_VAR_INIT(ta_wild_bred_animals, 0) // TA EDIT
 					butcher(user, on_meathook)
 
 	else if (stat != DEAD && istype(ssaddle, /obj/item/natural/saddle) && bbarding && ccaparison)
-		var/pick = alert(user, "What would you like to do?", "[src.name]", "Adjust caparison", "Look through the saddle bags")
+		var/pick = ss13tr_alert(user, "What would you like to do?", "[src.name]", "Adjust caparison", "Look through the saddle bags")
 		if(!pick)
 			pick = "Look through the saddle bags"
 		switch(pick)

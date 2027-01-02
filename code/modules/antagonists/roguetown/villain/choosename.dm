@@ -5,7 +5,7 @@
 	if(!stat)
 		begin_rename()
 		var/begin_time = world.time
-		var/new_name = input(src, "What should your [input] name be?", "MASK")
+		var/new_name = ss13tr_input("text", TRUE, null, src, "What should your [input] name be?", "MASK", null)
 		if(world.time > begin_time + 180 SECONDS)
 			to_chat(src, "<font color='red'>You waited too long.</font>")
 			return

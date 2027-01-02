@@ -401,7 +401,7 @@ GLOBAL_LIST_INIT(ritual_counters, list())
 
 /datum/ritual/servantry/thecall/invoke(mob/living/user, turf/center)
 
-	var/input = input(user, "Who we need to kidnap?", "TELEPORT")
+	var/input = ss13tr_input("text", TRUE, null, user, "Who we need to kidnap?", "TELEPORT", null)
 	if(!input)
 		return
 	for(var/mob/living/carbon/human/human in GLOB.human_list)
@@ -682,7 +682,7 @@ GLOBAL_LIST_INIT(ritual_counters, list())
 	if(!text)
 		return
 
-	var/input = input(user, "To whom do we send this message?", "ZIZO")
+	var/input = ss13tr_input("text", TRUE, null, user, "To whom do we send this message?", "ZIZO", null)
 	if(!input)
 		return
 	for(var/mob/living/carbon/human/HL in GLOB.human_list)
@@ -733,7 +733,7 @@ GLOBAL_LIST_INIT(ritual_counters, list())
 	if(!target.mind.active)
 		to_chat(user, span_warning("They are unresponsive to my attempts. For now."))
 		return
-	if(alert(target, "The Dark Lady reaches out to you. Will you take her help?", "Fleshmend", "Embrace me", "I'll be on my own") != "Embrace me")
+	if(ss13tr_alert(target, "The Dark Lady reaches out to you. Will you take her help?", "Fleshmend", "Embrace me", "I'll be on my own") != "Embrace me")
 		to_chat(user, span_notice("[target] refuses her help."))
 		return
 	target.playsound_local(target, 'sound/misc/vampirespell.ogg', 100, FALSE, pressure_affected = FALSE)

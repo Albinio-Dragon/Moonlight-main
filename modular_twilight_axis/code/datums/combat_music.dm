@@ -193,3 +193,12 @@
 	shortname = "WingedHussars"
 	credits = "https://www.youtube.com/watch?v=f-wNOlDOSEI"
 	musicpath = list('modular_twilight_axis/sound/music/combat_hussar.ogg')
+
+/*
+/datum/combat_music
+	name = ""
+	desc = ""
+	shortname = ""
+	credits = ""
+	musicpath = list('')
+*/
